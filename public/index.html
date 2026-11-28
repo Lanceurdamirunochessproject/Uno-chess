@@ -3999,6 +3999,7 @@ if (token) {
  try {
   response = await fetch(API_BASE + path, options);
  } catch(error) {
+  console.error("ERREUR DE CONNEXION API :", error);
   throw new Error("Impossible de contacter le serveur. Vérifie ta connexion.");
  }
 
