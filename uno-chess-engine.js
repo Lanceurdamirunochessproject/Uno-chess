@@ -366,6 +366,7 @@ function testAcademyProblem(mode, number) {
 // =====================================
 // BANQUE DES 20 PROBLÈMES DE L'ACADÉMIE
 // =====================================
+
 const academyProblemBank = {
   classique: {
     1: {
@@ -377,11 +378,23 @@ const academyProblemBank = {
         { value: "5", color: "rouge" }
       ],
       difficulty: 1
+    },
+
+    2: {
+      fen: "k7/8/1QK5/8/8/8/8/8 w - - 0 1",
+      side: "w",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [
+        { value: "5", color: "rouge" }
+      ],
+      difficulty: 2
     }
   },
 
   fatality: {}
 };
+
 function getAcademyProblem(mode, number) {
   return academyProblemBank[mode]?.[number] || null;
 }
