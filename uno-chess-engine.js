@@ -77,12 +77,9 @@ function evaluateCenter(game) {
 
 function evaluateMobility(game) {
   const currentTurn = game.turn();
-
   const currentMoves = game.moves().length;
 
   const copy = new Chess(game.fen());
-
-  copy.load(game.fen());
 
   const fenParts = game.fen().split(" ");
   fenParts[1] = currentTurn === "w" ? "b" : "w";
@@ -255,10 +252,9 @@ function findMateInOne(match, side) {
   for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
     const card = hand[cardIndex];
 
-   const fatalityWild =
+ const fatalityWild =
   match.mode === "fatality" &&
-  (card.value === "+4" || card.value === "+10");
-
+  ["+4", "+6", "+10"].includes(card.value);
 const cardMatches =
   fatalityWild ||
   card.color === "joker" ||
@@ -410,7 +406,11 @@ function generateMateInOnePuzzle(
         [shuffledDeck[j], shuffledDeck[i]];
     }
 
-    const hand = shuffledDeck.splice(0, handSize);
+   const hand = shuffledDeck.splice(0, handSize);
+const opponentHand = shuffledDeck.splice(0, handSize);
+
+const playerSide = game.turn();
+const opponentSide = playerSide === "w" ? "b" : "w";
 
     for (const color of colors) {
       if (Date.now() - startTime >= maxDurationMs) break;
@@ -418,7 +418,10 @@ function generateMateInOnePuzzle(
       const match = {
         mode,
         chess: game,
-        hands: { [game.turn()]: hand },
+       hands: {
+  [playerSide]: hand,
+  [opponentSide]: opponentHand
+},
         activeColor: color,
         discard: { value: "5", color }
       };
@@ -449,7 +452,10 @@ function generateMateInOnePuzzle(
   const fallbackMatch = {
     mode,
     chess: fallbackGame,
-    hands: { w: fallbackHand },
+    hands: {
+  w: fallbackHand,
+  b: []
+},
     activeColor: "rouge",
     discard: { value: "5", color: "rouge" }
   };
@@ -494,22 +500,30 @@ function generateMateInOnePuzzle(
 // GENERATION DES ACTIONS UNO.CHESS
 // =====================================
 
+
 function generateUnoActions(game, hand, match) {
   const actions = [];
+
   if (
-  !game ||
-  !Array.isArray(hand) ||
-  !match ||
-  !match.discard
-) {
-  return [];
-}
+    !game ||
+    !Array.isArray(hand) ||
+    !match ||
+    !match.discard
+  ) {
+    return [];
+  }
+
   const legalMoves = game.moves({ verbose: true });
 
   for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
     const card = hand[cardIndex];
 
+    const fatalityWild =
+      match.mode === "fatality" &&
+      ["+4", "+6", "+10"].includes(card.value);
+
     const matches =
+      fatalityWild ||
       card.color === "joker" ||
       card.color === match.activeColor ||
       card.value === match.discard.value;
@@ -520,6 +534,7 @@ function generateUnoActions(game, hand, match) {
       const piece = move.piece;
 
       const allowed =
+        fatalityWild ||
         card.color === "joker" ||
         (card.color === "rouge" &&
           (piece === "r" || piece === "q")) ||
@@ -552,18 +567,63 @@ function generateUnoActions(game, hand, match) {
 // SIMULATION DES ACTIONS UNO.CHESS
 // =====================================
 
-function simulateUnoAction(game, hand, match, action) {
+function isValidUnoAction(game, hand, match, action) {
   if (
     !game ||
     !Array.isArray(hand) ||
     !match ||
+    !match.discard ||
     !action ||
     action.type !== "play" ||
-    !Number.isInteger(action.cardIndex) ||
-    !hand[action.cardIndex]
+    !Number.isInteger(action.cardIndex)
   ) {
+    return false;
+  }
+
+  const card = hand[action.cardIndex];
+
+  if (!card) return false;
+
+  const fatalityWild =
+    match.mode === "fatality" &&
+    ["+4", "+6", "+10"].includes(card.value);
+
+  const cardMatches =
+    fatalityWild ||
+    card.color === "joker" ||
+    card.color === match.activeColor ||
+    card.value === match.discard.value;
+
+  if (!cardMatches) return false;
+
+  const legalMoves = game.moves({ verbose: true });
+
+  const move = legalMoves.find(m =>
+    m.from === action.from &&
+    m.to === action.to &&
+    (m.promotion || null) === (action.promotion || null)
+  );
+
+  if (!move) return false;
+
+  const allowedPiece =
+    fatalityWild ||
+    card.color === "joker" ||
+    (card.color === "rouge" &&
+      (move.piece === "r" || move.piece === "q")) ||
+    (card.color === "bleu" && move.piece === "n") ||
+    (card.color === "vert" && move.piece === "b") ||
+    (card.color === "jaune" && move.piece === "p");
+
+  return allowedPiece;
+}
+
+
+function simulateUnoAction(game, hand, match, action) {
+  if (!isValidUnoAction(game, hand, match, action)) {
     return null;
   }
+
 
   const card = hand[action.cardIndex];
 
@@ -573,12 +633,12 @@ function simulateUnoAction(game, hand, match, action) {
   const nextMatch = {
     ...match,
     discard: { ...match.discard },
-    hands: match.hands
-      ? {
-          w: match.hands.w.map(c => ({ ...c })),
-          b: match.hands.b.map(c => ({ ...c }))
-        }
-      : undefined
+   hands: match.hands
+  ? {
+      w: (match.hands.w || []).map(c => ({ ...c })),
+      b: (match.hands.b || []).map(c => ({ ...c }))
+    }
+  : undefined
   };
 
   const move = nextGame.move({
@@ -590,8 +650,13 @@ function simulateUnoAction(game, hand, match, action) {
   if (!move) return null;
 
   nextHand.splice(action.cardIndex, 1);
-  nextMatch.discard = { ...card };
 
+if (nextMatch.hands) {
+  const side = game.turn();
+  nextMatch.hands[side] = nextHand.map(c => ({ ...c }));
+}
+  nextMatch.discard = { ...card };
+nextMatch.turn = nextGame.turn();
   const penalties = {
     "+2": 2,
     "+4": 4,
@@ -630,6 +695,81 @@ function simulateUnoAction(game, hand, match, action) {
   };
 }
 
+// =====================================
+// MEILLEURE ACTION UNO.CHESS
+// =====================================
+
+function findBestUnoAction(game, match, side = null) {
+  if (!game || !match || !match.hands) {
+    return null;
+  }
+
+  const currentSide = side || game.turn();
+
+  if (game.turn() !== currentSide) {
+    return null;
+  }
+
+  const hand = match.hands[currentSide] || [];
+
+  const actions = generateUnoActions(
+    game,
+    hand,
+    match
+  );
+
+  if (actions.length === 0) {
+    return null;
+  }
+
+  // Aucune carte jouable : il faut piocher.
+  if (actions[0].type === "draw") {
+    return {
+      action: actions[0],
+      score: evaluatePosition(game),
+      depth: 0
+    };
+  }
+
+  const maximizingPlayer = currentSide === "w";
+
+  let bestAction = null;
+
+  let bestScore = maximizingPlayer
+    ? -Infinity
+    : Infinity;
+
+  for (const action of actions) {
+    const result = simulateUnoAction(
+      game,
+      hand,
+      match,
+      action
+    );
+
+    if (!result) continue;
+
+    const score = evaluatePosition(result.game);
+
+    if (
+      (maximizingPlayer && score > bestScore) ||
+      (!maximizingPlayer && score < bestScore)
+    ) {
+      bestScore = score;
+      bestAction = action;
+    }
+  }
+
+  if (!bestAction) return null;
+
+  return {
+    action: bestAction,
+    score: bestScore,
+    depth: 1
+  };
+}
+
+
 
 module.exports = {
   UNO_ENGINE,
@@ -639,9 +779,11 @@ module.exports = {
   evaluatePosition,
   minimax,
   findBestMove,
+  findBestUnoAction,
   findMateInOne,
   testMateGenerator,
   generateMateInOnePuzzle,
   generateUnoActions,
+    isValidUnoAction,
   simulateUnoAction
 };
