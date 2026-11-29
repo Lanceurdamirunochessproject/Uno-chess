@@ -1882,14 +1882,9 @@ onclick="loginAccount()"
   border-radius:16px;
 ">
 
-  <h2 id="academy-problem-title" style="color:#facc15;">
-    PROBLÈME 1
-  </h2>
+<h2 id="academy-problem-title" style="display:none;"></h2>
 
-  <p id="academy-problem-instructions">
-    Trouve le mat en un coup !
-  </p>
-
+<p id="academy-problem-instructions" style="display:none;"></p>
   <div id="academy-problem-cards" style="
     display:flex;
     flex-wrap:wrap;
@@ -1900,17 +1895,24 @@ onclick="loginAccount()"
 
   <div id="academy-problem-board"></div>
 
-  <button id="academy-hint-button" onclick="giveAcademyHint()" style="
-    margin-top:15px;
-    padding:12px 20px;
+ <button id="academy-hint-button"
+  onclick="giveAcademyHint()"
+  title="Demander un indice"
+  style="
+    display:block;
+    width:38px;
+    height:38px;
+    padding:0;
+    margin:10px auto;
     background:#ca8a04;
     color:white;
     border:0;
-    border-radius:10px;
+    border-radius:50%;
+    font-size:18px;
     cursor:pointer;
   ">
-    💡 LAMPE DE ZOUBIR
-  </button>
+  💡
+</button>
 
   <p id="academy-problem-feedback"></p>
 
@@ -3897,9 +3899,7 @@ async function loadAcademyProblem(path, number){
   "academy-problem-board"
 );
    currentAcademyPuzzle = puzzle;
-   document.getElementById("academy-problem-title").textContent =
-  "PROBLÈME " + number;
-
+  document.getElementById("academy-problem-title").style.display = "none";
 document.getElementById("academy-next-problem").style.display =
   "none";
 
@@ -3931,10 +3931,12 @@ if(cardsBox){
     button.style.background = cardColors[card.color] || "#374151";
     button.style.color = "white";
     button.style.fontWeight = "bold";
-    button.style.fontSize = "18px";
-    button.style.padding = "12px 17px";
-    button.style.border = "3px solid white";
-    button.style.borderRadius = "10px";
+   button.style.fontSize = "13px";
+button.style.padding = "6px 10px";
+button.style.border = "2px solid white";
+button.style.borderRadius = "7px";
+button.style.minWidth = "38px";
+button.style.minHeight = "38px";
     button.style.cursor = "pointer";
 
     button.onclick = () => {
@@ -3957,8 +3959,7 @@ if(cardsBox){
 
     if(instructions){
       instructions.textContent =
-        "Problème " + number + " — " + mode.toUpperCase() +
-        " : trouve le mat en un coup !";
+       instructions.textContent = "";
     }
 
     console.log("🧩 PROBLÈME REÇU :", puzzle);
