@@ -74,32 +74,48 @@ app.use(cors({
   origin: FRONTEND_URL,
   credentials: true
 }));
-
+// Problèmes fixes de l'Académie
+const academyProblems = {
+  classique: {},
+  fatality: {}
+};
 app.get("/api/academy/problem", (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
       ? "fatality"
       : "classique";
 
-    const puzzle = generateMateInOnePuzzle(300, mode);
+    const number = Math.max(
+      1,
+      Math.min(10, parseInt(req.query.number, 10) || 1)
+    );
 
-    if(!puzzle){
-      return res.status(404).json({
-        error: "Aucun problème trouvé."
-      });
+    if (!academyProblems[mode][number]) {
+      const puzzle = generateMateInOnePuzzle(300, mode);
+
+      if (!puzzle) {
+        return res.status(404).json({
+          error: "Aucun problème trouvé."
+        });
+      }
+
+      academyProblems[mode][number] = {
+        ...puzzle,
+        id: "ACADEMY-" + mode + "-" + number,
+        level: number
+      };
     }
 
-    res.json(puzzle);
+    res.json(academyProblems[mode][number]);
 
   } catch(error) {
-    console.error("ERREUR GÉNÉRATION PROBLÈME :", error);
+    console.error("ERREUR ACADÉMIE :", error);
 
     res.status(500).json({
-      error: "Erreur pendant la génération du problème."
+      error: "Erreur pendant le chargement du problème."
     });
   }
 });
-
 
 const sessionMiddleware = session({
   store: new PgSession({
