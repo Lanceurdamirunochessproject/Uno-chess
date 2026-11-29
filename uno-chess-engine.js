@@ -337,42 +337,56 @@ const match = {
 }
 
 
-function generateMateInOnePuzzle(maxAttempts = 300, mode = "classique") {
-const colors = ["rouge", "bleu", "vert", "jaune"];
 
-const deck = [];
+function generateMateInOnePuzzle(
+  maxAttempts = 300,
+  mode = "classique",
+  maxDurationMs = 900
+) {
+  const startTime = Date.now();
 
-const specialCards = mode === "fatality"
-  ? ["+2", "+4", "+6", "+10", "↔", "PASSE"]
-  : ["+2", "↔", "PASSE"];
+  const colors = ["rouge", "bleu", "vert", "jaune"];
+  const deck = [];
 
-for (const color of colors) {
-  for (let n = 0; n <= 9; n++) {
-    deck.push({ value: String(n), color });
+  const specialCards = mode === "fatality"
+    ? ["+2", "+4", "+6", "+10", "↔", "PASSE"]
+    : ["+2", "↔", "PASSE"];
+
+  for (const color of colors) {
+    for (let n = 0; n <= 9; n++) {
+      deck.push({ value: String(n), color });
+    }
+
+    for (const value of specialCards) {
+      deck.push({ value, color });
+    }
   }
 
-  for (const value of specialCards) {
-    deck.push({ value, color });
-  }
-}
+  for (let i = 0; i < 4; i++) {
+    deck.push({ value: "JOKER", color: "joker" });
+    deck.push({ value: "+4", color: "joker" });
 
-for (let i = 0; i < 4; i++) {
-  deck.push({ value: "JOKER", color: "joker" });
-  deck.push({ value: "+4", color: "joker" });
-
-  if (mode === "fatality") {
-    deck.push({ value: "+10", color: "joker" });
+    if (mode === "fatality") {
+      deck.push({ value: "+10", color: "joker" });
+    }
   }
-}
 
   const maxCards = mode === "fatality" ? 15 : 7;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+  for (
+    let attempt = 0;
+    attempt < maxAttempts &&
+    Date.now() - startTime < maxDurationMs;
+    attempt++
+  ) {
     const game = new Chess();
 
-    const randomPlies = 8 + Math.floor(Math.random() * 38);
+    // Positions moins longues à générer
+    const randomPlies = 8 + Math.floor(Math.random() * 18);
 
     for (let i = 0; i < randomPlies; i++) {
+      if (Date.now() - startTime >= maxDurationMs) break;
+
       const moves = game.moves({ verbose: true });
       if (moves.length === 0) break;
 
@@ -385,21 +399,26 @@ for (let i = 0; i < 4; i++) {
       });
     }
 
+    if (Date.now() - startTime >= maxDurationMs) break;
     if (game.isGameOver()) continue;
 
-    const handSize = 1 + Math.floor(Math.random() * maxCards);
+    const handSize =
+      1 + Math.floor(Math.random() * maxCards);
 
-   const shuffledDeck = [...deck];
+    const shuffledDeck = [...deck];
 
-for (let i = shuffledDeck.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [shuffledDeck[i], shuffledDeck[j]] =
-    [shuffledDeck[j], shuffledDeck[i]];
-}
+    for (let i = shuffledDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
 
-const hand = shuffledDeck.splice(0, handSize);
+      [shuffledDeck[i], shuffledDeck[j]] =
+        [shuffledDeck[j], shuffledDeck[i]];
+    }
+
+    const hand = shuffledDeck.splice(0, handSize);
 
     for (const color of colors) {
+      if (Date.now() - startTime >= maxDurationMs) break;
+
       const match = {
         mode,
         chess: game,
@@ -423,6 +442,12 @@ const hand = shuffledDeck.splice(0, handSize);
       }
     }
   }
+
+  console.log(
+    "⏱️ Génération terminée. Temps :",
+    Date.now() - startTime,
+    "ms"
+  );
 
   return null;
 }
