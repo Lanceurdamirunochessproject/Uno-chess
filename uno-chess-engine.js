@@ -432,7 +432,7 @@ const academyProblemBank = {
     },
 
     8: {
-      fen: "7k/8/5K2/8/8/8/5N2/6Q1 w - - 0 1",
+     fen: "7k/8/3N1KQ1/8/8/8/8/8 w - - 0 1",
       side: "w",
       activeColor: "bleu",
       discard: { value: "5", color: "bleu" },
@@ -441,7 +441,7 @@ const academyProblemBank = {
     },
 
     9: {
-      fen: "7k/8/5K2/8/8/8/8/5P2 w - - 0 1",
+      fen: "7k/8/4BKP1/5B2/8/8/8/8 w - - 0 1",
       side: "w",
       activeColor: "jaune",
       discard: { value: "5", color: "jaune" },
