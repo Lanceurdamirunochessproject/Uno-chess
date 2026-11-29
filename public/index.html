@@ -1932,16 +1932,16 @@ onclick="loginAccount()"
 
 </div>
 
-  <div id="academy-board" style="
-    display:grid;
-    grid-template-columns:repeat(8,min(8.2vw,60px));
-    grid-template-rows:repeat(8,min(8.2vw,60px));
-    justify-content:center;
-    margin:10px auto;
-    border:4px solid #d1d5db;
-    width:fit-content;
-    max-width:100%;
-  ">
+ <div id="academy-board" style="
+  display:none;
+  grid-template-columns:repeat(8,min(8.2vw,60px));
+  grid-template-rows:repeat(8,min(8.2vw,60px));
+  justify-content:center;
+  margin:10px auto;
+  border:4px solid #d1d5db;
+  width:fit-content;
+  max-width:100%;
+">
   </div>
 
 </div>
@@ -2588,57 +2588,91 @@ if(targetId === "academy-problem-board"){
     }
   }
 }
- function handleAcademySquareClick(square){
+
+function handleAcademySquareClick(square){
 
   if(!currentAcademyPuzzle) return;
 
+  const feedback = document.getElementById("academy-problem-feedback");
+  const board = document.getElementById("academy-problem-board");
+
+  function clearHighlights(){
+    board.querySelectorAll(".square").forEach(s => {
+      s.style.boxShadow = "";
+      s.style.outline = "";
+    });
+  }
+
+  function highlightDestinations(from){
+    clearHighlights();
+
+    const legalMoves = academyGame.moves({
+      square: from,
+      verbose: true
+    });
+
+    const solutions = currentAcademyPuzzle.solutions || [];
+
+    const winningDestinations = solutions
+      .filter(s =>
+        s.cardIndex === selectedAcademyCardIndex &&
+        s.move.from === from
+      )
+      .map(s => s.move.to);
+
+    const files = "abcdefgh";
+
+    legalMoves.forEach(move => {
+      const file = files.indexOf(move.to[0]);
+      const rank = 8 - Number(move.to[1]);
+      const index = rank * 8 + file;
+      const target = board.children[index];
+
+      if(target){
+        const isWinning = winningDestinations.includes(move.to);
+
+        target.style.boxShadow = isWinning
+          ? "inset 0 0 0 6px #22c55e"
+          : "inset 0 0 0 5px #38bdf8";
+      }
+    });
+  }
+
   if(selectedAcademyCardIndex === null){
-    document.getElementById("academy-problem-feedback").textContent =
-      "Choisis d'abord une carte UNO !";
+    feedback.textContent = "Choisis d'abord une carte UNO !";
+    return;
+  }
+
+  const clickedPiece = academyGame.get(square);
+
+  // Permet de sélectionner une autre pièce
+  if(clickedPiece && clickedPiece.color === currentAcademyPuzzle.side){
+    selectedAcademySquare = square;
+    highlightDestinations(square);
+    feedback.textContent = "Pièce sélectionnée en " + square + ".";
     return;
   }
 
   if(!selectedAcademySquare){
-
-    const piece = academyGame.get(square);
-
-    if(!piece){
-      document.getElementById("academy-problem-feedback").textContent =
-        "Choisis une case contenant une pièce.";
-      return;
-    }
-
-    if(piece.color !== currentAcademyPuzzle.side){
-      document.getElementById("academy-problem-feedback").textContent =
-        "Tu ne peux déplacer que tes propres pièces.";
-      return;
-    }
-
-    selectedAcademySquare = square;
-
-    document.getElementById("academy-problem-feedback").textContent =
-      "Pièce sélectionnée en " + square +
-      ". Choisis sa destination.";
-
+    feedback.textContent = "Choisis une case contenant une de tes pièces.";
     return;
   }
 
   const from = selectedAcademySquare;
   const to = square;
-
-  selectedAcademySquare = null;
-
   const cardIndex = selectedAcademyCardIndex;
 
-  const solution = currentAcademyPuzzle.solutions.find(s =>
+  const solution = (currentAcademyPuzzle.solutions || []).find(s =>
     s.cardIndex === cardIndex &&
     s.move.from === from &&
     s.move.to === to
   );
 
+  clearHighlights();
+  selectedAcademySquare = null;
+
   if(!solution){
-    document.getElementById("academy-problem-feedback").textContent =
-      "❌ Ce n'est pas la bonne combinaison. Réessaie !";
+    feedback.textContent = "❌ Ce n'est pas une solution gagnante. Réessaie !";
     return;
   }
 
@@ -2649,8 +2683,7 @@ if(targetId === "academy-problem-board"){
   });
 
   if(!move){
-    document.getElementById("academy-problem-feedback").textContent =
-      "Déplacement impossible.";
+    feedback.textContent = "Déplacement impossible.";
     return;
   }
 
@@ -2661,9 +2694,10 @@ if(targetId === "academy-problem-board"){
 
   if(academyGame.isCheckmate()){
     completeAcademyProblem();
+  }else{
+    feedback.textContent = "✅ Coup accepté !";
   }
 }
-
  function drawBoard(){
  board.innerHTML="";
 
@@ -3892,9 +3926,15 @@ async function loadAcademyProblem(path, number){
       throw new Error("Problème reçu incomplet.");
     }
 
-    academyGame.load(puzzle.fen);
+   academyGame.load(puzzle.fen);
 
-    drawAcademyBoard(
+// Cacher l'échiquier des leçons classiques
+document.getElementById("academy-board").style.display = "none";
+
+// Afficher uniquement l'échiquier du problème
+document.getElementById("academy-problem-board").style.display = "grid";
+
+drawAcademyBoard(
   academyGame.board(),
   "academy-problem-board"
 );
@@ -3931,12 +3971,14 @@ if(cardsBox){
     button.style.background = cardColors[card.color] || "#374151";
     button.style.color = "white";
     button.style.fontWeight = "bold";
-   button.style.fontSize = "13px";
-button.style.padding = "6px 10px";
+ button.style.fontSize = "20px";
+button.style.width = "65px";
+button.style.height = "90px";
+button.style.padding = "8px";
 button.style.border = "2px solid white";
-button.style.borderRadius = "7px";
-button.style.minWidth = "38px";
-button.style.minHeight = "38px";
+button.style.borderRadius = "9px";
+button.style.boxSizing = "border-box";
+button.style.flexShrink = "0";
     button.style.cursor = "pointer";
 
     button.onclick = () => {
@@ -3958,8 +4000,7 @@ button.style.minHeight = "38px";
 }
 
     if(instructions){
-      instructions.textContent =
-       instructions.textContent = "";
+    instructions.textContent = "";
     }
 
     console.log("🧩 PROBLÈME REÇU :", puzzle);
