@@ -2714,11 +2714,11 @@ function handleAcademySquareClick(square){
     "academy-problem-board"
   );
 
-  if(academyGame.isCheckmate()){
-    completeAcademyProblem();
-  }else{
-    feedback.textContent = "✅ Coup accepté !";
-  }
+ if(academyGame.in_checkmate()){
+  completeAcademyProblem();
+}else{
+  feedback.textContent = "✅ Coup accepté !";
+}
 }
  function drawBoard(){
  board.innerHTML="";
@@ -6335,11 +6335,16 @@ applyAcademyTheme();
   applyAcademyTheme();
 }
  
+
 function giveAcademyHint(){
 
-  if(!currentAcademyPuzzle ||
-     !currentAcademyPuzzle.solutions ||
-     currentAcademyPuzzle.solutions.length === 0){
+  if(
+    !currentAcademyPuzzle ||
+    !Array.isArray(currentAcademyPuzzle.solutions) ||
+    currentAcademyPuzzle.solutions.length === 0
+  ){
+    document.getElementById("academy-problem-feedback").textContent =
+      "❌ Aucun indice disponible.";
     return;
   }
 
@@ -6356,11 +6361,17 @@ function giveAcademyHint(){
     k: "un roi"
   };
 
+  if(!piece){
+    document.getElementById("academy-problem-feedback").textContent =
+      "💡 Zoubir : observe les pièces de ton échiquier et cherche un coup tactique !";
+    return;
+  }
+
   document.getElementById("academy-problem-feedback").textContent =
     "💡 Zoubir : observe " +
     (pieceNames[piece.type] || "ta pièce") +
     " situé(e) en " + solution.move.from +
-    ". Choisis une carte qui permet son déplacement !";
+    ". Essaie de trouver le meilleur déplacement !";
 }
 
 
