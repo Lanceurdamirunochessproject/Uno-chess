@@ -88,7 +88,32 @@ app.get("/api/academy/problem", (req, res) => {
       Math.min(10, parseInt(req.query.number, 10) || 1)
     );
 
-    const puzzle = getAcademyProblem(mode, number);
+  const puzzle = getAcademyProblem(mode, number);
+
+if (puzzle) {
+  const testGame = new Chess(puzzle.fen);
+
+  const match = {
+    mode,
+    chess: testGame,
+    hands: {
+      [puzzle.side]: puzzle.hand,
+      [puzzle.side === "w" ? "b" : "w"]: []
+    },
+    activeColor: puzzle.activeColor,
+    discard: puzzle.discard
+  };
+
+  const result = findMateInOne(match, puzzle.side);
+
+  if (!result) {
+    return res.status(500).json({
+      error: "Aucune solution gagnante trouvée pour ce niveau."
+    });
+  }
+
+  puzzle.solutions = result.solutions;
+}
 
     if (!puzzle) {
       return res.status(404).json({
