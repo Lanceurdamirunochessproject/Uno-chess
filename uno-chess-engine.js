@@ -338,10 +338,11 @@ const match = {
 
 
 
+
 function generateMateInOnePuzzle(
   maxAttempts = 300,
   mode = "classique",
-maxDurationMs = 1000
+  maxDurationMs = 1000
 ) {
   const startTime = Date.now();
 
@@ -380,8 +381,6 @@ maxDurationMs = 1000
     attempt++
   ) {
     const game = new Chess();
-
-    // Positions moins longues à générer
     const randomPlies = 8 + Math.floor(Math.random() * 18);
 
     for (let i = 0; i < randomPlies; i++) {
@@ -402,14 +401,11 @@ maxDurationMs = 1000
     if (Date.now() - startTime >= maxDurationMs) break;
     if (game.isGameOver()) continue;
 
-    const handSize =
-      1 + Math.floor(Math.random() * maxCards);
-
+    const handSize = 1 + Math.floor(Math.random() * maxCards);
     const shuffledDeck = [...deck];
 
     for (let i = shuffledDeck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-
       [shuffledDeck[i], shuffledDeck[j]] =
         [shuffledDeck[j], shuffledDeck[i]];
     }
@@ -422,9 +418,7 @@ maxDurationMs = 1000
       const match = {
         mode,
         chess: game,
-        hands: {
-          [game.turn()]: hand
-        },
+        hands: { [game.turn()]: hand },
         activeColor: color,
         discard: { value: "5", color }
       };
@@ -443,14 +437,51 @@ maxDurationMs = 1000
     }
   }
 
+  // PROBLÈME DE SECOURS GARANTI
+  const fallbackGame = new Chess(
+    "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"
+  );
+
+  const fallbackHand = [
+    { value: "5", color: "rouge" }
+  ];
+
+  const fallbackMatch = {
+    mode,
+    chess: fallbackGame,
+    hands: { w: fallbackHand },
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" }
+  };
+
+  const fallbackPuzzle = findMateInOne(
+    fallbackMatch,
+    "w"
+  );
+
   console.log(
-    "⏱️ Génération terminée. Temps :",
+    "⏱️ Génération terminée :",
     Date.now() - startTime,
     "ms"
   );
 
-  return null;
+  if (!fallbackPuzzle) {
+    console.error("❌ Le problème de secours a échoué !");
+    return null;
+  }
+
+  console.log("🛟 Utilisation du problème de secours.");
+
+  return {
+    ...fallbackPuzzle,
+    mode,
+    hand: fallbackHand,
+    id: "UNO-MATE-FALLBACK-" + Date.now(),
+    attempts: maxAttempts,
+    fallback: true
+  };
 }
+
 
 
 
