@@ -2278,12 +2278,34 @@ const pieceNames = {
  k:"roi"
 };
 
+
 const levels = {
- easy:{name:"EASY",power:"300 KILO",depth:1,width:3},
- medium:{name:"MEDIUM",power:"1 200 KILO",depth:2,width:4},
- hard:{name:"HARD",power:"2 100 KILO",depth:2,width:5},
- savage:{name:"SAVAGE",power:"3 000 KILO",depth:3,width:6}
+ easy:{
+  name:"EASY",
+  power:"300 KILO",
+  depth:1,
+  width:3
+ },
+ medium:{
+  name:"MEDIUM",
+  power:"1 200 KILO",
+  depth:2,
+  width:5
+ },
+ hard:{
+  name:"HARD",
+  power:"2 100 KILO",
+  depth:3,
+  width:7
+ },
+ savage:{
+  name:"SAVAGE",
+  power:"3 000 KILO",
+  depth:4,
+  width:9
+ }
 };
+
 
 let selectedLevel="medium";
 let activeCoach = localStorage.getItem("unoChessCoach") || "david";
@@ -3235,10 +3257,34 @@ function evaluatePosition(){
   }
  }
 
- score+=(hand.length-botHand.length)*65;
+// Valeur des cartes restantes
+score+=(hand.length-botHand.length)*65;
 
- score+=botHand.filter(c=>c.color==="joker").length*18;
- score-=hand.filter(c=>c.color==="joker").length*18;
+// Les Jokers sont précieux
+score+=botHand.filter(c=>c.color==="joker").length*25;
+score-=hand.filter(c=>c.color==="joker").length*25;
+
+// Bonus stratégique pour la diversité des couleurs
+const botColors = new Set(
+ botHand.filter(c=>c.color!=="joker").map(c=>c.color)
+).size;
+
+const playerColors = new Set(
+ hand.filter(c=>c.color!=="joker").map(c=>c.color)
+).size;
+
+score+=(botColors-playerColors)*12;
+
+// David préfère conserver des cartes spéciales utiles
+const botSpecials = botHand.filter(c=>
+ ["+2","+4","+6","+10","PASSE","↔"].includes(c.value)
+).length;
+
+const playerSpecials = hand.filter(c=>
+ ["+2","+4","+6","+10","PASSE","↔"].includes(c.value)
+).length;
+
+score+=(botSpecials-playerSpecials)*8;
 
  return score;
 }
@@ -3282,17 +3328,27 @@ function getActions(side){
 
 /* SIMULATION D'UN COUP */
 
+
 function simulateAction(action,side){
  const actor=side==="b"?botHand:hand;
  const opponent=side==="b"?hand:botHand;
 
+ // Sauvegarder l'état de la partie
  const oldDeck=deck.slice();
  const oldActor=actor.slice();
  const oldOpponent=opponent.slice();
  const oldDiscard=discard;
  const oldColor=activeColor;
 
+ const oldChosenCard=chosenCard;
+ const oldSelectedSquare=selectedSquare;
+ const oldPossible=possible.slice();
+ const oldLocked=locked;
+ const oldFinished=finished;
+
  const card=actor[action.index];
+
+ if(!card)return null;
 
  actor.splice(action.index,1);
 
@@ -3302,12 +3358,23 @@ function simulateAction(action,side){
   promotion:"q"
  });
 
- if(!move){
+ function restoreState(){
   deck=oldDeck;
   actor.splice(0,actor.length,...oldActor);
   opponent.splice(0,opponent.length,...oldOpponent);
+
   discard=oldDiscard;
   activeColor=oldColor;
+
+  chosenCard=oldChosenCard;
+  selectedSquare=oldSelectedSquare;
+  possible=oldPossible.slice();
+  locked=oldLocked;
+  finished=oldFinished;
+ }
+
+ if(!move){
+  restoreState();
   return null;
  }
 
@@ -3316,15 +3383,10 @@ function simulateAction(action,side){
 
  return function undo(){
   game.undo();
-
-  deck=oldDeck;
-  actor.splice(0,actor.length,...oldActor);
-  opponent.splice(0,opponent.length,...oldOpponent);
-
-  discard=oldDiscard;
-  activeColor=oldColor;
+  restoreState();
  };
 }
+
 
 
 
