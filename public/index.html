@@ -3974,7 +3974,7 @@ async function loadAcademyProblem(path, number){
   try{
 
     const response = await fetch(
-      API_BASE + "/api/academy/problem?mode=" + mode,
+     API_BASE + "/api/academy/problem?mode=" + mode + "&number=" + number,
       { credentials: "include" }
     );
 
