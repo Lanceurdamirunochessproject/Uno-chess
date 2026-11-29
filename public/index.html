@@ -3979,7 +3979,9 @@ async function loadAcademyProblem(path, number){
     );
 
     const puzzle = await response.json();
-
+console.log("SOLUTIONS REÇUES :", puzzle.solutions);
+console.log("MAIN REÇUE :", puzzle.hand);
+console.log("INDEX SÉLECTIONNÉ :", selectedAcademyCardIndex);
     if(!response.ok){
       throw new Error(puzzle.error || "Erreur de chargement");
     }
