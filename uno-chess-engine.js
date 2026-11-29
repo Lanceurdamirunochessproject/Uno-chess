@@ -459,7 +459,99 @@ const academyProblemBank = {
     }
   },
 
-  fatality: {}
+  
+fatality: {
+  1: {
+    fen: "8/8/8/8/8/1qk5/8/K7 b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+4", color: "rouge" }],
+    difficulty: 1
+  },
+
+  2: {
+    fen: "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+6", color: "bleu" }],
+    difficulty: 2
+  },
+
+  3: {
+    fen: "1q6/8/8/8/8/2k5/8/K7 b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+10", color: "vert" }],
+    difficulty: 3
+  },
+
+  4: {
+    fen: "2q5/8/8/8/8/1k6/8/K7 b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+4", color: "jaune" }],
+    difficulty: 4
+  },
+
+  5: {
+    fen: "8/8/8/8/8/6k1/5br1/7K b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+6", color: "rouge" }],
+    difficulty: 5
+  },
+
+  6: {
+    fen: "6r1/8/8/8/5bn1/5k2/8/7K b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+10", color: "bleu" }],
+    difficulty: 6
+  },
+
+  7: {
+    fen: "8/8/8/8/5b2/5k2/4n3/5b1K b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+4", color: "vert" }],
+    difficulty: 7
+  },
+
+  8: {
+    fen: "8/8/8/8/8/1qk1n3/8/K7 b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+6", color: "jaune" }],
+    difficulty: 8
+  },
+
+  9: {
+    fen: "8/8/8/8/2b5/1pkb4/8/K7 b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "+10", color: "rouge" }],
+    difficulty: 9
+  },
+
+  10: {
+    fen: "1q6/8/8/8/8/2k5/8/K7 b - - 0 1",
+    side: "b",
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
+    hand: [{ value: "JOKER", color: "joker" }],
+    difficulty: 10
+  }
+}
+
 };
 
 
