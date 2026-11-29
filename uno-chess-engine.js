@@ -374,9 +374,7 @@ const academyProblemBank = {
       side: "w",
       activeColor: "rouge",
       discard: { value: "5", color: "rouge" },
-      hand: [
-        { value: "5", color: "rouge" }
-      ],
+      hand: [{ value: "5", color: "rouge" }],
       difficulty: 1
     },
 
@@ -385,15 +383,23 @@ const academyProblemBank = {
       side: "w",
       activeColor: "rouge",
       discard: { value: "5", color: "rouge" },
-      hand: [
-        { value: "5", color: "rouge" }
-      ],
+      hand: [{ value: "5", color: "rouge" }],
       difficulty: 2
+    },
+
+    3: {
+      fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+      side: "w",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "5", color: "rouge" }],
+      difficulty: 3
     }
   },
 
   fatality: {}
 };
+
 
 function getAcademyProblem(mode, number) {
   return academyProblemBank[mode]?.[number] || null;
