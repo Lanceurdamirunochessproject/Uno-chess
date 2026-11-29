@@ -332,8 +332,59 @@ const match = {
   return findMateInOne(match, "w");
 }
 
+function testAcademyProblem(mode, number) {
+  const problem = academyProblemBank[mode]?.[number];
 
+  if (!problem) {
+    return {
+      success: false,
+      error: "Problème introuvable."
+    };
+  }
 
+  const game = new Chess(problem.fen);
+
+  const match = {
+    mode,
+    chess: game,
+    hands: {
+      [problem.side]: problem.hand,
+      [problem.side === "w" ? "b" : "w"]: []
+    },
+    activeColor: problem.activeColor,
+    discard: problem.discard
+  };
+
+  const result = findMateInOne(match, problem.side);
+
+  return {
+    success: !!result,
+    solutions: result?.solutions || []
+  };
+}
+
+// =====================================
+// BANQUE DES 20 PROBLÈMES DE L'ACADÉMIE
+// =====================================
+const academyProblemBank = {
+  classique: {
+    1: {
+      fen: "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+      side: "w",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [
+        { value: "5", color: "rouge" }
+      ],
+      difficulty: 1
+    }
+  },
+
+  fatality: {}
+};
+function getAcademyProblem(mode, number) {
+  return academyProblemBank[mode]?.[number] || null;
+}
 
 function generateMateInOnePuzzle(
   maxAttempts = 300,
@@ -782,6 +833,8 @@ module.exports = {
   findBestUnoAction,
   findMateInOne,
   testMateGenerator,
+    testAcademyProblem,
+  getAcademyProblem,
   generateMateInOnePuzzle,
   generateUnoActions,
     isValidUnoAction,
