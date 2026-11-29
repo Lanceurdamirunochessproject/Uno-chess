@@ -341,7 +341,7 @@ const match = {
 function generateMateInOnePuzzle(
   maxAttempts = 300,
   mode = "classique",
-  maxDurationMs = 900
+maxDurationMs = 1000
 ) {
   const startTime = Date.now();
 
