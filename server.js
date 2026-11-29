@@ -17,8 +17,10 @@ const {
   findBestMove,
   findBestUnoAction,
   findMateInOne,
-  testMateGenerator,
-  generateMateInOnePuzzle
+   testMateGenerator,
+ testAcademyProblem,
+getAcademyProblem,
+generateMateInOnePuzzle
 } = require("./uno-chess-engine");
 
 console.log(
@@ -74,11 +76,7 @@ app.use(cors({
   origin: FRONTEND_URL,
   credentials: true
 }));
-// Problèmes fixes de l'Académie
-const academyProblems = {
-  classique: {},
-  fatality: {}
-};
+// PROBLÈMES FIXES DE L'ACADÉMIE
 app.get("/api/academy/problem", (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
@@ -90,29 +88,48 @@ app.get("/api/academy/problem", (req, res) => {
       Math.min(10, parseInt(req.query.number, 10) || 1)
     );
 
-    if (!academyProblems[mode][number]) {
-      const puzzle = generateMateInOnePuzzle(300, mode);
+    const puzzle = getAcademyProblem(mode, number);
 
-      if (!puzzle) {
-        return res.status(404).json({
-          error: "Aucun problème trouvé."
-        });
-      }
-
-      academyProblems[mode][number] = {
-        ...puzzle,
-        id: "ACADEMY-" + mode + "-" + number,
-        level: number
-      };
+    if (!puzzle) {
+      return res.status(404).json({
+        error: "Ce niveau n'est pas encore disponible."
+      });
     }
 
-    res.json(academyProblems[mode][number]);
+    res.json({
+      ...puzzle,
+      id: "ACADEMY-" + mode + "-" + number,
+      level: number,
+      mode
+    });
 
-  } catch(error) {
+  } catch (error) {
     console.error("ERREUR ACADÉMIE :", error);
 
     res.status(500).json({
       error: "Erreur pendant le chargement du problème."
+    });
+  }
+});
+app.get("/api/academy/test", (req, res) => {
+  try {
+    const mode = req.query.mode === "fatality"
+      ? "fatality"
+      : "classique";
+
+    const number = Math.max(
+      1,
+      Math.min(10, parseInt(req.query.number, 10) || 1)
+    );
+
+    res.json(testAcademyProblem(mode, number));
+
+  } catch (error) {
+    console.error("ERREUR TEST ACADÉMIE :", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Erreur pendant le test."
     });
   }
 });
