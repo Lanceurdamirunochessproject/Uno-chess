@@ -402,8 +402,34 @@ const academyProblemBank = {
       activeColor: "rouge",
       discard: { value: "5", color: "rouge" },
       hand: [{ value: "5", color: "rouge" }],
-      difficulty: 4
-    }
+         difficulty: 4
+    },
+    5: {
+      fen: "k7/1RB5/1K6/8/8/8/8/8 w - - 0 1",
+      side: "w",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "5", color: "rouge" }],
+      difficulty: 5
+    },
+
+    6: {
+      fen: "k7/8/2K5/1NB5/8/8/8/1R6 w - - 0 1",
+      side: "w",
+      activeColor: "bleu",
+      discard: { value: "5", color: "bleu" },
+      hand: [{ value: "5", color: "bleu" }],
+      difficulty: 6
+    },
+
+    7: {
+      fen: "k1B5/8/2K5/2B5/8/8/8/1R6 w - - 0 1",
+      side: "w",
+      activeColor: "vert",
+      discard: { value: "5", color: "vert" },
+      hand: [{ value: "5", color: "vert" }],
+      difficulty: 7
+       }
   },
 
   fatality: {}
@@ -417,7 +443,7 @@ function getAcademyProblem(mode, number) {
 function generateMateInOnePuzzle(
   maxAttempts = 300,
   mode = "classique",
-  maxDurationMs = 1000
+  maxDurationMs = 1600
 ) {
   const startTime = Date.now();
 
