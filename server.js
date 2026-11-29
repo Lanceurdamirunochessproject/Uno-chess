@@ -15,6 +15,7 @@ const {
   UNO_ENGINE,
   evaluatePosition,
   findBestMove,
+  findBestUnoAction,
   findMateInOne,
   testMateGenerator,
   generateMateInOnePuzzle
