@@ -394,6 +394,15 @@ const academyProblemBank = {
       discard: { value: "5", color: "rouge" },
       hand: [{ value: "5", color: "rouge" }],
       difficulty: 3
+    },
+
+    4: {
+      fen: "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
+      side: "w",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "5", color: "rouge" }],
+      difficulty: 4
     }
   },
 
