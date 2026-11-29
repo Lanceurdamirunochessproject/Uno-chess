@@ -65,9 +65,7 @@ const tokenTableReady = pool.query(`
 const app = express();
 const server = http.createServer(app);
 
-const FRONTEND_URL =
-  "https://lanceurdamirunochessproject.github.io";
-
+const FRONTEND_URL = "https://unochess-683r.vercel.app";
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "5mb" }));
 
