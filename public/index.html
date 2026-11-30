@@ -1168,23 +1168,7 @@ onclick="loginAccount()"
  color:white;
  text-align:left;
 ">
- <div id="profile" style="
- display:none;
- position:fixed;
- inset:12px;
- width:auto;
- height:auto;
- max-width:none;
- max-height:none;
- overflow-y:auto;
- padding:75px 35px 35px;
- background:#111827;
- border:1px solid #374151;
- border-radius:16px;
- z-index:99998;
- color:white;
- text-align:left;
-">
+
 
 <!-- BOUTON POUR FERMER -->
 <button onclick="closeMyProfile()" style="
@@ -1205,8 +1189,6 @@ onclick="loginAccount()"
 </button>
 
 <!-- TON AVATAR COMMENCE ICI -->
-<img id="profile-avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=UNOCHESS"
-     alt="Avatar" width="100" height="100">
   <img id="profile-avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=UNOCHESS"
        alt="Avatar" width="100" height="100">
 
@@ -1214,7 +1196,22 @@ onclick="loginAccount()"
 
   <p id="profile-description">Aucune description.</p>
 
-  <p>KILO : <strong id="profile-kilo">1000</strong></p>
+  <div style="
+ display:flex;
+ gap:20px;
+ flex-wrap:wrap;
+ margin-top:20px;
+">
+ <div style="background:#1e3a8a;padding:18px;border-radius:12px;">
+  ♟️ CLASSICAL
+  <h2 id="profile-classical-kilo">1000</h2>
+ </div>
+
+ <div style="background:#991b1b;padding:18px;border-radius:12px;">
+  ☠️ FATALITY
+  <h2 id="profile-fatality-kilo">1000</h2>
+ </div>
+</div>
 
  <button onclick="logoutAccount()" class="account-secondary"
 style="display:block;margin:18px auto;width:200px;">
@@ -4640,9 +4637,12 @@ console.log("MON RÔLE UNO.CHESS :", currentUser.role);
   document.getElementById("profile-name").textContent=
    currentUser.username || "Joueur";
 
- document.getElementById("profile-kilo").textContent =
- "♟ CLASSICAL : " + (currentUser.classical_kilo ?? 1000) +
- " | ☠️ FATALITY : " + (currentUser.fatality_kilo ?? 1000);
+ document.getElementById("profile-classical-kilo").textContent =
+  currentUser.classical_kilo ?? 1000;
+
+document.getElementById("profile-fatality-kilo").textContent =
+  currentUser.fatality_kilo ?? 1000;
+
 const profileAvatar = document.getElementById("profile-avatar");
 if (profileAvatar) {
   profileAvatar.src =
