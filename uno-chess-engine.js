@@ -253,7 +253,7 @@ function findMateInOne(match, side) {
     const card = hand[cardIndex];
 
 const fatalityWild =
-  mode === "fatality" &&
+  match.mode === "fatality" &&
   ["+4", "+6", "+10"].includes(card.value);
 const cardMatches =
   fatalityWild ||
@@ -916,10 +916,9 @@ function generateUnoActions(game, hand, match) {
   for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
     const card = hand[cardIndex];
 
-    const fatalityWild =
-      match.mode === "fatality" &&
-      ["+4", "+6", "+10"].includes(card.value);
-
+   const fatalityWild =
+  match.mode === "fatality" &&
+  ["+4", "+6", "+10"].includes(card.value);
     const matches =
       fatalityWild ||
       card.color === "joker" ||
