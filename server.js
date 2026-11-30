@@ -672,7 +672,21 @@ async function settleMatch(matchId, winnerId, loserId, history = []) {
        WHERE id = $4`,
       [winnerId, gain, JSON.stringify(history), matchId]
     );
+    // ENREGISTRER L'ÉVOLUTION DES KILO
+    const updatedUsers = await client.query(
+      `SELECT id, ${kiloColumn} AS kilo
+       FROM users
+       WHERE id = ANY($1::integer[])`,
+      [[Number(winnerId), Number(loserId)]]
+    );
 
+    for (const user of updatedUsers.rows) {
+      await client.query(
+        `INSERT INTO kilo_history (user_id, mode, kilo)
+         VALUES ($1, $2, $3)`,
+        [user.id, match.mode === "fatality" ? "fatality" : "classical", user.kilo]
+      );
+    }
     await client.query("COMMIT");
 
     return { gain, loss };
@@ -842,6 +856,16 @@ WHERE username = 'OWNER_LANCEURDAMIR'
       club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       content TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+    // HISTORIQUE DES KILO
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS kilo_history (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      mode TEXT NOT NULL CHECK (mode IN ('classical', 'fatality')),
+      kilo INTEGER NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -1123,6 +1147,30 @@ app.get("/api/me", requireLogin, async (req, res) => {
     });
   }
 });
+// HISTORIQUE KILO DU JOUEUR CONNECTÉ
+app.get("/api/kilo-history", requireLogin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT mode, kilo, created_at
+       FROM kilo_history
+       WHERE user_id = $1
+       ORDER BY created_at ASC, id ASC`,
+      [req.userId]
+    );
+
+    res.json({
+      history: result.rows
+    });
+
+  } catch (error) {
+    console.error("Erreur historique KILO :", error);
+
+    res.status(500).json({
+      error: "Impossible de charger l'historique KILO."
+    });
+  }
+});
+
 app.post("/api/update-profile", requireLogin, async (req, res) => {
   try {
     const { avatar, description } = req.body;
