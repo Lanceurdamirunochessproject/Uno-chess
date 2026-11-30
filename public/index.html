@@ -213,8 +213,9 @@ body.dark-theme .square {
   background: #000 !important;
 }
 .selected-square{background:#facc15!important}
-.possible{box-shadow:inset 0 0 0 5px #22c55e}
-
+.possible{
+  box-shadow: inset 0 0 0 5px #38bdf8 !important;
+}
 #status{color:#93c5fd;font-weight:bold;min-height:24px}
 #reset{background:#16a34a;color:white}
 #draw{background:#eab308;color:#111827}
@@ -2633,15 +2634,7 @@ function handleAcademySquareClick(square){
       verbose: true
     });
 
-    const solutions = currentAcademyPuzzle.solutions || [];
-
-    const winningDestinations = solutions
-      .filter(s =>
-        s.cardIndex === selectedAcademyCardIndex &&
-        s.move.from === from
-      )
-      .map(s => s.move.to);
-
+   const winningDestinations = [];
     const files = "abcdefgh";
 
     legalMoves.forEach(move => {
@@ -6308,14 +6301,29 @@ applyAcademyTheme();
       button.style.background = colors.circle;
     }
 
-    button.onclick = () => {
-      if(isProblemPath && i > unlockedLevel){
-        return;
-      }
+   button.onclick = () => {
+  if(isProblemPath && i > unlockedLevel){
+    return;
+  }
 
-      startAcademyLesson(path, i);
-    };
+if(isProblemPath){
 
+    document.getElementById("academy-categories").style.display = "none";
+    document.getElementById("academy-path-panel").style.display = "none";
+
+    document.getElementById("academy-home-content").style.display = "block";
+    document.getElementById("academy-problem-page").style.display = "block";
+
+    document.getElementById("academy-board").style.display = "none";
+    document.getElementById("academy-instructions").style.display = "none";
+    document.getElementById("zoubir-hint-button").style.display = "none";
+
+    loadAcademyProblem(path, i);
+    return;
+}
+
+  startAcademyLesson(path, i);
+};
     nodes.appendChild(button);
 
     // Liaison entre les étapes
