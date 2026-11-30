@@ -3951,6 +3951,180 @@ function accountStatus(message){
   accountMessage.textContent = message;
 }
  
+function startInfiniteAcademy(){
+
+  infiniteAcademyQueue = [];
+
+  // Ajouter les 10 problèmes Classical
+  for(let i = 1; i <= 10; i++){
+    infiniteAcademyQueue.push({
+      path: "problem-classical",
+      number: i
+    });
+  }
+
+  // Ajouter les 10 problèmes Fatality
+  for(let i = 1; i <= 10; i++){
+    infiniteAcademyQueue.push({
+      path: "problem-fatality",
+      number: i
+    });
+  }
+
+  // Mélanger les 20 problèmes
+  for(let i = infiniteAcademyQueue.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [infiniteAcademyQueue[i], infiniteAcademyQueue[j]] =
+      [infiniteAcademyQueue[j], infiniteAcademyQueue[i]];
+  }
+
+  infiniteAcademySolved = 0;
+  infiniteAcademyLoading = false;
+  infiniteAcademyUsedIds = new Set();
+
+  currentAcademyPath = "infinite";
+
+  loadNextInfiniteProblem();
+}
+ 
+async function loadNextInfiniteProblem(){
+
+  if(infiniteAcademyLoading) return;
+
+  infiniteAcademyLoading = true;
+
+  try{
+
+    // Les 20 problèmes de l'Académie ne sont pas encore terminés
+    if(infiniteAcademyQueue.length > 0){
+
+      const next = infiniteAcademyQueue.shift();
+
+      await loadAcademyProblem(next.path, next.number);
+
+    }else{
+
+      // Les 20 problèmes sont terminés : générer une variante
+      const response = await fetch(
+        API_BASE + "/api/academy/infinite",
+        { credentials: "include" }
+      );
+
+      const puzzle = await response.json();
+
+      if(!response.ok){
+        throw new Error(puzzle.error || "Génération impossible.");
+      }
+
+      if(!puzzle.fen || !Array.isArray(puzzle.hand) ||
+         !Array.isArray(puzzle.solutions) || puzzle.solutions.length === 0){
+        throw new Error("Problème généré incomplet.");
+      }
+
+      // Éviter les répétitions immédiates
+      if(infiniteAcademyUsedIds.has(puzzle.id)){
+        throw new Error("Une variante déjà utilisée a été reçue.");
+      }
+
+      infiniteAcademyUsedIds.add(puzzle.id);
+
+      academyGame.load(puzzle.fen);
+      currentAcademyPuzzle = puzzle;
+      currentAcademyPath = "infinite";
+
+      document.getElementById("academy-problem-board").style.display = "grid";
+      document.getElementById("academy-board").style.display = "none";
+
+      drawAcademyBoard(
+        academyGame.board(),
+        "academy-problem-board"
+      );
+
+      const instructions = document.getElementById("academy-instructions");
+      if(instructions) instructions.textContent = "";
+
+      const title = document.getElementById("academy-problem-title");
+      if(title) title.style.display = "block";
+
+      const nextButton = document.getElementById("academy-next-problem");
+      if(nextButton) nextButton.style.display = "none";
+
+      const feedback = document.getElementById("academy-problem-feedback");
+      if(feedback) feedback.textContent = "";
+
+      selectedAcademyCardIndex = null;
+      selectedAcademySquare = null;
+
+      const cardsBox = document.getElementById("academy-problem-cards");
+
+      if(cardsBox){
+        cardsBox.innerHTML = "";
+
+        puzzle.hand.forEach((card, index) => {
+          const button = document.createElement("button");
+          button.textContent = card.value;
+
+          const cardColors = {
+            rouge: "#dc2626",
+            bleu: "#2563eb",
+            vert: "#16a34a",
+            jaune: "#ca8a04",
+            joker: "#7c3aed"
+          };
+
+          button.style.background = cardColors[card.color] || "#374151";
+          button.style.color = "white";
+          button.style.fontWeight = "bold";
+          button.style.fontSize = "20px";
+          button.style.width = "65px";
+          button.style.height = "90px";
+          button.style.border = "2px solid white";
+          button.style.borderRadius = "9px";
+          button.style.cursor = "pointer";
+
+          button.onclick = () => {
+            selectedAcademyCardIndex = index;
+
+            cardsBox.querySelectorAll("button").forEach(b => {
+              b.style.outline = "none";
+            });
+
+            button.style.outline = "4px solid #facc15";
+
+            feedback.textContent =
+              "Carte sélectionnée : " + card.value +
+              ". Choisis maintenant ton coup !";
+          };
+
+          cardsBox.appendChild(button);
+        });
+      }
+    }
+
+    const feedback = document.getElementById("academy-problem-feedback");
+
+    if(feedback){
+      feedback.textContent =
+        "♾️ Problèmes résolus : " + infiniteAcademySolved;
+    }
+
+  }catch(error){
+
+    console.error("ERREUR MODE INFINI :", error);
+
+    const feedback = document.getElementById("academy-problem-feedback");
+
+    if(feedback){
+      feedback.textContent = "❌ " + error.message;
+    }
+
+  }finally{
+    infiniteAcademyLoading = false;
+  }
+}
+
+
 async function loadAcademyProblem(path, number){
 
   const mode = path === "problem-fatality"
@@ -6020,6 +6194,10 @@ function closeRulesCoach() {
   document.getElementById("zoubir-overlay").style.display = "none";
 }
  let currentAcademyPath = null;
+ let infiniteAcademyQueue = [];
+let infiniteAcademySolved = 0;
+let infiniteAcademyLoading = false;
+let infiniteAcademyUsedIds = new Set();
  let academyTheme = localStorage.getItem("unoChessAcademyTheme") || "green";
 
 const academyThemes = {
@@ -6110,7 +6288,35 @@ function saveAcademyProgress(){
 }
  
 function completeAcademyProblem(){
+  if(currentAcademyPath === "infinite"){
 
+    infiniteAcademySolved++;
+
+    const feedback = document.getElementById("academy-problem-feedback");
+    const nextButton = document.getElementById("academy-next-problem");
+
+    if(feedback){
+      feedback.textContent =
+        "🏆 BRAVO ! ÉCHEC ET MAT ! Problèmes résolus : " +
+        infiniteAcademySolved;
+      feedback.style.color = "#4ade80";
+      feedback.style.fontWeight = "bold";
+    }
+
+    selectedAcademyCardIndex = null;
+    selectedAcademySquare = null;
+
+    if(nextButton){
+      nextButton.style.display = "inline-block";
+      nextButton.textContent = "PROBLÈME SUIVANT";
+      nextButton.onclick = () => {
+        nextButton.style.display = "none";
+        loadNextInfiniteProblem();
+      };
+    }
+
+    return;
+  }
   const path = currentAcademyPath;
   const number = currentAcademyProblemNumber;
 
@@ -6148,8 +6354,19 @@ function completeAcademyProblem(){
   selectedAcademySquare = null;
 }
 
+
 function goToNextAcademyProblem(){
 
+  // Mode problèmes infinis
+  if(currentAcademyPath === "infinite"){
+    const nextButton = document.getElementById("academy-next-problem");
+    if(nextButton) nextButton.style.display = "none";
+
+    loadNextInfiniteProblem();
+    return;
+  }
+
+  // Parcours normaux
   const nextNumber = currentAcademyProblemNumber + 1;
 
   if(nextNumber > 10){
@@ -6302,6 +6519,19 @@ applyAcademyTheme();
     }
 
    button.onclick = () => {
+    if(path === "infinite"){
+
+  document.getElementById("academy-categories").style.display = "none";
+  document.getElementById("academy-path-panel").style.display = "none";
+  document.getElementById("academy-home-content").style.display = "block";
+  document.getElementById("academy-problem-page").style.display = "block";
+  document.getElementById("academy-board").style.display = "none";
+  document.getElementById("academy-instructions").style.display = "none";
+  document.getElementById("zoubir-hint-button").style.display = "none";
+
+  startInfiniteAcademy();
+  return;
+}
   if(isProblemPath && i > unlockedLevel){
     return;
   }
