@@ -1070,6 +1070,7 @@ z-index: 2147483647 !important;
 }
 </style>
  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -1188,6 +1189,8 @@ onclick="loginAccount()"
  ✕
 </button>
 
+
+
 <!-- TON AVATAR COMMENCE ICI -->
   <img id="profile-avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=UNOCHESS"
        alt="Avatar" width="100" height="100">
@@ -1211,6 +1214,27 @@ onclick="loginAccount()"
   ☠️ FATALITY
   <h2 id="profile-fatality-kilo">1000</h2>
  </div>
+</div>
+ <!-- GRAPHIQUE CLASSICAL -->
+<div style="
+  margin-top:30px;
+  padding:20px;
+  background:#1e293b;
+  border-radius:14px;
+">
+  <h2 style="color:#93c5fd;">♟️ ÉVOLUTION CLASSICAL</h2>
+  <canvas id="my-classical-kilo-chart" height="120"></canvas>
+</div>
+
+<!-- GRAPHIQUE FATALITY -->
+<div style="
+  margin-top:25px;
+  padding:20px;
+  background:#1e293b;
+  border-radius:14px;
+">
+  <h2 style="color:#f87171;">☠️ ÉVOLUTION FATALITY</h2>
+  <canvas id="my-fatality-kilo-chart" height="120"></canvas>
 </div>
 
  <button onclick="logoutAccount()" class="account-secondary"
@@ -4611,14 +4635,82 @@ window.loginAccount = loginAccount;
 /* =====================================
    PROFIL
 ===================================== */
-function openMyProfile(){
+
+async function openMyProfile(){
   if(!currentUser){
     alert("Connecte-toi pour accéder à ton profil.");
     return;
   }
 
   document.getElementById("profile").style.display = "block";
+
+  await loadMyKiloCharts();
 }
+
+let myClassicalChart = null;
+let myFatalityChart = null;
+
+async function loadMyKiloCharts(){
+  try{
+    const data = await apiRequest("/api/kilo-history");
+    const history = data.history || [];
+
+    const classical = history.filter(h => h.mode === "classical");
+    const fatality = history.filter(h => h.mode === "fatality");
+
+    if(myClassicalChart) myClassicalChart.destroy();
+    if(myFatalityChart) myFatalityChart.destroy();
+
+    const classicalCanvas = document.getElementById("my-classical-kilo-chart");
+    const fatalityCanvas = document.getElementById("my-fatality-kilo-chart");
+
+    if(classicalCanvas){
+      myClassicalChart = new Chart(classicalCanvas, {
+        type: "line",
+        data: {
+          labels: classical.map((h, i) => "Partie " + (i + 1)),
+          datasets: [{
+            label: "KILO CLASSICAL",
+            data: classical.map(h => h.kilo),
+            borderColor: "#60a5fa",
+            backgroundColor: "rgba(96,165,250,0.15)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+    if(fatalityCanvas){
+      myFatalityChart = new Chart(fatalityCanvas, {
+        type: "line",
+        data: {
+          labels: fatality.map((h, i) => "Partie " + (i + 1)),
+          datasets: [{
+            label: "KILO FATALITY",
+            data: fatality.map(h => h.kilo),
+            borderColor: "#f87171",
+            backgroundColor: "rgba(248,113,113,0.15)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+  }catch(error){
+    console.error("Erreur graphiques KILO :", error);
+  }
+}
+
 
 function closeMyProfile(){
   document.getElementById("profile").style.display = "none";
