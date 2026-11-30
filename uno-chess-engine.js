@@ -252,8 +252,8 @@ function findMateInOne(match, side) {
   for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
     const card = hand[cardIndex];
 
- const fatalityWild =
-  match.mode === "fatality" &&
+const fatalityWild =
+  mode === "fatality" &&
   ["+4", "+6", "+10"].includes(card.value);
 const cardMatches =
   fatalityWild ||
@@ -717,6 +717,179 @@ function generateMateInOnePuzzle(
 
 
 
+function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
+
+  const colors = ["rouge", "bleu", "vert", "jaune"];
+
+  const values = {
+    p: 100,
+    n: 320,
+    b: 330,
+    r: 500,
+    q: 900
+  };
+
+  const deck = [];
+
+  const specialCards = mode === "fatality"
+    ? ["+2", "+4", "+6", "+10", "↔", "PASSE"]
+    : ["+2", "↔", "PASSE"];
+
+  for (const color of colors) {
+    for (let n = 0; n <= 9; n++) {
+      deck.push({ value: String(n), color });
+    }
+
+    for (const value of specialCards) {
+      deck.push({ value, color });
+    }
+  }
+
+  for (let i = 0; i < 4; i++) {
+    deck.push({ value: "JOKER", color: "joker" });
+    deck.push({ value: "+4", color: "joker" });
+
+    if (mode === "fatality") {
+      deck.push({ value: "+10", color: "joker" });
+    }
+  }
+
+  const maxCards = mode === "fatality" ? 15 : 7;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+
+    const game = new Chess();
+
+    const randomPlies = 12 + Math.floor(Math.random() * 30);
+
+    for (let i = 0; i < randomPlies; i++) {
+      const moves = game.moves({ verbose: true });
+
+      if (moves.length === 0) break;
+
+      const move = moves[Math.floor(Math.random() * moves.length)];
+
+      game.move({
+        from: move.from,
+        to: move.to,
+        promotion: "q"
+      });
+    }
+
+    if (game.isGameOver() || game.isCheck()) continue;
+
+    const side = game.turn();
+
+    const shuffledDeck = [...deck];
+
+    for (let i = shuffledDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [shuffledDeck[i], shuffledDeck[j]] =
+        [shuffledDeck[j], shuffledDeck[i]];
+    }
+
+    const hand = shuffledDeck.splice(
+      0,
+      1 + Math.floor(Math.random() * maxCards)
+    );
+
+    for (const activeColor of colors) {
+
+      const discard = {
+        value: "5",
+        color: activeColor
+      };
+
+      const solutions = [];
+      const moves = game.moves({ verbose: true });
+
+      for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
+
+        const card = hand[cardIndex];
+
+        const fatalityWild =
+          mode === "fatality" &&
+          (card.value === "+4" || card.value === "+10");
+
+        const cardMatches =
+          fatalityWild ||
+          card.color === "joker" ||
+          card.color === activeColor ||
+          card.value === discard.value;
+
+        if (!cardMatches) continue;
+
+        for (const move of moves) {
+
+          if (!move.captured) continue;
+          if ((values[move.captured] || 0) < 300) continue;
+
+          const allowedPiece =
+            fatalityWild ||
+            card.color === "joker" ||
+            (card.color === "rouge" &&
+              (move.piece === "r" || move.piece === "q")) ||
+            (card.color === "bleu" && move.piece === "n") ||
+            (card.color === "vert" && move.piece === "b") ||
+            (card.color === "jaune" && move.piece === "p");
+
+          if (!allowedPiece) continue;
+
+          const testGame = new Chess(game.fen());
+
+          const played = testGame.move({
+            from: move.from,
+            to: move.to,
+            promotion: "q"
+          });
+
+          if (!played || testGame.isGameOver()) continue;
+
+          // Éviter les captures immédiatement récupérables.
+          const canRecapture = testGame.moves({ verbose: true }).some(reply =>
+            reply.to === played.to &&
+            reply.captured === played.piece
+          );
+
+          if (canRecapture) continue;
+
+          solutions.push({
+            card,
+            cardIndex,
+            move: {
+              from: played.from,
+              to: played.to,
+              san: played.san
+            },
+            solution: played.san,
+            captured: played.captured
+          });
+        }
+      }
+
+      if (solutions.length > 0) {
+        return {
+          type: "gagner-une-piece",
+          goal: "capture-piece",
+          fen: game.fen(),
+          side,
+          solutions,
+          mode,
+          hand,
+          activeColor,
+          discard,
+          id: "UNO-PIECE-" + Date.now() + "-" + attempt,
+          attempts: attempt + 1,
+          infinite: true
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
 // =====================================
 // EXPORTS
 // =====================================
@@ -1009,7 +1182,7 @@ module.exports = {
   testMateGenerator,
     testAcademyProblem,
   getAcademyProblem,
-  generateMateInOnePuzzle,
+  generateMateInOnePuzzle,generateWinPiecePuzzle,
   generateUnoActions,
     isValidUnoAction,
   simulateUnoAction
