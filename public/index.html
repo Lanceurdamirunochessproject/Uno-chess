@@ -2612,6 +2612,7 @@ if(targetId === "academy-problem-board"){
   }
 }
 
+
 function handleAcademySquareClick(square){
 
   if(!currentAcademyPuzzle) return;
@@ -2634,7 +2635,6 @@ function handleAcademySquareClick(square){
       verbose: true
     });
 
-   const winningDestinations = [];
     const files = "abcdefgh";
 
     legalMoves.forEach(move => {
@@ -2644,11 +2644,8 @@ function handleAcademySquareClick(square){
       const target = board.children[index];
 
       if(target){
-        const isWinning = winningDestinations.includes(move.to);
-
-        target.style.boxShadow = isWinning
-          ? "inset 0 0 0 6px #22c55e"
-          : "inset 0 0 0 5px #38bdf8";
+        target.style.boxShadow =
+          "inset 0 0 0 5px #38bdf8";
       }
     });
   }
@@ -2660,7 +2657,6 @@ function handleAcademySquareClick(square){
 
   const clickedPiece = academyGame.get(square);
 
-  // Permet de sélectionner une autre pièce
   if(clickedPiece && clickedPiece.color === currentAcademyPuzzle.side){
     selectedAcademySquare = square;
     highlightDestinations(square);
@@ -2707,12 +2703,24 @@ function handleAcademySquareClick(square){
     "academy-problem-board"
   );
 
- if(academyGame.in_checkmate()){
-  completeAcademyProblem();
-}else{
-  feedback.textContent = "✅ Coup accepté !";
+  // OBJECTIF : GAGNER UNE PIÈCE
+  if(currentAcademyPuzzle.goal === "capture-piece"){
+    if(move.captured){
+      completeAcademyProblem();
+    }else{
+      feedback.textContent = "❌ Tu devais capturer une pièce !";
+    }
+    return;
+  }
+
+  // OBJECTIF : MAT EN UN
+  if(academyGame.in_checkmate()){
+    completeAcademyProblem();
+  }else{
+    feedback.textContent = "✅ Coup accepté !";
+  }
 }
-}
+
  function drawBoard(){
  board.innerHTML="";
 
@@ -3996,14 +4004,48 @@ const infiniteProblemTypes = {
 
 
  
+
 function startInfiniteAcademy(){
 
-  // Ne pas recréer les 20 problèmes à chaque réouverture
+  // Restaurer la progression sauvegardée
+  const savedQueue = localStorage.getItem(
+    "unoChessInfiniteAcademyQueue"
+  );
+
+  const savedCurrent = localStorage.getItem(
+    "unoChessInfiniteAcademyCurrentProblem"
+  );
+
+  const savedStarted = localStorage.getItem(
+    "unoChessInfiniteAcademyStarted"
+  );
+
+  if(savedStarted === "true" && savedQueue !== null){
+
+    try{
+      infiniteAcademyQueue = JSON.parse(savedQueue);
+      infiniteAcademyCurrentProblem = savedCurrent
+        ? JSON.parse(savedCurrent)
+        : null;
+
+      infiniteAcademyStarted = true;
+
+      infiniteAcademySolved = Number(
+        localStorage.getItem("unoChessInfiniteAcademySolved") || 0
+      );
+
+    }catch(error){
+      console.error("Erreur restauration Académie :", error);
+      infiniteAcademyStarted = false;
+    }
+  }
+
+  // Première ouverture : créer les 20 problèmes
   if(!infiniteAcademyStarted){
 
     infiniteAcademyQueue = [];
+    infiniteAcademyCurrentProblem = null;
 
-    // 10 problèmes Classical
     for(let i = 1; i <= 10; i++){
       infiniteAcademyQueue.push({
         path: "problem-classical",
@@ -4011,7 +4053,6 @@ function startInfiniteAcademy(){
       });
     }
 
-    // 10 problèmes Fatality
     for(let i = 1; i <= 10; i++){
       infiniteAcademyQueue.push({
         path: "problem-fatality",
@@ -4029,14 +4070,24 @@ function startInfiniteAcademy(){
 
     infiniteAcademySolved = 0;
     infiniteAcademyUsedIds = new Set();
-
     infiniteAcademyStarted = true;
+
+    localStorage.setItem(
+      "unoChessInfiniteAcademyStarted",
+      "true"
+    );
+
+    localStorage.setItem(
+      "unoChessInfiniteAcademySolved",
+      "0"
+    );
   }
 
   currentAcademyPath = "infinite";
 
   loadNextInfiniteProblem();
 }
+
  
 async function loadNextInfiniteProblem(){
 
@@ -4046,14 +4097,40 @@ async function loadNextInfiniteProblem(){
 
   try{
 
-    // Les 20 problèmes de l'Académie ne sont pas encore terminés
-    if(infiniteAcademyQueue.length > 0){
+   
+// Les 20 problèmes de l'Académie ne sont pas encore terminés
+if(
+  infiniteAcademyCurrentProblem ||
+  infiniteAcademyQueue.length > 0
+){
 
-      const next = infiniteAcademyQueue.shift();
-currentAcademyProblemNumber = infiniteAcademyNumber;
-      await loadAcademyProblem(next.path, next.number);
+  // Reprendre le problème en cours ou en choisir un nouveau
+  const next = infiniteAcademyCurrentProblem ||
+    infiniteAcademyQueue.shift();
 
-    }else{
+  infiniteAcademyCurrentProblem = next;
+ currentAcademyPath = "infinite";
+currentAcademyProblemNumber = next.number;
+
+  // Sauvegarder la file et le problème actuel
+  localStorage.setItem(
+    "unoChessInfiniteAcademyQueue",
+    JSON.stringify(infiniteAcademyQueue)
+  );
+
+  localStorage.setItem(
+    "unoChessInfiniteAcademyCurrentProblem",
+    JSON.stringify(infiniteAcademyCurrentProblem)
+  );
+
+  currentAcademyProblemNumber = next.number;
+
+  await loadAcademyProblem(next.path, next.number);
+if(currentAcademyPath === "infinite"){
+  currentAcademyPath = "infinite";
+}
+}else{
+
 
       // Les 20 problèmes sont terminés : générer une variante
      const response = await fetch(
@@ -4199,6 +4276,9 @@ async function loadAcademyProblem(path, number){
     );
 
     const puzzle = await response.json();
+   if(path === "problem-classical" || path === "problem-fatality"){
+  currentAcademyPath = "infinite";
+}
 console.log("SOLUTIONS REÇUES :", puzzle.solutions);
 console.log("MAIN REÇUE :", puzzle.hand);
 console.log("INDEX SÉLECTIONNÉ :", selectedAcademyCardIndex);
@@ -6262,6 +6342,7 @@ function closeRulesCoach() {
 
  let currentAcademyPath = null;
  let infiniteAcademyQueue = [];
+ let infiniteAcademyCurrentProblem = null;
 let infiniteAcademySolved = 0;
  let infiniteAcademyNumber = Number(
   localStorage.getItem("unoChessInfiniteAcademyNumber") || 1
@@ -6360,9 +6441,25 @@ function saveAcademyProgress(){
  
 function completeAcademyProblem(){
   if(currentAcademyPath === "infinite"){
+   // Retirer le problème terminé de la sauvegarde
+infiniteAcademyCurrentProblem = null;
 
-    infiniteAcademySolved++;
-   infiniteAcademyNumber++;
+localStorage.removeItem(
+  "unoChessInfiniteAcademyCurrentProblem"
+);
+
+localStorage.setItem(
+  "unoChessInfiniteAcademyQueue",
+  JSON.stringify(infiniteAcademyQueue)
+);
+
+   infiniteAcademySolved++;
+infiniteAcademyNumber++;
+
+localStorage.setItem(
+  "unoChessInfiniteAcademySolved",
+  infiniteAcademySolved
+);
 
 localStorage.setItem(
   "unoChessInfiniteAcademyNumber",
@@ -6374,8 +6471,8 @@ localStorage.setItem(
 
     if(feedback){
       feedback.textContent =
-        "🏆 BRAVO ! ÉCHEC ET MAT ! Problèmes résolus : " +
-        infiniteAcademySolved;
+       "🏆 BRAVO ! OBJECTIF RÉUSSI ! Problèmes résolus : " +
+infiniteAcademySolved;
       feedback.style.color = "#4ade80";
       feedback.style.fontWeight = "bold";
     }
@@ -6413,7 +6510,7 @@ localStorage.setItem(
 
   if(feedback){
     feedback.textContent =
-      "🏆 BRAVO ! ÉCHEC ET MAT ! Problème réussi !";
+      "🏆 BRAVO ! OBJECTIF RÉUSSI ! Problème réussi !";
     feedback.style.color = "#4ade80";
     feedback.style.fontWeight = "bold";
   }
