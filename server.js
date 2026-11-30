@@ -20,7 +20,8 @@ const {
    testMateGenerator,
  testAcademyProblem,
 getAcademyProblem,
-generateMateInOnePuzzle
+generateMateInOnePuzzle,
+generateWinPiecePuzzle
 } = require("./uno-chess-engine");
 
 console.log(
@@ -141,9 +142,10 @@ if (puzzle) {
 // =====================================
 
 
+
+
 app.get("/api/academy/infinite", (req, res) => {
   try {
-
     const number = Math.max(
       1,
       Number.parseInt(req.query.number, 10) || 1
@@ -152,55 +154,46 @@ app.get("/api/academy/infinite", (req, res) => {
     const position = (number - 1) % 90 + 1;
 
     let category;
+    let type;
 
-    if(position <= 9){
+    if (position <= 9) {
       category = "debutant";
-    }else if(position <= 89){
+      type = "mat-en-un";
+    } else if (position <= 89) {
       category = "milieu";
-    }else{
+      type = "gagner-une-piece";
+    } else {
       category = "finale";
-    }
-
-    const types = {
-      debutant: ["mat-en-un"],
-      milieu: [
-        "gagner-une-piece",
-        "sacrifice-gagnant",
-        "derniere-carte-uno",
-        "ajouter-cartes-adversaire"
-      ],
-      finale: [
-        "promotion-pion",
-        "mat-deux-pieces-5-coups",
-        "victoire-temps-limite"
-      ]
-    };
-
-    const type = types[category][
-      Math.floor(Math.random() * types[category].length)
-    ];
-
-    // Pour le moment, seul le mat en un est généré.
-    if(type !== "mat-en-un"){
-      return res.status(501).json({
-        error: "Ce type de problème sera bientôt disponible.",
-        number,
-        category,
-        type
-      });
+      type = "promotion-pion";
     }
 
     const mode = Math.random() < 0.5
       ? "classique"
       : "fatality";
 
-    const puzzle = generateMateInOnePuzzle(
-      300,
-      mode,
-      2000
-    );
+    let puzzle;
 
-    if(!puzzle){
+    if (type === "mat-en-un") {
+      puzzle = generateMateInOnePuzzle(
+        300,
+        mode,
+        2000
+      );
+    } else if (type === "gagner-une-piece") {
+      puzzle = generateWinPiecePuzzle(
+        2500,
+        mode
+      );
+    } else {
+      return res.status(501).json({
+        error: "Les problèmes de finale seront bientôt disponibles.",
+        number,
+        category,
+        type
+      });
+    }
+
+    if (!puzzle) {
       return res.status(500).json({
         error: "Impossible de générer un problème."
       });
@@ -215,7 +208,7 @@ app.get("/api/academy/infinite", (req, res) => {
       type
     });
 
-  }catch(error){
+  } catch (error) {
     console.error("ERREUR PROBLÈME INFINI :", error);
 
     res.status(500).json({
@@ -223,6 +216,8 @@ app.get("/api/academy/infinite", (req, res) => {
     });
   }
 });
+
+
 
 
 app.get("/api/academy/test", (req, res) => {
