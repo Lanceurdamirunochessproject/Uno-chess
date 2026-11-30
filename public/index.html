@@ -1151,7 +1151,62 @@ onclick="loginAccount()"
 </div>
 
 
-<div id="profile">
+<div id="profile" style="
+ display:none;
+ position:fixed;
+ inset:12px;
+ width:auto;
+ height:auto;
+ max-width:none;
+ max-height:none;
+ overflow-y:auto;
+ padding:75px 35px 35px;
+ background:#111827;
+ border:1px solid #374151;
+ border-radius:16px;
+ z-index:99998;
+ color:white;
+ text-align:left;
+">
+ <div id="profile" style="
+ display:none;
+ position:fixed;
+ inset:12px;
+ width:auto;
+ height:auto;
+ max-width:none;
+ max-height:none;
+ overflow-y:auto;
+ padding:75px 35px 35px;
+ background:#111827;
+ border:1px solid #374151;
+ border-radius:16px;
+ z-index:99998;
+ color:white;
+ text-align:left;
+">
+
+<!-- BOUTON POUR FERMER -->
+<button onclick="closeMyProfile()" style="
+ position:fixed;
+ top:15px;
+ right:15px;
+ z-index:100000;
+ width:48px;
+ height:48px;
+ font-size:24px;
+ background:#374151;
+ color:white;
+ border:1px solid #64748b;
+ border-radius:12px;
+ cursor:pointer;
+">
+ ✕
+</button>
+
+<!-- TON AVATAR COMMENCE ICI -->
+<img id="profile-avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=UNOCHESS"
+     alt="Avatar" width="100" height="100">
   <img id="profile-avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=UNOCHESS"
        alt="Avatar" width="100" height="100">
 
@@ -1161,8 +1216,10 @@ onclick="loginAccount()"
 
   <p>KILO : <strong id="profile-kilo">1000</strong></p>
 
-  <button onclick="openSettings()">⚙️ PARAMÈTRES</button>
-  <button onclick="logoutAccount()" class="account-secondary">DÉCONNEXION</button>
+ <button onclick="logoutAccount()" class="account-secondary"
+style="display:block;margin:18px auto;width:200px;">
+  DÉCONNEXION
+</button>
 <!-- BARRE LATÉRALE -->
 
 </div>
@@ -1674,12 +1731,28 @@ onclick="loginAccount()"
     ">
       🔔<span>NOTIFICATIONS</span>
     </button>
-   <button onclick="openRulesCoach()" style="
+  
+<button onclick="openRulesCoach()" style="
   width:75px;min-height:65px;background:#059669;color:white;
   border:0;border-radius:10px;cursor:pointer;
 ">
  🎓<span>ACADÉMIE</span>
 </button>
+
+<button onclick="openMyProfile()" style="
+  width:75px;min-height:65px;background:#2563eb;color:white;
+  border:0;border-radius:10px;cursor:pointer;
+">
+ 👤<span>PROFIL</span>
+</button>
+
+<button onclick="openSettings()" style="
+  width:75px;min-height:65px;background:#475569;color:white;
+  border:0;border-radius:10px;cursor:pointer;
+">
+ ⚙️<span>PARAMÈTRES</span>
+</button>
+
   </div>
 </div>
 
@@ -4541,7 +4614,18 @@ window.loginAccount = loginAccount;
 /* =====================================
    PROFIL
 ===================================== */
+function openMyProfile(){
+  if(!currentUser){
+    alert("Connecte-toi pour accéder à ton profil.");
+    return;
+  }
 
+  document.getElementById("profile").style.display = "block";
+}
+
+function closeMyProfile(){
+  document.getElementById("profile").style.display = "none";
+}
 
 async function loadProfile(){
  try{
@@ -4550,7 +4634,7 @@ async function loadProfile(){
   currentUser=data.user || data;
 console.log("MON RÔLE UNO.CHESS :", currentUser.role);
   document.getElementById("auth-form").style.display="none";
-  document.getElementById("profile").style.display="block";
+  document.getElementById("profile").style.display="none";
   document.getElementById("online-controls").style.display="block";
 
   document.getElementById("profile-name").textContent=
