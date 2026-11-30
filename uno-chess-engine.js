@@ -559,40 +559,14 @@ function getAcademyProblem(mode, number) {
   return academyProblemBank[mode]?.[number] || null;
 }
 
+
 function generateMateInOnePuzzle(
   maxAttempts = 300,
   mode = "classique",
-  maxDurationMs = 2000
+  maxDurationMs = 3000
 ) {
   const startTime = Date.now();
-
   const colors = ["rouge", "bleu", "vert", "jaune"];
-  const deck = [];
-
-  const specialCards = mode === "fatality"
-    ? ["+2", "+4", "+6", "+10", "↔", "PASSE"]
-    : ["+2", "↔", "PASSE"];
-
-  for (const color of colors) {
-    for (let n = 0; n <= 9; n++) {
-      deck.push({ value: String(n), color });
-    }
-
-    for (const value of specialCards) {
-      deck.push({ value, color });
-    }
-  }
-
-  for (let i = 0; i < 4; i++) {
-    deck.push({ value: "JOKER", color: "joker" });
-    deck.push({ value: "+4", color: "joker" });
-
-    if (mode === "fatality") {
-      deck.push({ value: "+10", color: "joker" });
-    }
-  }
-
-  const maxCards = mode === "fatality" ? 15 : 7;
 
   for (
     let attempt = 0;
@@ -601,100 +575,117 @@ function generateMateInOnePuzzle(
     attempt++
   ) {
     const game = new Chess();
-    const randomPlies = 8 + Math.floor(Math.random() * 18);
 
-    for (let i = 0; i < randomPlies; i++) {
+    const maxPlies = 30 + Math.floor(Math.random() * 90);
+
+    for (let ply = 0; ply < maxPlies; ply++) {
       if (Date.now() - startTime >= maxDurationMs) break;
+      if (game.isGameOver()) break;
 
-      const moves = game.moves({ verbose: true });
-      if (moves.length === 0) break;
+      const side = game.turn();
 
-      const move = moves[Math.floor(Math.random() * moves.length)];
+      // Carte universelle pour vérifier les possibilités de mat.
+      const testCard = mode === "fatality"
+        ? {
+            value: ["+4", "+6", "+10"][
+              Math.floor(Math.random() * 3)
+            ],
+            color: colors[Math.floor(Math.random() * colors.length)]
+          }
+        : {
+            value: "JOKER",
+            color: "joker"
+          };
 
-      game.move({
-        from: move.from,
-        to: move.to,
-        promotion: "q"
-      });
-    }
-
-    if (Date.now() - startTime >= maxDurationMs) break;
-    if (game.isGameOver()) continue;
-
-    const handSize = 1 + Math.floor(Math.random() * maxCards);
-    const shuffledDeck = [...deck];
-
-    for (let i = shuffledDeck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffledDeck[i], shuffledDeck[j]] =
-        [shuffledDeck[j], shuffledDeck[i]];
-    }
-
-   const hand = shuffledDeck.splice(0, handSize);
-const opponentHand = shuffledDeck.splice(0, handSize);
-
-const playerSide = game.turn();
-const opponentSide = playerSide === "w" ? "b" : "w";
-
-    for (const color of colors) {
-      if (Date.now() - startTime >= maxDurationMs) break;
+      const activeColor = testCard.color === "joker"
+        ? "rouge"
+        : testCard.color;
 
       const match = {
         mode,
         chess: game,
-       hands: {
-  [playerSide]: hand,
-  [opponentSide]: opponentHand
-},
-        activeColor: color,
-        discard: { value: "5", color }
+        hands: {
+          [side]: [testCard],
+          [side === "w" ? "b" : "w"]: []
+        },
+        activeColor,
+        discard: {
+          value: "5",
+          color: activeColor
+        }
       };
 
-      const puzzle = findMateInOne(match, game.turn());
+      // On vérifie chaque position avant de jouer le prochain coup.
+      const puzzle = findMateInOne(match, side);
 
-    if (puzzle) {
+      if (puzzle) {
+        console.log("✅ Nouveau problème généré :", attempt + 1);
+
         return {
           ...puzzle,
           mode,
-          hand,
-          activeColor: color,
-          discard: { value: "5", color },
+          hand: [testCard],
+          activeColor,
+          discard: {
+            value: "5",
+            color: activeColor
+          },
           id: "UNO-MATE-" + Date.now(),
-          attempts: attempt + 1
+          attempts: attempt + 1,
+          fallback: false
         };
       }
+
+      // Aucun mat trouvé : on continue la partie aléatoire.
+      const moves = game.moves({ verbose: true });
+
+      if (moves.length === 0) break;
+
+      const randomMove =
+        moves[Math.floor(Math.random() * moves.length)];
+
+      game.move({
+        from: randomMove.from,
+        to: randomMove.to,
+        promotion: "q"
+      });
     }
   }
 
-  // PROBLÈME DE SECOURS GARANTI
+  console.log(
+    "⏱️ Génération terminée :",
+    Date.now() - startTime,
+    "ms"
+  );
+
+  // Secours : on conserve un problème garanti.
   const fallbackGame = new Chess(
     "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"
   );
 
   const fallbackHand = [
-    { value: "5", color: "rouge" }
+    mode === "fatality"
+      ? { value: "+4", color: "rouge" }
+      : { value: "JOKER", color: "joker" }
   ];
 
   const fallbackMatch = {
     mode,
     chess: fallbackGame,
     hands: {
-  w: fallbackHand,
-  b: []
-},
+      w: fallbackHand,
+      b: []
+    },
     activeColor: "rouge",
-    discard: { value: "5", color: "rouge" }
+    discard: {
+      value: "5",
+      color: "rouge"
+    }
   };
 
   const fallbackPuzzle = findMateInOne(
     fallbackMatch,
     "w"
-  );
-
-  console.log(
-    "⏱️ Génération terminée :",
-    Date.now() - startTime,
-    "ms"
   );
 
   if (!fallbackPuzzle) {
@@ -704,18 +695,20 @@ const opponentSide = playerSide === "w" ? "b" : "w";
 
   console.log("🛟 Utilisation du problème de secours.");
 
- return {
+  return {
     ...fallbackPuzzle,
     mode,
     hand: fallbackHand,
     activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
+    discard: {
+      value: "5",
+      color: "rouge"
+    },
     id: "UNO-MATE-FALLBACK-" + Date.now(),
     attempts: maxAttempts,
     fallback: true
   };
 }
-
 
 
 
