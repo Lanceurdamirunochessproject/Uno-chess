@@ -4651,6 +4651,7 @@ let myClassicalChart = null;
 let myFatalityChart = null;
 
 async function loadMyKiloCharts(){
+ console.log("CHART.JS :", typeof Chart);
   try{
     const data = await apiRequest("/api/kilo-history");
     const history = data.history || [];
