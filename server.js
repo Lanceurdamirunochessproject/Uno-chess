@@ -140,8 +140,56 @@ if (puzzle) {
 // ACADÉMIE — PROBLÈMES INFINIS
 // =====================================
 
+
 app.get("/api/academy/infinite", (req, res) => {
   try {
+
+    const number = Math.max(
+      1,
+      Number.parseInt(req.query.number, 10) || 1
+    );
+
+    const position = (number - 1) % 90 + 1;
+
+    let category;
+
+    if(position <= 9){
+      category = "debutant";
+    }else if(position <= 89){
+      category = "milieu";
+    }else{
+      category = "finale";
+    }
+
+    const types = {
+      debutant: ["mat-en-un"],
+      milieu: [
+        "gagner-une-piece",
+        "sacrifice-gagnant",
+        "derniere-carte-uno",
+        "ajouter-cartes-adversaire"
+      ],
+      finale: [
+        "promotion-pion",
+        "mat-deux-pieces-5-coups",
+        "victoire-temps-limite"
+      ]
+    };
+
+    const type = types[category][
+      Math.floor(Math.random() * types[category].length)
+    ];
+
+    // Pour le moment, seul le mat en un est généré.
+    if(type !== "mat-en-un"){
+      return res.status(501).json({
+        error: "Ce type de problème sera bientôt disponible.",
+        number,
+        category,
+        type
+      });
+    }
+
     const mode = Math.random() < 0.5
       ? "classique"
       : "fatality";
@@ -152,7 +200,7 @@ app.get("/api/academy/infinite", (req, res) => {
       2000
     );
 
-    if (!puzzle) {
+    if(!puzzle){
       return res.status(500).json({
         error: "Impossible de générer un problème."
       });
@@ -161,10 +209,13 @@ app.get("/api/academy/infinite", (req, res) => {
     res.json({
       ...puzzle,
       mode,
-      infinite: true
+      infinite: true,
+      number,
+      category,
+      type
     });
 
-  } catch (error) {
+  }catch(error){
     console.error("ERREUR PROBLÈME INFINI :", error);
 
     res.status(500).json({
@@ -172,6 +223,8 @@ app.get("/api/academy/infinite", (req, res) => {
     });
   }
 });
+
+
 app.get("/api/academy/test", (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
