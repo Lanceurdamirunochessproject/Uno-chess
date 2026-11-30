@@ -136,6 +136,42 @@ if (puzzle) {
     });
   }
 });
+// =====================================
+// ACADÉMIE — PROBLÈMES INFINIS
+// =====================================
+
+app.get("/api/academy/infinite", (req, res) => {
+  try {
+    const mode = Math.random() < 0.5
+      ? "classique"
+      : "fatality";
+
+    const puzzle = generateMateInOnePuzzle(
+      300,
+      mode,
+      2000
+    );
+
+    if (!puzzle) {
+      return res.status(500).json({
+        error: "Impossible de générer un problème."
+      });
+    }
+
+    res.json({
+      ...puzzle,
+      mode,
+      infinite: true
+    });
+
+  } catch (error) {
+    console.error("ERREUR PROBLÈME INFINI :", error);
+
+    res.status(500).json({
+      error: "Erreur pendant la génération du problème."
+    });
+  }
+});
 app.get("/api/academy/test", (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
