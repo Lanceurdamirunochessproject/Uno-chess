@@ -1192,6 +1192,10 @@ onclick="loginAccount()"
 <!-- TON AVATAR COMMENCE ICI -->
   <img id="profile-avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=UNOCHESS"
        alt="Avatar" width="100" height="100">
+ <button onclick="logoutAccount()" class="account-secondary"
+style="display:block;margin:18px auto;width:200px;">
+  DÉCONNEXION
+</button>
 
   <h3 id="profile-name"></h3>
 
@@ -1241,10 +1245,7 @@ padding:10px;
 </div>
 </div>
 
- <button onclick="logoutAccount()" class="account-secondary"
-style="display:block;margin:18px auto;width:200px;">
-  DÉCONNEXION
-</button>
+
 <!-- BARRE LATÉRALE -->
 
 </div>
@@ -1263,9 +1264,11 @@ style="display:block;margin:18px auto;width:200px;">
     style="width:100%;padding:12px;border-radius:8px;"
   >
 
-  <button onclick="searchPlayer()" style="margin-top:8px;width:100%;">
-    🔎 RECHERCHER UN JOUEUR
-  </button>
+ <button onclick="searchPlayer()" style="margin-top:8px;width:100%;">
+  🔎 RECHERCHER UN JOUEUR
+</button>
+
+<div id="player-search-results" style="margin-top:15px;"></div>
 </div>
   
 <div id="coach-selection-menu" style="
@@ -1363,10 +1366,21 @@ style="display:block;margin:18px auto;width:200px;">
  </div>
 </div>
 
- <div id="leaderboard">
-  <h3>🏆 CLASSEMENT KILO</h3>
-  <div id="leaderboard-content">Connecte-toi pour consulter le classement.</div>
- </div>
+<div id="leaderboard">
+
+  <h2>🏆 CLASSEMENT KILO</h2>
+
+  <h3>♟️ CLASSEMENT CLASSICAL</h3>
+  <div id="classical-leaderboard">
+    Chargement du classement...
+  </div>
+
+  <h3>☠️ CLASSEMENT FATALITY</h3>
+  <div id="fatality-leaderboard">
+    Chargement du classement...
+  </div>
+
+</div>
 <div id="player-profile-menu" style="
  display:none;
  position:fixed;
@@ -5584,6 +5598,7 @@ const profileDescription = document.getElementById("profile-description");
   }
 }
 
+
 async function searchPlayer(){
  const input = document.getElementById("player-search-input");
  const username = input.value.trim();
@@ -5603,7 +5618,9 @@ async function searchPlayer(){
    return;
   }
 
-  await openPlayerProfile(response.player);
+  searchedLeaderboardPlayer = response.player;
+
+  await loadLeaderboard();
 
  }catch(error){
   alert("Erreur : " + error.message);
@@ -6333,8 +6350,12 @@ if(!onlineSocket || !onlineSocket.connected){
 }
 
 
+
+let searchedLeaderboardPlayer = null;
+
 async function loadLeaderboard(){
- const box = document.getElementById("leaderboard-content");
+ const classicalBox = document.getElementById("classical-leaderboard");
+ const fatalityBox = document.getElementById("fatality-leaderboard");
 
  try {
   const [classicalData, fatalityData] = await Promise.all([
@@ -6342,25 +6363,21 @@ async function loadLeaderboard(){
    apiRequest("/api/leaderboard?mode=fatality")
   ]);
 
-  box.innerHTML = "";
-
-  function createRanking(title, players, color) {
-   const section = document.createElement("div");
-   section.style.marginBottom = "25px";
+  function createRanking(box, title, players, color, mode) {
+   box.innerHTML = "";
 
    const heading = document.createElement("h3");
    heading.textContent = title;
    heading.style.color = color;
-   section.appendChild(heading);
+   box.appendChild(heading);
 
    if (!players.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "Aucun joueur classé.";
-    section.appendChild(empty);
-    return section;
+    box.appendChild(document.createTextNode("Aucun joueur classé."));
+    return;
    }
 
    const table = document.createElement("table");
+   table.style.width = "100%";
 
    const header = document.createElement("tr");
 
@@ -6376,7 +6393,9 @@ async function loadLeaderboard(){
     const tr = document.createElement("tr");
 
     const rank = document.createElement("td");
-    rank.textContent = "#" + (index + 1);
+    rank.textContent = "#" + (
+     player.rank ?? index + 1
+    );
 
     const name = document.createElement("td");
     const nameButton = document.createElement("button");
@@ -6396,32 +6415,54 @@ async function loadLeaderboard(){
     table.appendChild(tr);
    });
 
-   section.appendChild(table);
-
-   return section;
+   box.appendChild(table);
   }
 
-  box.appendChild(
-   createRanking(
-    "♟ CLASSEMENT CLASSICAL",
-    classicalData.leaderboard || [],
-    "#60a5fa"
-   )
+  let classicalPlayers = classicalData.leaderboard || [];
+  let fatalityPlayers = fatalityData.leaderboard || [];
+
+  if (searchedLeaderboardPlayer) {
+   const player = searchedLeaderboardPlayer;
+
+   classicalPlayers = [{
+    ...player,
+    kilo: player.classical_kilo,
+    rank: player.classical_rank
+   }];
+
+   fatalityPlayers = [{
+    ...player,
+    kilo: player.fatality_kilo,
+    rank: player.fatality_rank
+   }];
+  } else {
+   classicalPlayers = classicalPlayers.slice(0, 10);
+   fatalityPlayers = fatalityPlayers.slice(0, 10);
+  }
+
+  createRanking(
+   classicalBox,
+   "♟️ CLASSEMENT CLASSICAL",
+   classicalPlayers,
+   "#60a5fa",
+   "classical"
   );
 
-  box.appendChild(
-   createRanking(
-    "☠️ CLASSEMENT FATALITY",
-    fatalityData.leaderboard || [],
-    "#f87171"
-   )
+  createRanking(
+   fatalityBox,
+   "☠️ CLASSEMENT FATALITY",
+   fatalityPlayers,
+   "#f87171",
+   "fatality"
   );
 
  } catch(error) {
   console.error("Erreur classements :", error);
-  box.textContent = "Impossible de charger les classements.";
+  classicalBox.textContent = "Impossible de charger le classement.";
+  fatalityBox.textContent = "Impossible de charger le classement.";
  }
 }
+
 
 /* =====================================
    SOCKET.IO
