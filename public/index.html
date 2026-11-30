@@ -1366,21 +1366,37 @@ padding:10px;
  </div>
 </div>
 
+
 <div id="leaderboard">
 
   <h2>🏆 CLASSEMENT KILO</h2>
 
+  <div style="margin-bottom:20px;">
+    <input
+      id="player-search-input"
+      type="text"
+      placeholder="Rechercher un pseudo..."
+      maxlength="20"
+      style="width:100%;padding:12px;border-radius:8px;"
+    >
+
+    <button onclick="searchPlayer()" style="margin-top:8px;width:100%;">
+      🔎 RECHERCHER UN JOUEUR
+    </button>
+
+    <div id="player-search-results" style="margin-top:10px;"></div>
+  </div>
 
   <div id="classical-leaderboard">
     Chargement du classement...
   </div>
 
- 
   <div id="fatality-leaderboard">
     Chargement du classement...
   </div>
 
 </div>
+
 <div id="player-profile-menu" style="
  display:none;
  position:fixed;
