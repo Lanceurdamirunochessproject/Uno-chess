@@ -652,11 +652,13 @@ const opponentSide = playerSide === "w" ? "b" : "w";
 
       const puzzle = findMateInOne(match, game.turn());
 
-      if (puzzle) {
+    if (puzzle) {
         return {
           ...puzzle,
           mode,
           hand,
+          activeColor: color,
+          discard: { value: "5", color },
           id: "UNO-MATE-" + Date.now(),
           attempts: attempt + 1
         };
@@ -702,10 +704,12 @@ const opponentSide = playerSide === "w" ? "b" : "w";
 
   console.log("🛟 Utilisation du problème de secours.");
 
-  return {
+ return {
     ...fallbackPuzzle,
     mode,
     hand: fallbackHand,
+    activeColor: "rouge",
+    discard: { value: "5", color: "rouge" },
     id: "UNO-MATE-FALLBACK-" + Date.now(),
     attempts: maxAttempts,
     fallback: true
