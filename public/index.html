@@ -3951,37 +3951,87 @@ function accountStatus(message){
   accountMessage.textContent = message;
 }
  
+function getInfiniteProblemCategory(number){
+
+  const position = (number - 1) % 90 + 1;
+
+  if(position <= 9){
+    return "debutant";
+  }
+
+  if(position <= 89){
+    return "milieu";
+  }
+
+  return "finale";
+}
+ 
+const infiniteProblemTypes = {
+
+  debutant: [
+    "mat-en-un"
+  ],
+
+  milieu: [
+    "gagner-une-piece",
+    "sacrifice-gagnant",
+    "derniere-carte-uno",
+    "ajouter-cartes-adversaire"
+  ],
+
+  finale: [
+    "promotion-pion",
+    "mat-deux-pieces-5-coups",
+    "victoire-temps-limite"
+  ]
+
+};
+ function getInfiniteProblemType(number){
+
+  const category = getInfiniteProblemCategory(number);
+  const types = infiniteProblemTypes[category];
+
+  return types[Math.floor(Math.random() * types.length)];
+}
+
+
+ 
 function startInfiniteAcademy(){
 
-  infiniteAcademyQueue = [];
+  // Ne pas recréer les 20 problèmes à chaque réouverture
+  if(!infiniteAcademyStarted){
 
-  // Ajouter les 10 problèmes Classical
-  for(let i = 1; i <= 10; i++){
-    infiniteAcademyQueue.push({
-      path: "problem-classical",
-      number: i
-    });
+    infiniteAcademyQueue = [];
+
+    // 10 problèmes Classical
+    for(let i = 1; i <= 10; i++){
+      infiniteAcademyQueue.push({
+        path: "problem-classical",
+        number: i
+      });
+    }
+
+    // 10 problèmes Fatality
+    for(let i = 1; i <= 10; i++){
+      infiniteAcademyQueue.push({
+        path: "problem-fatality",
+        number: i
+      });
+    }
+
+    // Mélanger les 20 problèmes
+    for(let i = infiniteAcademyQueue.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [infiniteAcademyQueue[i], infiniteAcademyQueue[j]] =
+        [infiniteAcademyQueue[j], infiniteAcademyQueue[i]];
+    }
+
+    infiniteAcademySolved = 0;
+    infiniteAcademyUsedIds = new Set();
+
+    infiniteAcademyStarted = true;
   }
-
-  // Ajouter les 10 problèmes Fatality
-  for(let i = 1; i <= 10; i++){
-    infiniteAcademyQueue.push({
-      path: "problem-fatality",
-      number: i
-    });
-  }
-
-  // Mélanger les 20 problèmes
-  for(let i = infiniteAcademyQueue.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
-
-    [infiniteAcademyQueue[i], infiniteAcademyQueue[j]] =
-      [infiniteAcademyQueue[j], infiniteAcademyQueue[i]];
-  }
-
-  infiniteAcademySolved = 0;
-  infiniteAcademyLoading = false;
-  infiniteAcademyUsedIds = new Set();
 
   currentAcademyPath = "infinite";
 
@@ -4000,16 +4050,16 @@ async function loadNextInfiniteProblem(){
     if(infiniteAcademyQueue.length > 0){
 
       const next = infiniteAcademyQueue.shift();
-
+currentAcademyProblemNumber = infiniteAcademyNumber;
       await loadAcademyProblem(next.path, next.number);
 
     }else{
 
       // Les 20 problèmes sont terminés : générer une variante
-      const response = await fetch(
-        API_BASE + "/api/academy/infinite",
-        { credentials: "include" }
-      );
+     const response = await fetch(
+  API_BASE + "/api/academy/infinite?number=" + infiniteAcademyNumber,
+  { credentials: "include" }
+);
 
       const puzzle = await response.json();
 
@@ -4073,7 +4123,10 @@ async function loadNextInfiniteProblem(){
             joker: "#7c3aed"
           };
 
-          button.style.background = cardColors[card.color] || "#374151";
+          button.style.background =
+  card.color === "joker" || ["+4", "+6", "+10"].includes(card.value)
+    ? "#7c3aed"
+    : cardColors[card.color] || "#374151";
           button.style.color = "white";
           button.style.fontWeight = "bold";
           button.style.fontSize = "20px";
@@ -4191,15 +4244,19 @@ if(cardsBox){
 
     button.textContent = card.value;
 
-    const cardColors = {
-      rouge: "#dc2626",
-      bleu: "#2563eb",
-      vert: "#16a34a",
-      jaune: "#ca8a04",
-      joker: "#7c3aed"
-    };
+   const cardColors = {
+  rouge: "#dc2626",
+  bleu: "#2563eb",
+  vert: "#16a34a",
+  jaune: "#ca8a04",
+  joker: "#7c3aed"
+};
 
-    button.style.background = cardColors[card.color] || "#374151";
+const specialCards = ["+4", "+6", "+10"];
+    button.style.background =
+  card.color === "joker" || specialCards.includes(card.value)
+    ? "#7c3aed"
+    : cardColors[card.color] || "#374151";
     button.style.color = "white";
     button.style.fontWeight = "bold";
  button.style.fontSize = "20px";
@@ -6188,15 +6245,29 @@ if(overlay){
       " — Choisis une leçon pour commencer !";
   }
 }
-
 function closeRulesCoach() {
+
   document.getElementById("rules-coach-panel").style.display = "none";
   document.getElementById("zoubir-overlay").style.display = "none";
+
+  // Cacher l'ancien problème
+  document.getElementById("academy-problem-page").style.display = "none";
+
+  // Cacher l'ancien échiquier de problème
+  document.getElementById("academy-problem-board").style.display = "none";
+
+  // Cacher le bouton de problème suivant
+  document.getElementById("academy-next-problem").style.display = "none";
 }
+
  let currentAcademyPath = null;
  let infiniteAcademyQueue = [];
 let infiniteAcademySolved = 0;
+ let infiniteAcademyNumber = Number(
+  localStorage.getItem("unoChessInfiniteAcademyNumber") || 1
+);
 let infiniteAcademyLoading = false;
+ let infiniteAcademyStarted = false;
 let infiniteAcademyUsedIds = new Set();
  let academyTheme = localStorage.getItem("unoChessAcademyTheme") || "green";
 
@@ -6291,6 +6362,12 @@ function completeAcademyProblem(){
   if(currentAcademyPath === "infinite"){
 
     infiniteAcademySolved++;
+   infiniteAcademyNumber++;
+
+localStorage.setItem(
+  "unoChessInfiniteAcademyNumber",
+  infiniteAcademyNumber
+);
 
     const feedback = document.getElementById("academy-problem-feedback");
     const nextButton = document.getElementById("academy-next-problem");
@@ -7853,3 +7930,4 @@ height:min(600px,80vh);
 </div>
 </body>
 </html>
+
