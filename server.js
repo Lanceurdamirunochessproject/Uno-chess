@@ -923,12 +923,37 @@ app.post("/api/register", async (req, res) => {
       [cleanEmail, cleanUsername, hash]
     );
 
-    req.session.userId = result.rows[0].id;
+   req.session.userId = result.rows[0].id;
 
-    res.status(201).json({
-      user: result.rows[0]
+const token = crypto.randomBytes(32).toString("hex");
+
+await tokenTableReady;
+
+const tokenHash = crypto
+  .createHash("sha256")
+  .update(token)
+  .digest("hex");
+
+await pool.query(
+  `INSERT INTO auth_tokens (token_hash, user_id, expires_at)
+   VALUES ($1, $2, NOW() + (7 * INTERVAL '1 day'))`,
+  [tokenHash, result.rows[0].id]
+);
+
+req.session.save(error => {
+  if (error) {
+    console.error("Erreur sauvegarde session :", error);
+    return res.status(500).json({
+      error: "Impossible de finaliser l'inscription."
     });
+  }
 
+  res.status(201).json({
+    token: token,
+    user: result.rows[0]
+  });
+});
+    
   } catch (error) {
     if (error.code === "23505") {
       return res.status(409).json({
