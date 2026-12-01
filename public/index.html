@@ -4728,13 +4728,17 @@ async function registerAccount(){
  try{
   accountStatus("Création du compte...");
 
-  await apiRequest("/api/register",{
-   username,
-   email,
-   password
-  });
+ const data = await apiRequest("/api/register",{
+ username,
+ email,
+ password
+});
 
-  await loadProfile();
+if (data.token) {
+  sessionStorage.setItem("unoChessToken", data.token);
+}
+
+await loadProfile();
   accountStatus("Compte créé !");
  }catch(error){
   accountStatus(error.message);
