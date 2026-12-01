@@ -284,8 +284,78 @@ body.dark-theme .square {
     grid-area:hand;
     width:100%;
   }
+
+  #game-layout > aside:first-child{
+    grid-area:chat;
+  }
+
+  #board-area{
+    grid-area:board;
+  }
+
+  #game-layout > aside:last-child{
+    grid-area:pile;
+  }
+
+  #hand-area{
+    grid-area:hand;
+    width:100%;
+  }
+
+  #uno-cards{
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+  }
+
+  #game-layout{
+    grid-template-columns:minmax(85px,1fr) minmax(0,3fr) minmax(85px,1fr);
+    gap:5px;
+    margin:12px auto;
+  }
+
+  .game-side{
+    padding:8px 3px;
+    min-height:210px;
+  }
+
+  .game-side h2{
+    font-size:13px;
+  }
+
+  .uno-card{
+    width:48px;
+    height:67px;
+    font-size:14px;
+    border-width:2px;
+  }
+
+  #board{
+    grid-template-columns:repeat(8,min(10.4vw,48px));
+    grid-template-rows:repeat(8,min(10.4vw,48px));
+    border-width:3px;
+    margin:8px auto;
+  }
+
+  .square{font-size:min(8vw,32px)}
+
+  #discard{
+    min-width:48px;
+    min-height:58px;
+    padding:8px;
+    font-size:16px;
+  }
+
+  #draw{
+    padding:8px 3px;
+    font-size:11px;
+    margin:8px 0;
+  }
+
+  .side-label{font-size:10px}
 }
-#game-layout > aside:first-child{
   grid-area:chat;
 }
 
