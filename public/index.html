@@ -4945,12 +4945,11 @@ async function loadProfile(){
   const data=await apiRequest("/api/me");
 
   currentUser=data.user || data;
-  const accountPanel = document.getElementById("account-panel");
+ const accountPanel = document.getElementById("account-panel");
 
 if (accountPanel) {
   accountPanel.style.display = "none";
 }
-  document.getElementById("account-panel").style.display = "none";
   document.getElementById("account-kilo-values").style.display = "flex";
 document.getElementById("account-kilo-section").style.display = "block";
 console.log("MON RÔLE UNO.CHESS :", currentUser.role);
