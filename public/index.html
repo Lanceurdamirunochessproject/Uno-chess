@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -1367,8 +1368,18 @@ padding:10px;
 </div>
 
 
-<div id="leaderboard">
-
+<div id="leaderboard" style="display:none;">
+<button onclick="closeLeaderboard()" style="
+  float:right;
+  background:#dc2626;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:10px 15px;
+  cursor:pointer;
+">
+  ✖ FERMER
+</button>
   <h2>🏆 CLASSEMENT KILO</h2>
 
   <div style="margin-bottom:20px;">
@@ -1799,6 +1810,12 @@ padding:10px;
   border:0;border-radius:10px;cursor:pointer;
 ">
  👤<span>PROFIL</span>
+</button>
+   <button onclick="openLeaderboard()" style="
+  width:75px;min-height:65px;background:#d97706;color:white;
+  border:0;border-radius:10px;cursor:pointer;
+">
+ 🏆<span>CLASSEMENT</span>
 </button>
 
 <button onclick="openSettings()" style="
@@ -4743,6 +4760,21 @@ async function loadMyKiloCharts(){
 
   }catch(error){
     console.error("Erreur graphiques KILO :", error);
+  }
+}
+     function openLeaderboard(){
+  if(!currentUser){
+    alert("Connecte-toi pour accéder au classement.");
+    return;
+  }
+
+  document.getElementById("profile").style.display = "none";
+
+  const leaderboard = document.getElementById("leaderboard");
+
+  if(leaderboard){
+    leaderboard.style.display = "block";
+    loadLeaderboard();
   }
 }
 
