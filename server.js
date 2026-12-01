@@ -78,7 +78,7 @@ app.use(cors({
   credentials: true
 }));
 // PROBLÈMES FIXES DE L'ACADÉMIE
-app.get("/api/academy/problem", (req, res) => {
+app.get("/api/academy/problem", requireLogin, (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
       ? "fatality"
@@ -144,7 +144,7 @@ if (puzzle) {
 
 
 
-app.get("/api/academy/infinite", (req, res) => {
+app.get("/api/academy/infinite", requireLogin, (req, res) => {
   try {
     const number = Math.max(
       1,
@@ -220,7 +220,7 @@ app.get("/api/academy/infinite", (req, res) => {
 
 
 
-app.get("/api/academy/test", (req, res) => {
+app.get("/api/academy/test", requireLogin, (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
       ? "fatality"
@@ -942,6 +942,8 @@ app.post("/api/register", async (req, res) => {
 });
 
 const activeTokens = new Map();
+// IDENTITÉS TEMPORAIRES DES INVITÉS
+const guestTokens = new Map();
 app.post("/api/login", async (req, res) => {
   try {
     const { email, password, rememberMe } = req.body;
@@ -1058,6 +1060,103 @@ await pool.query(
     });
   }
 });
+
+
+
+// =====================================
+// CONNEXION EN INVITÉ
+// =====================================
+app.post("/api/guest", (req, res) => {
+  try {
+    // Nettoyer les invités expirés
+    for (const [hash, guest] of guestTokens) {
+      if (guest.expiresAt <= Date.now()) {
+        guestTokens.delete(hash);
+      }
+    }
+
+    // Générer un pseudo aléatoire
+    let username;
+
+    do {
+      username = "Guest" + crypto.randomInt(
+        100000,
+        1000000000
+      );
+    } while (
+      [...guestTokens.values()].some(
+        guest => guest.username === username
+      )
+    );
+
+    const token = crypto.randomBytes(32).toString("hex");
+
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const guest = {
+      guestId: "guest_" + crypto.randomBytes(16).toString("hex"),
+      username,
+      expiresAt: Date.now() + 8 * 60 * 60 * 1000
+    };
+
+    guestTokens.set(tokenHash, guest);
+
+    res.json({
+      token,
+      guest: {
+        id: guest.guestId,
+        username: guest.username,
+        isGuest: true
+      }
+    });
+
+  } catch (error) {
+    console.error("Erreur création invité :", error);
+
+    res.status(500).json({
+      error: "Impossible de créer une session invitée."
+    });
+  }
+});
+
+
+
+
+// =====================================
+// DÉCONNEXION D'UN INVITÉ
+// =====================================
+app.post("/api/guest/logout", (req, res) => {
+  try {
+    const authorization = req.headers.authorization || "";
+    const token = authorization.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : null;
+
+    if (token) {
+      const tokenHash = crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+      guestTokens.delete(tokenHash);
+    }
+
+    res.json({
+      message: "Session invité supprimée."
+    });
+
+  } catch (error) {
+    console.error("Erreur déconnexion invité :", error);
+
+    res.status(500).json({
+      error: "Impossible de fermer la session invité."
+    });
+  }
+});
+
 
 app.post("/api/logout", async (req, res) => {
   try {
@@ -1310,7 +1409,7 @@ app.post("/api/change-password", requireLogin, async (req, res) => {
 
 
 
-app.get("/api/leaderboard", async (req, res) => {
+app.get("/api/leaderboard", requireLogin, async (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
       ? "fatality"
@@ -1400,7 +1499,7 @@ app.get("/api/search-player", requireLogin, async (req, res) => {
   }
 });
 
-app.get("/api/players/:id", async (req, res) => {
+app.get("/api/players/:id", requireLogin, async (req, res) => {
   try {
     const playerId = Number(req.params.id);
 
@@ -1487,6 +1586,7 @@ m.player2,
     });
   }
 });
+
 app.post("/api/clubs", requireLogin, async (req, res) => {
   try {
     const { name, description, emblem } = req.body;
@@ -1546,6 +1646,7 @@ app.post("/api/clubs", requireLogin, async (req, res) => {
     });
   }
 });
+
 app.get("/api/clubs", requireLogin, async (req, res) => {
   try {
     const result = await pool.query(`
@@ -1579,6 +1680,7 @@ app.get("/api/clubs", requireLogin, async (req, res) => {
     });
   }
 });
+
 app.post("/api/clubs/:id/join", requireLogin, async (req, res) => {
   try {
     const clubId = Number(req.params.id);
@@ -1614,6 +1716,7 @@ app.post("/api/clubs/:id/join", requireLogin, async (req, res) => {
 });
 
 // RÉCUPÉRER LES MESSAGES D'UN CLUB
+
 app.get("/api/clubs/:id/messages", requireLogin, async (req, res) => {
   try {
     const clubId = Number(req.params.id);
@@ -1663,6 +1766,7 @@ app.get("/api/clubs/:id/messages", requireLogin, async (req, res) => {
 
 
 // ENVOYER UN MESSAGE DANS UN CLUB
+
 app.post("/api/clubs/:id/messages", requireLogin, async (req, res) => {
   try {
     const clubId = Number(req.params.id);
@@ -2092,8 +2196,9 @@ return match.chess.turn() === nextSide;
    ÉTAT DE PARTIE ET SYNCHRONISATION
    ===================================================== */
 
+
 function publicState(match, userId) {
-  const side = Number(userId) === Number(match.whiteUser)
+  const side = String(userId) === String(match.whiteUser)
     ? "w"
     : "b";
 
@@ -2170,6 +2275,7 @@ for (let i = 0; i < startingCards; i++) {
    FIN DE PARTIE
    ===================================================== */
 
+
 async function finishOnlineMatch(room, match, winnerId) {
   if (match.finished || match.finishing) return;
 
@@ -2177,6 +2283,22 @@ async function finishOnlineMatch(room, match, winnerId) {
 
   try {
     const history = match.history || [];
+
+    // Une partie avec un invité ne modifie aucun KILO
+    if (match.hasGuest) {
+      match.finished = true;
+
+      io.to(room).emit("online-finished", {
+        draw: winnerId === null,
+        kiloAwarded: false,
+        winnerId: winnerId === null ? null : winnerId,
+        message: winnerId === null
+          ? "Match nul ! Aucun KILO attribué."
+          : "Partie terminée ! Aucun KILO attribué en mode invité."
+      });
+
+      return;
+    }
 
     if (winnerId === null) {
       await finishDraw(match.id, history);
@@ -2219,10 +2341,11 @@ async function finishOnlineMatch(room, match, winnerId) {
     io.to(room).emit("online-finished", {
       draw: false,
       kiloAwarded: false,
-      message: "Résultat enregistré, mais les KILO doivent être vérifiés."
+      message: "Erreur lors de l'enregistrement du résultat."
     });
   }
 }
+
 /* =====================================================
    ACTIONS DE PARTIE VALIDÉES
    ===================================================== */
@@ -2297,13 +2420,13 @@ if (userId === undefined || userId === null) {
 
 let side;
 
-if (Number(userId) === Number(match.whiteUser)) {
+if (String(userId) === String(match.whiteUser)) {
   side = "w";
-} else if (Number(userId) === Number(match.blackUser)) {
+} else if (String(userId) === String(match.blackUser)) {
   side = "b";
 } else {
   socket.emit("game-error", {
-    message: "Ce compte ne participe pas à cette partie."
+    message: "Ce joueur ne participe pas à cette partie."
   });
   return;
 }
@@ -2564,8 +2687,11 @@ io.engine.use(sessionMiddleware);
 // =====================================================
 
 const pendingChallenges = new Map();
+
 io.on("connection", async socket => {
   let userId = null;
+  let isGuest = false;
+  let guestUsername = null;
 
   try {
     const authorization = socket.handshake.auth?.token;
@@ -2578,6 +2704,7 @@ io.on("connection", async socket => {
         .update(authorization)
         .digest("hex");
 
+      // Vérifier d'abord un compte normal
       const result = await pool.query(
         `SELECT user_id
          FROM auth_tokens
@@ -2588,6 +2715,15 @@ io.on("connection", async socket => {
 
       if (result.rows.length) {
         userId = result.rows[0].user_id;
+      } else {
+        // Vérifier ensuite une session invitée
+        const guest = guestTokens.get(tokenHash);
+
+        if (guest && guest.expiresAt > Date.now()) {
+          userId = guest.guestId;
+          isGuest = true;
+          guestUsername = guest.username;
+        }
       }
     }
 
@@ -2601,54 +2737,62 @@ io.on("connection", async socket => {
     return;
   }
 
-   if (!userId) {
+  if (!userId) {
     socket.disconnect(true);
     return;
   }
 
-  // VÉRIFICATION DU BAN SUR SOCKET.IO
-  const banResult = await pool.query(
-    `SELECT is_banned, ban_until
-     FROM users
-     WHERE id = $1`,
-    [userId]
-  );
+  // Les invités n'ont pas de compte à vérifier dans la base
+  if (!isGuest) {
+    const banResult = await pool.query(
+      `SELECT is_banned, ban_until
+       FROM users
+       WHERE id = $1`,
+      [userId]
+    );
 
-  if (!banResult.rows.length) {
-    socket.disconnect(true);
-    return;
-  }
-
-  const banUser = banResult.rows[0];
-
-  if (banUser.is_banned) {
-    const banExpired =
-      banUser.ban_until &&
-      new Date(banUser.ban_until) <= new Date();
-
-    if (banExpired) {
-      await pool.query(
-        `UPDATE users
-         SET is_banned = FALSE,
-             ban_reason = '',
-             ban_until = NULL
-         WHERE id = $1`,
-        [userId]
-      );
-    } else {
-      socket.emit("account-banned", {
-        message: "Ton compte est banni."
-      });
-
+    if (!banResult.rows.length) {
       socket.disconnect(true);
       return;
     }
+
+    const banUser = banResult.rows[0];
+
+    if (banUser.is_banned) {
+      const banExpired =
+        banUser.ban_until &&
+        new Date(banUser.ban_until) <= new Date();
+
+      if (banExpired) {
+        await pool.query(
+          `UPDATE users
+           SET is_banned = FALSE,
+               ban_reason = '',
+               ban_until = NULL
+           WHERE id = $1`,
+          [userId]
+        );
+      } else {
+        socket.emit("account-banned", {
+          message: "Ton compte est banni."
+        });
+
+        socket.disconnect(true);
+        return;
+      }
+    }
   }
 
-  socketUsers.set(socket.id, Number(userId));
+  // Enregistrer l'identité du joueur
+  socket.data.isGuest = isGuest;
+  socket.data.guestUsername = guestUsername;
+
+  socketUsers.set(socket.id, userId);
+
   
 // CHARGER LES AMIS ET LES DEMANDES
 socket.on("get-friends-data", async () => {
+  if (socket.data.isGuest) return;
   try {
     const myId = Number(userId);
 
@@ -2701,6 +2845,7 @@ socket.on("get-friends-data", async () => {
 
 // ENVOYER UNE DEMANDE D'AMI
 socket.on("send-friend-request", async (targetId) => {
+  if (socket.data.isGuest) return;
   try {
     const senderId = Number(userId);
     targetId = Number(targetId);
@@ -2786,6 +2931,7 @@ socket.on("send-friend-request", async (targetId) => {
 
 // ACCEPTER UNE DEMANDE D'AMI
 socket.on("accept-friend-request", async (requestId) => {
+  if (socket.data.isGuest) return;
   try {
     const result = await pool.query(
       `UPDATE friend_requests
@@ -2830,6 +2976,7 @@ socket.on("accept-friend-request", async (requestId) => {
 
 // REFUSER UNE DEMANDE D'AMI
 socket.on("reject-friend-request", async (requestId) => {
+  if (socket.data.isGuest) return;
   try {
     const result = await pool.query(
       `UPDATE friend_requests
@@ -2859,6 +3006,7 @@ socket.on("reject-friend-request", async (requestId) => {
 // ENVOYER UN DÉFI
 
 socket.on("send-challenge", async (targetId, mode = "classical") => {
+  if (socket.data.isGuest) return;
   try {
     targetId = Number(targetId);
     const challengerId = Number(userId);
@@ -2951,6 +3099,7 @@ if (waitingPlayers.get(targetId) === targetSocket) {
 
 // ACCEPTER UN DÉFI
 socket.on("accept-challenge", async (challengeId) => {
+  if (socket.data.isGuest) return;
   try {
     const challenge = pendingChallenges.get(challengeId);
 
@@ -3031,6 +3180,7 @@ socket.emit("game-found", {
 
 // REFUSER UN DÉFI
 socket.on("reject-challenge", (challengeId) => {
+    if (socket.data.isGuest) return;
   const challenge = pendingChallenges.get(challengeId);
 
   if (!challenge || challenge.targetId !== Number(userId)) return;
@@ -3049,8 +3199,11 @@ socket.on("reject-challenge", (challengeId) => {
 });
 
  
+
 socket.on("find-game", async (requestedMode = "classical") => {
-  console.log("RECHERCHE REÇUE POUR :", userId);
+  const playerId = userId;
+
+  console.log("RECHERCHE REÇUE POUR :", playerId);
 
   const mode = ["classical", "fatality"].includes(requestedMode)
     ? requestedMode
@@ -3058,8 +3211,8 @@ socket.on("find-game", async (requestedMode = "classical") => {
 
   const alreadyPlaying = [...activeRooms.values()].some(
     match =>
-      match.whiteUser === Number(userId) ||
-      match.blackUser === Number(userId)
+      match.whiteUser === playerId ||
+      match.blackUser === playerId
   );
 
   if (alreadyPlaying) {
@@ -3069,53 +3222,67 @@ socket.on("find-game", async (requestedMode = "classical") => {
     return;
   }
 
-  if (waitingPlayers.has(Number(userId))) return;
+  if (waitingPlayers.has(playerId)) return;
 
   socket.data.gameMode = mode;
 
   let opponent = null;
+  let opponentId = null;
 
   for (const [id, waitingSocket] of waitingPlayers) {
     if (
-      id !== Number(userId) &&
+      id !== playerId &&
       waitingSocket.connected &&
       socketUsers.has(waitingSocket.id) &&
       (waitingSocket.data.gameMode || "classical") === mode
     ) {
       opponent = waitingSocket;
+      opponentId = socketUsers.get(waitingSocket.id);
       waitingPlayers.delete(id);
       break;
     }
   }
 
   if (!opponent) {
-    waitingPlayers.set(Number(userId), socket);
-    console.log("JOUEUR EN ATTENTE :", userId, "MODE :", mode);
+    waitingPlayers.set(playerId, socket);
+    console.log("JOUEUR EN ATTENTE :", playerId, "MODE :", mode);
     socket.emit("waiting");
     return;
   }
 
-  const opponentId = socketUsers.get(opponent.id);
-
   try {
-    const result = await pool.query(
-      `INSERT INTO matches (player1, player2, status, mode)
-       VALUES ($1, $2, 'pending', $3)
-       RETURNING id`,
-      [opponentId, Number(userId), mode]
-    );
+    const hasGuest =
+      socket.data.isGuest || opponent.data.isGuest;
 
-    const matchId = result.rows[0].id;
+    let matchId;
+
+    // Si les deux joueurs ont un compte, enregistrer la partie
+    if (!hasGuest) {
+      const result = await pool.query(
+        `INSERT INTO matches (player1, player2, status, mode)
+         VALUES ($1, $2, 'pending', $3)
+         RETURNING id`,
+        [opponentId, playerId, mode]
+      );
+
+      matchId = result.rows[0].id;
+    } else {
+      // Partie temporaire : aucun enregistrement en base
+      matchId = "guest_" + crypto.randomBytes(12).toString("hex");
+    }
+
     const room = "uno-chess-" + matchId;
 
     const match = createMatchState(
       matchId,
       opponentId,
-      Number(userId),
+      playerId,
       mode
     );
 
+    match.hasGuest = hasGuest;
     match.players = [opponent.id, socket.id];
+
     activeRooms.set(room, match);
 
     opponent.join(room);
@@ -3136,7 +3303,7 @@ socket.on("find-game", async (requestedMode = "classical") => {
     sendStates(room, match);
 
   } catch (error) {
-    console.error(error);
+    console.error("Erreur matchmaking :", error);
 
     waitingPlayers.delete(opponentId);
 
@@ -3150,6 +3317,8 @@ socket.on("find-game", async (requestedMode = "classical") => {
   }
 });
 
+
+
 // CHAT EN DIRECT PENDANT UNE PARTIE
 socket.on("game-chat-send", async (message) => {
   try {
@@ -3162,12 +3331,20 @@ socket.on("game-chat-send", async (message) => {
     for (const [room, match] of activeRooms) {
       if (!match.players.includes(socket.id)) continue;
 
-      const result = await pool.query(
-        "SELECT username FROM users WHERE id = $1",
-        [Number(userId)]
-      );
+      let username;
 
-      const username = result.rows[0]?.username || "Joueur";
+      if (socket.data.isGuest) {
+        // Utiliser le pseudo temporaire de l'invité
+        username = socket.data.guestUsername;
+      } else {
+        // Récupérer le pseudo du compte normal
+        const result = await pool.query(
+          "SELECT username FROM users WHERE id = $1",
+          [Number(userId)]
+        );
+
+        username = result.rows[0]?.username || "Joueur";
+      }
 
       io.to(room).emit("game-chat-message", {
         username,
@@ -3180,6 +3357,7 @@ socket.on("game-chat-send", async (message) => {
     console.error("Erreur chat :", error);
   }
 });
+
   socket.on("game-action", data => {
     handleOnlineAction(socket, data).catch(error => {
       console.error(error);
@@ -3190,34 +3368,37 @@ socket.on("game-chat-send", async (message) => {
     });
   });
 
-  socket.on("cancel-search", () => {
-    if (waitingPlayers.get(Number(userId)) === socket) {
-      waitingPlayers.delete(Number(userId));
-    }
-  });
-
-  socket.on("disconnect", () => {
-    if (waitingPlayers.get(Number(userId)) === socket) {
-      waitingPlayers.delete(Number(userId));
-    }
-
-    socketUsers.delete(socket.id);
-
-    for (const [room, match] of activeRooms) {
-      if (!match.players.includes(socket.id)) continue;
-
-      activeRooms.delete(room);
-
-      if (!match.finished) {
-        abandonMatch(match.id).catch(console.error);
-
-        socket.to(room).emit("opponent-disconnected", {
-          message: "Ton adversaire s'est déconnecté. Aucun KILO n'est attribué."
-        });
-      }
-    }
-  });
+ socket.on("cancel-search", () => {
+  if (waitingPlayers.get(userId) === socket) {
+    waitingPlayers.delete(userId);
+  }
 });
+
+ 
+socket.on("disconnect", () => {
+  if (waitingPlayers.get(userId) === socket) {
+    waitingPlayers.delete(userId);
+  }
+
+  socketUsers.delete(socket.id);
+
+  for (const [room, match] of activeRooms) {
+    if (!match.players.includes(socket.id)) continue;
+
+    activeRooms.delete(room);
+
+    if (!match.finished) {
+      if (!match.hasGuest) {
+        abandonMatch(match.id).catch(console.error);
+      }
+
+      socket.to(room).emit("opponent-disconnected", {
+        message: "Ton adversaire s'est déconnecté. Aucun KILO n'est attribué."
+      });
+    }
+  }
+});
+
 
 /* =====================================================
    DÉMARRAGE
