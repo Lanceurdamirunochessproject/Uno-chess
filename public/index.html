@@ -560,6 +560,53 @@ body.dark-theme .square {
   justify-self:start;
  }
 }
+  /* ÉCRAN D'ACCUEIL UNO.CHESS */
+#account-panel{
+ position:fixed;
+ inset:0;
+ width:100%;
+ min-height:100vh;
+ background:linear-gradient(135deg,#111827,#1e1b4b,#312e81);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ z-index:99999;
+ overflow-y:auto;
+}
+
+#auth-form{
+ width:100%;
+ max-width:430px;
+ padding:35px 25px;
+ background:#1f2937;
+ border:1px solid #4b5563;
+ border-radius:20px;
+ box-shadow:0 15px 50px #0009;
+}
+
+#auth-form input{
+ display:block;
+ width:100%;
+ margin:12px 0;
+ padding:14px;
+ border:1px solid #4b5563;
+ border-radius:9px;
+ background:#111827;
+ color:white;
+ font-size:16px;
+}
+
+#auth-form button{
+ width:100%;
+ margin-top:12px;
+ padding:14px;
+ border:0;
+ border-radius:9px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
  /* COMPTES ET MODE EN LIGNE */
 #account-panel{
  max-width:650px;
@@ -1077,7 +1124,7 @@ z-index: 2147483647 !important;
 <body>
 
 <section id="account-panel">
- <h2>🌐 COMPTE UNO.CHESS</h2>
+ 
 
  <div id="auth-form">
   <input id="auth-username" placeholder="Pseudo" maxlength="20">
@@ -1101,6 +1148,22 @@ onclick="loginAccount()"
  "
 >
  SE CONNECTER
+</button>
+
+  <button onclick="playAsGuest()" style="
+ display:block;
+ width:100%;
+ min-height:55px;
+ padding:16px;
+ margin:15px auto;
+ background:#16a34a;
+ color:white;
+ border:0;
+ border-radius:10px;
+ font-weight:bold;
+ cursor:pointer;
+">
+ 🎮 JOUER EN INVITÉ
 </button>
 
   <p class="small">Ton compte permet de conserver ton classement KILO.</p>
@@ -1203,7 +1266,7 @@ style="display:block;margin:18px auto;width:200px;">
   <p id="profile-description">Aucune description.</p>
 
  
-<div style="
+<div id="account-kilo-values" style="
  display:flex;
  justify-content:center;
  gap:12px;
@@ -1219,7 +1282,7 @@ style="display:block;margin:18px auto;width:200px;">
   <h2 id="profile-fatality-kilo">1000</h2>
  </div>
 </div>
-
+<div id="account-kilo-section">
  <!-- GRAPHIQUE CLASSICAL -->
 <div style="
   margin-top:12px;
@@ -1245,7 +1308,7 @@ padding:10px;
   <canvas id="my-fatality-kilo-chart"></canvas>
 </div>
 </div>
-
+</div>
 
 <!-- BARRE LATÉRALE -->
 
@@ -1969,6 +2032,7 @@ padding:10px;
   font-weight: bold;
   box-shadow: 0 4px 10px #0008;
 }
+
 </style>
 
 <div id="zoubir-overlay" style="
@@ -2512,6 +2576,11 @@ let selectedLevel="medium";
 let activeCoach = localStorage.getItem("unoChessCoach") || "david";
  
  function playAgainstDavid(){
+    if(currentUser?.isGuest){
+    status.textContent =
+      "Les coachs sont réservés aux comptes.";
+    return;
+  }
   selectedLevel = "medium";
   selectedGameMode = "classical";
   startGame();
@@ -4015,6 +4084,12 @@ function nextReportMove(){
 /* OUVERTURE DU BILAN */
 
 function showReport(force = false){
+  // Les invités n'ont pas accès aux bilans
+ if(currentUser?.isGuest){
+  status.textContent="Les bilans sont réservés aux comptes.";
+  reportBox.style.display="none";
+  return;
+ }
 
  if(!finished && !force){
   status.textContent="Termine la partie pour consulter le bilan.";
@@ -4871,6 +4946,8 @@ async function loadProfile(){
   const data=await apiRequest("/api/me");
 
   currentUser=data.user || data;
+  document.getElementById("account-kilo-values").style.display = "flex";
+document.getElementById("account-kilo-section").style.display = "block";
 console.log("MON RÔLE UNO.CHESS :", currentUser.role);
   document.getElementById("auth-form").style.display="none";
   document.getElementById("profile").style.display="none";
@@ -4919,9 +4996,63 @@ if (profileDescription) {
 }
 
 
+ 
+async function playAsGuest(){
+ try{
+  accountStatus("Création de ta session invité...");
+
+  const data = await apiRequest("/api/guest",{});
+
+  if(!data.token || !data.guest){
+   throw new Error("Impossible de créer la session invité.");
+  }
+
+  sessionStorage.setItem("unoChessToken",data.token);
+
+  currentUser = data.guest;
+  document.getElementById("account-kilo-values").style.display = "none";
+document.getElementById("account-kilo-section").style.display = "none";
+
+  document.getElementById("auth-form").style.display="none";
+  document.getElementById("profile").style.display="none";
+  document.getElementById("online-controls").style.display="block";
+
+  document.getElementById("profile-name").textContent =
+   currentUser.username;
+
+  document.getElementById("profile-classical-kilo").textContent = "—";
+  document.getElementById("profile-fatality-kilo").textContent = "—";
+
+  const avatar = document.getElementById("profile-avatar");
+  if(avatar){
+   avatar.src = "https://api.dicebear.com/9.x/bottts/svg?seed=" +
+    encodeURIComponent(currentUser.username);
+  }
+
+  const description = document.getElementById("profile-description");
+  if(description){
+   description.textContent = "Joueur invité";
+  }
+
+  connectOnlineSocket();
+
+  accountStatus("Bienvenue " + currentUser.username + " !");
+
+ }catch(error){
+  console.error("ERREUR INVITÉ :",error);
+  accountStatus(error.message);
+ }
+}
+
+window.playAsGuest = playAsGuest;
+
+
+
 /* =====================================
    DÉCONNEXION
 ===================================== */
+
+
 
 async function logoutAccount(){
  try{
@@ -4930,12 +5061,21 @@ async function logoutAccount(){
    onlineSocket=null;
   }
 
-  await apiRequest("/api/logout",{});
+  // Déconnexion d'un invité
+  if(currentUser?.isGuest){
+   await apiRequest("/api/guest/logout",{});
+  }else{
+   // Déconnexion d'un compte normal
+   await apiRequest("/api/logout",{});
+  }
+
  }catch(error){
   console.error(error);
  }
-
+sessionStorage.removeItem("unoChessToken");
  currentUser=null;
+ document.getElementById("account-kilo-values").style.display = "none";
+document.getElementById("account-kilo-section").style.display = "none";
  onlineRoom=null;
  isOnlineGame=false;
  onlineSearching=false;
@@ -5083,7 +5223,13 @@ panel.style.display = "block";
     list.innerHTML = "<p>" + error.message + "</p>";
   }
 }
- function openNotifications() {
+function openNotifications() {
+
+  if(currentUser?.isGuest){
+    accountStatus("Les notifications sont réservées aux comptes.");
+    return;
+  }
+
   openInbox();
 }
 
@@ -5590,6 +5736,14 @@ descriptionInput.dispatchEvent(new Event("input"));
 
   loadClubs(false);
 
+ } else if (tab === "Social" && currentUser?.isGuest) {
+  description.textContent = "Les fonctionnalités sociales sont réservées aux comptes.";
+  content.innerHTML = `
+    <p style="color:#facc15">
+      🔒 Les clubs, les amis et les messages sont réservés aux comptes.
+    </p>
+  `;
+
 } else if (tab === "Coach") {
   description.textContent = "Choisis ton entraîneur pour tes parties contre l'IA.";
 
@@ -6006,6 +6160,10 @@ async function unbanSelectedPlayer(){
 }
 
 async function openPlayerProfile(player){
+  if(currentUser?.isGuest){
+  accountStatus("Les profils des joueurs sont réservés aux comptes.");
+  return;
+ }
  selectedPlayer = player;
  console.log("ID DU JOUEUR :", selectedPlayer.id);
 console.log("USERNAME DU JOUEUR :", selectedPlayer.username);
@@ -6206,6 +6364,11 @@ console.log("ID DU DESTINATAIRE :", selectedPlayer?.id);
     return;
   }
 
+ if(currentUser.isGuest){
+    alert("Les messages privés sont réservés aux comptes.");
+    return;
+}
+
   if (Number(selectedPlayer.id) === Number(currentUser.id)) {
     alert("Tu ne peux pas t'envoyer un message à toi-même.");
     return;
@@ -6230,6 +6393,12 @@ console.log("APPEL OPEN DM TERMINÉ");
 let currentDMFriendId = null;
 let currentDMFriendUsername = "";
  window.openDM = async function(friendId, username) {
+
+  if(currentUser?.isGuest){
+    alert("Les messages privés sont réservés aux comptes.");
+    return;
+  }
+  
   if (!currentUser) {
     alert("Connecte-toi pour utiliser les messages privés.");
     return;
@@ -6294,6 +6463,8 @@ await loadPrivateMessages();
 
 
   };
+
+ 
 async function loadPrivateMessages() {
   if (!currentDMFriendId) return;
 
@@ -6490,6 +6661,12 @@ let searchedLeaderboardPlayer = null;
 async function loadLeaderboard(){
  const classicalBox = document.getElementById("classical-leaderboard");
  const fatalityBox = document.getElementById("fatality-leaderboard");
+  // Les invités ne peuvent pas consulter les classements
+ if(currentUser?.isGuest){
+  classicalBox.textContent = "Classement réservé aux comptes.";
+  fatalityBox.textContent = "Classement réservé aux comptes.";
+  return;
+ }
 
  try {
   const [classicalData, fatalityData] = await Promise.all([
@@ -6909,6 +7086,12 @@ function goToNextAcademyProblem(){
 
  
 function openAcademyPath(path){
+
+ // Académie réservée aux comptes
+if(currentUser?.isGuest){
+  accountStatus("L'Académie est réservée aux comptes.");
+  return;
+}
 
   currentAcademyPath = path;
 
@@ -7441,6 +7624,11 @@ function openFriends(){
     return;
   }
 
+   if(currentUser.isGuest){
+    accountStatus("La liste d'amis est réservée aux comptes.");
+    return;
+  }
+
   const panel = document.getElementById("friends-page");
   if(!panel) return;
 
@@ -7772,11 +7960,13 @@ if(Array.isArray(data.history)){
    accountStatus("Résultat : "+data.kiloChange+" KILO.");
   }
 
+ if(!currentUser?.isGuest){
   reportBtn.disabled=false;
-
-loadProfile();
-  
+  loadProfile();
   loadLeaderboard();
+}else{
+  reportBtn.disabled=true;
+}
  });
 
  onlineSocket.on("opponent-disconnected",()=>{
@@ -7839,6 +8029,11 @@ function closeGameModeMenu(){
 function playAgainstCoach(){
   if(!currentUser){
     accountStatus("Connecte-toi d'abord.");
+    return;
+  }
+
+  if(currentUser.isGuest){
+    accountStatus("Les coachs sont réservés aux comptes.");
     return;
   }
 
