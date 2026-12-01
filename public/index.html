@@ -1285,9 +1285,7 @@ padding:10px;
  </div>
 </div>
 
-  <button onclick="playAgainstCoach()" style="background:#7c3aed;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer;">
-  🤖 JOUER CONTRE UN COACH
-</button>
+ 
  </div>
  <div id="game-mode-menu" style="
  display:none;
@@ -1351,6 +1349,40 @@ padding:10px;
  </div>
 </div>
 
+
+ <div id="play-menu" style="
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#1f2937;
+  color:white;
+  padding:25px;
+  border-radius:15px;
+  width:90%;
+  max-width:400px;
+  z-index:10000;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+">
+  <h2>▶️ JOUER</h2>
+
+ <button onclick="closePlayMenu();findOnlineGame();" style="width:100%;padding:14px;margin:6px 0;">
+  🌐 JOUER EN LIGNE
+</button>
+
+<button onclick="closePlayMenu();playAgainstDavid();" style="width:100%;padding:14px;margin:6px 0;">
+  🤖 JOUER CONTRE DES BOTS
+</button>
+
+<button onclick="closePlayMenu();playAgainstCoach();" style="width:100%;padding:14px;margin:6px 0;">
+  🎓 JOUER CONTRE UN COACH
+</button>
+
+  <button onclick="closePlayMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
+    FERMER
+  </button>
+</div>
 
  <div id="search-menu" style="
   display:none;
@@ -1826,6 +1858,13 @@ padding:10px;
   border:0;border-radius:10px;cursor:pointer;
 ">
  🏆<span>CLASSEMENT</span>
+</button>
+
+   <button onclick="openPlayMenu()" style="
+  width:75px;min-height:65px;background:#16a34a;color:white;
+  border:0;border-radius:10px;cursor:pointer;
+">
+ ▶️<span>JOUER</span>
 </button>
    <button onclick="openSearchMenu()" style="
   width:75px;min-height:65px;background:#0891b2;color:white;
@@ -4803,6 +4842,20 @@ async function loadMyKiloCharts(){
 
 function closeSearchMenu(){
   const menu = document.getElementById("search-menu");
+  if(menu){
+    menu.style.display = "none";
+  }
+}
+
+ function openPlayMenu(){
+  const menu = document.getElementById("play-menu");
+  if(menu){
+    menu.style.display = "block";
+  }
+}
+
+function closePlayMenu(){
+  const menu = document.getElementById("play-menu");
   if(menu){
     menu.style.display = "none";
   }
