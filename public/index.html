@@ -8375,7 +8375,9 @@ window.resetGame=function(){
    DÉMARRAGE
 ===================================== */
 
-loadProfile();
+if (sessionStorage.getItem("unoChessToken")) {
+  loadProfile();
+}
  const savedProfileAvatar = localStorage.getItem("unoChessProfileAvatar");
 const profileAvatar = document.getElementById("profile-avatar");
 
