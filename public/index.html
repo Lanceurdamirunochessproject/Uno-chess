@@ -1254,23 +1254,7 @@ padding:10px;
  <p id="account-message"></p>
 
  <div id="online-controls">
-  <button onclick="findOnlineGame()">🔎 TROUVER UN ADVERSAIRE</button>
-  <button onclick="cancelOnlineSearch()" class="account-secondary">ANNULER</button>
-  <div style="margin:12px auto;max-width:320px;">
-  <input
-    id="player-search-input"
-    type="text"
-    placeholder="Rechercher un pseudo..."
-    maxlength="20"
-    style="width:100%;padding:12px;border-radius:8px;"
-  >
-
- <button onclick="searchPlayer()" style="margin-top:8px;width:100%;">
-  🔎 RECHERCHER UN JOUEUR
-</button>
-
-<div id="player-search-results" style="margin-top:15px;"></div>
-</div>
+ 
   
 <div id="coach-selection-menu" style="
  display:none;
@@ -1368,6 +1352,47 @@ padding:10px;
 </div>
 
 
+ <div id="search-menu" style="
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#1f2937;
+  color:white;
+  padding:25px;
+  border-radius:15px;
+  width:90%;
+  max-width:400px;
+  z-index:10000;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+">
+  <h2>🔎 RECHERCHE</h2>
+
+  <button onclick="findOnlineGame();closeSearchMenu();" style="width:100%;padding:12px;margin:6px 0;">
+    🔎 TROUVER UN ADVERSAIRE
+  </button>
+
+  <button onclick="cancelOnlineSearch();closeSearchMenu();" style="width:100%;padding:12px;margin:6px 0;">
+    ❌ ANNULER
+  </button>
+
+  <hr>
+
+  <input id="player-search-input" type="text"
+    placeholder="Pseudo du joueur..."
+    maxlength="20"
+    style="width:100%;padding:12px;border-radius:8px;">
+
+  <button onclick="searchPlayer()" style="width:100%;padding:12px;margin:8px 0;">
+    🔎 RECHERCHER UN JOUEUR
+  </button>
+
+  <button onclick="closeSearchMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
+    FERMER
+  </button>
+</div>
+ 
 <div id="leaderboard" style="display:none;">
 <button onclick="closeLeaderboard()" style="
   float:right;
@@ -1382,22 +1407,7 @@ padding:10px;
 </button>
   <h2>🏆 CLASSEMENT KILO</h2>
 
-  <div style="margin-bottom:20px;">
-    <input
-      id="player-search-input"
-      type="text"
-      placeholder="Rechercher un pseudo..."
-      maxlength="20"
-      style="width:100%;padding:12px;border-radius:8px;"
-    >
-
-    <button onclick="searchPlayer()" style="margin-top:8px;width:100%;">
-      🔎 RECHERCHER UN JOUEUR
-    </button>
-
-    <div id="player-search-results" style="margin-top:10px;"></div>
-  </div>
-
+ 
   <div id="classical-leaderboard">
     Chargement du classement...
   </div>
@@ -1816,6 +1826,12 @@ padding:10px;
   border:0;border-radius:10px;cursor:pointer;
 ">
  🏆<span>CLASSEMENT</span>
+</button>
+   <button onclick="openSearchMenu()" style="
+  width:75px;min-height:65px;background:#0891b2;color:white;
+  border:0;border-radius:10px;cursor:pointer;
+">
+ 🔎<span>RECHERCHE</span>
 </button>
 
 <button onclick="openSettings()" style="
@@ -4778,6 +4794,20 @@ async function loadMyKiloCharts(){
   }
 }
 
+ function openSearchMenu(){
+  const menu = document.getElementById("search-menu");
+  if(menu){
+    menu.style.display = "block";
+  }
+}
+
+function closeSearchMenu(){
+  const menu = document.getElementById("search-menu");
+  if(menu){
+    menu.style.display = "none";
+  }
+}
+
 
 function closeMyProfile(){
   document.getElementById("profile").style.display = "none";
@@ -5666,14 +5696,17 @@ async function searchPlayer(){
    return;
   }
 
-  searchedLeaderboardPlayer = response.player;
+  // Fermer le classement
+  document.getElementById("leaderboard").style.display = "none";
 
-  await loadLeaderboard();
+  // Ouvrir le profil du joueur
+  await openPlayerProfile(response.player);
 
  }catch(error){
   alert("Erreur : " + error.message);
  }
 }
+ 
 async function updatePlayerAdminActions(player){
 
  const adminBox = document.getElementById("player-admin-actions");
