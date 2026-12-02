@@ -1512,6 +1512,36 @@ app.get("/api/search-player", requireLogin, async (req, res) => {
   }
 });
 
+
+// RECHERCHER UN JOUEUR PAR PSEUDO
+app.get("/api/players/search/:username", requireLogin, async (req, res) => {
+  try {
+    const username = (req.params.username || "").trim();
+
+    if (!username) {
+      return res.status(400).json({ error: "Pseudo requis." });
+    }
+
+    const result = await pool.query(
+      `SELECT id, username, avatar, description, classical_kilo, fatality_kilo
+       FROM users
+       WHERE LOWER(username) = LOWER($1)
+       LIMIT 1`,
+      [username]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({ error: "Aucun joueur trouvé avec ce pseudo." });
+    }
+
+    res.json({ player: result.rows[0] });
+  } catch (error) {
+    console.error("Erreur recherche joueur :", error);
+    res.status(500).json({ error: "Erreur lors de la recherche du joueur." });
+  }
+});
+
+
 app.get("/api/players/:id", requireLogin, async (req, res) => {
   try {
     const playerId = Number(req.params.id);
