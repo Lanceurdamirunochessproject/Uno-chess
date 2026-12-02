@@ -5494,13 +5494,21 @@ function launchGameWithTimeControl() {
   const plyBar = document.getElementById("player-clock-bar");
   const timeText = selectedTimeSeconds > 0 ? formatClock(selectedTimeSeconds) : "♾";
 
-  if (oppBar && plyBar) {
-    document.getElementById("player-clock-name").textContent = "♟ " + (currentUser?.username || "Toi");
+    if (oppBar && plyBar) {
+    const topLeftImg = document.getElementById("top-left-avatar");
+    const myAvatar =
+      currentUser?.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(currentUser.avatar)
+        ? currentUser.avatar
+        : (topLeftImg && topLeftImg.src ? topLeftImg.src : "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS"));
+
+    document.getElementById("player-clock-avatar").src = myAvatar;
+    document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
     document.getElementById("player-clock").textContent = timeText;
     document.getElementById("opponent-clock").textContent = timeText;
     oppBar.style.display = "flex";
     plyBar.style.display = "flex";
   }
+
 
   if (pendingPlayType === "online") {
     if (oppBar) {
