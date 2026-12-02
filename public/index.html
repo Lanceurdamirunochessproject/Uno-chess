@@ -2640,15 +2640,36 @@ padding:10px;
       <span id="opponent-clock" style="background:#111827;padding:6px 14px;border-radius:8px;font-family:monospace;font-size:21px;font-weight:bold;">10:00</span>
     </div>
 
-    <div id="board"></div>
-
-    <div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:10px 14px;border-radius:10px;margin-top:6px;border:1px solid #374151;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <img id="player-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:36px;height:36px;border-radius:8px;object-fit:cover;border:2px solid #facc15;background:#111827;">
-        <span id="player-clock-name" style="font-weight:bold;font-size:16px;">Toi</span>
-      </div>
-      <span id="player-clock" style="background:#111827;padding:6px 14px;border-radius:8px;font-family:monospace;font-size:21px;font-weight:bold;">10:00</span>
+   <div id="opponent-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#262421;padding:8px 12px;border-radius:8px;margin-bottom:8px;">
+  <div style="display:flex;align-items:flex-start;gap:12px;text-align:left;">
+    <img id="opponent-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover;background:#3c3a37;flex-shrink:0;">
+    <div style="display:flex;flex-direction:column;justify-content:center;padding-top:2px;">
+      <span id="opponent-clock-name" style="font-weight:bold;font-size:16px;color:white;">Adversaire</span>
+      <span id="opponent-clock-kilo" style="font-size:13px;color:#9ca3af;margin-top:2px;"></span>
     </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;background:#1b1a18;padding:10px 18px;border-radius:6px;min-width:125px;justify-content:space-between;">
+    <span style="font-size:18px;color:#9ca3af;">🕒</span>
+    <span id="opponent-clock" style="font-family:monospace;font-size:24px;font-weight:bold;color:white;">10:00</span>
+  </div>
+</div>
+
+<div id="board"></div>
+
+<div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#262421;padding:8px 12px;border-radius:8px;margin-top:8px;">
+  <div style="display:flex;align-items:flex-start;gap:12px;text-align:left;">
+    <img id="player-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover;background:#3c3a37;flex-shrink:0;">
+    <div style="display:flex;flex-direction:column;justify-content:center;padding-top:2px;">
+      <span id="player-clock-name" style="font-weight:bold;font-size:16px;color:white;">Toi</span>
+      <span id="player-clock-kilo" style="font-size:13px;color:#9ca3af;margin-top:2px;"></span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;background:#1b1a18;padding:10px 18px;border-radius:6px;min-width:125px;justify-content:space-between;">
+    <span style="font-size:18px;color:#9ca3af;">🕒</span>
+    <span id="player-clock" style="font-family:monospace;font-size:24px;font-weight:bold;color:white;">10:00</span>
+  </div>
+</div>
+
 
 <div id="report">
 
@@ -5503,6 +5524,11 @@ function launchGameWithTimeControl() {
 
     document.getElementById("player-clock-avatar").src = myAvatar;
     document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
+         const myKiloEl = document.getElementById("player-clock-kilo");
+    if (myKiloEl) {
+      myKiloEl.textContent = currentUser?.isGuest ? "(Invité)" : "(" + (currentUser?.classical_kilo ?? 1000) + " KILO)";
+    }
+
     document.getElementById("player-clock").textContent = timeText;
     document.getElementById("opponent-clock").textContent = timeText;
     oppBar.style.display = "flex";
