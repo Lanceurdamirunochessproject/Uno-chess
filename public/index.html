@@ -1106,6 +1106,41 @@ z-index: 2147483647 !important;
 </head>
 
 <body>
+ <div id="top-left-player-badge" onclick="openMyProfile()" style="
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2147483645;
+  align-items: center;
+  gap: 10px;
+  background: rgba(31, 41, 55, 0.92);
+  border: 2px solid #facc15;
+  border-radius: 50px;
+  padding: 5px 15px 5px 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+">
+  <img id="top-left-avatar" src="https://dicebear.com" alt="Avatar" style="
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #facc15;
+    background: #111827;
+  ">
+  <span id="top-left-username" style="
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  ">Joueur</span>
+</div>
+
 
 <section id="account-panel">
  
@@ -4966,6 +5001,28 @@ async function loadMyKiloCharts(){
 }
  window.alert = (msg) => showNotice("UNO.CHESS", msg, String(msg).includes("réservé"));
 
+
+ function updateTopLeftBadge(user) {
+  const badge = document.getElementById("top-left-player-badge");
+  if (!badge) return;
+  if (!user) {
+    badge.style.display = "none";
+    return;
+  }
+  const avatarImg = document.getElementById("top-left-avatar");
+  const nameSpan = document.getElementById("top-left-username");
+
+  const validAvatar =
+    user.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(user.avatar)
+      ? user.avatar
+      : "https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
+
+  avatarImg.src = validAvatar;
+  nameSpan.textContent = user.username || "Invité";
+  badge.style.display = "flex";
+}
+
+
  function showNotice(title, message, isGuestBlock = false) {
   const old = document.getElementById("unochess-notice-modal");
   if (old) old.remove();
@@ -5060,12 +5117,15 @@ function showGuestRestriction(featureName) {
 }
 
 
- function openSearchMenu(){
-  const menu = document.getElementById("search-menu");
-  if(menu){
-    menu.style.display = "block";
+function openSearchMenu() {
+  if (currentUser?.isGuest) {
+    showGuestRestriction("La recherche");
+    return;
   }
+  const menu = document.getElementById("search-menu");
+  if (menu) menu.style.display = "block";
 }
+
 
 function closeSearchMenu(){
   const menu = document.getElementById("search-menu");
@@ -5111,6 +5171,7 @@ console.log("MON RÔLE UNO.CHESS :", currentUser.role);
   document.getElementById("account-panel").style.display = "none";
   document.getElementById("profile").style.display="none";
   document.getElementById("online-controls").style.display="block";
+  updateTopLeftBadge(currentUser);
   document.getElementById("social-sidebar").style.display = "flex";
 
 
@@ -5183,6 +5244,7 @@ document.getElementById("account-kilo-section").style.display = "none";
 if (lb) lb.style.display = "none";
 
   document.getElementById("online-controls").style.display="block";
+  updateTopLeftBadge(currentUser);
   document.getElementById("social-sidebar").style.display = "flex";
 
 
@@ -5253,6 +5315,7 @@ document.getElementById("account-kilo-section").style.display = "none";
  document.getElementById("account-panel").style.display = "flex";
  document.getElementById("profile").style.display="none";
  document.getElementById("online-controls").style.display="none";
+ updateTopLeftBadge(null);
  document.getElementById("social-sidebar").style.display = "none";
 
 
@@ -7211,10 +7274,11 @@ function goToNextAcademyProblem(){
 
  
 function openAcademyPath(path){
-  if(currentUser?.isGuest){
-    alert("L'Académie est réservée aux comptes. Crée un compte gratuit pour y accéder !");
+  if (currentUser?.isGuest && path !== "classical" && path !== "fatality") {
+    showGuestRestriction("Les exercices de l'Académie");
     return;
   }
+
 
 
   currentAcademyPath = path;
