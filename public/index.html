@@ -4539,7 +4539,7 @@ function showReport(force = false){
 
   document.body.appendChild(reportBox);
   reportBox.style.zIndex = "2147483647";
-   reportBox.style.background = "#262421";
+  reportBox.style.background = "#262421";
   reportBox.style.color = "white";
   reportBox.style.padding = "12px";
   reportBox.innerHTML = `
@@ -4573,7 +4573,7 @@ function showReport(force = false){
         <div id="reportMoves" style="display:flex;gap:8px;overflow-x:auto;white-space:nowrap;flex:1;padding:4px 0;font-size:14px;"></div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <span style="font-size:11px;color:#9ca3af;">Carte:</span>
-          <span id="report-card" style="padding:4px 10px;border-radius:6px;font-weight:bold;font-size:13px;background:#374151;color:white;">Aucune</span>
+          <span id="report-card" style="width:auto;height:auto;min-width:44px;display:inline-block;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:14px;background:#374151;color:white;">Aucune</span>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px;">
@@ -4585,98 +4585,56 @@ function showReport(force = false){
 
   reportBox.style.display = "block";
 
+  document.getElementById("reportTitle").textContent =
+    moveHistory.length + " coups analysés";
 
- document.getElementById("reportTitle").textContent=
-  "Partie terminée · "+moveHistory.length+" coups analysés";
+  updateReportStats();
 
- updateReportStats();
+  const movesBox = document.getElementById("reportMoves");
+  movesBox.innerHTML = "";
 
- const movesBox=document.getElementById("reportMoves");
- movesBox.innerHTML="";
+  if(moveHistory.length === 0){
+    movesBox.textContent = "Aucun coup enregistré.";
+    reportIndex = -1;
+    renderReportReplay();
+    return;
+  }
 
- if(moveHistory.length===0){
-  movesBox.textContent=
-   "Aucun coup enregistré. Vérifie l'enregistrement des coups.";
-  reportIndex=-1;
+  moveHistory.forEach((m, index) => {
+    const pill = document.createElement("button");
+    const moveNum = m.number || (Math.floor(index / 2) + 1);
+    const prefix = index % 2 === 1 ? `${moveNum}... ` : `${moveNum}. `;
+
+    pill.className = "report-move-pill";
+    pill.textContent = prefix + (m.san || "");
+    pill.style.cssText = `
+      padding: 6px 10px;
+      margin: 0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: ${index === 0 ? "#81b64c" : "#262421"};
+      color: white;
+      border: 1px solid ${index === 0 ? "#a3e635" : "#3c3a37"};
+      cursor: pointer;
+    `;
+
+    pill.onclick = () => {
+      reportIndex = index;
+      renderReportReplay();
+      document.querySelectorAll(".report-move-pill").forEach((el, i) => {
+        el.style.background = i === index ? "#81b64c" : "#262421";
+        el.style.borderColor = i === index ? "#a3e635" : "#3c3a37";
+      });
+    };
+
+    movesBox.appendChild(pill);
+  });
+
+  reportIndex = 0;
   renderReportReplay();
-  return;
- }
-
- moveHistory.forEach((m,index)=>{
-
-  const div=document.createElement("div");
-  div.className="report-move "+m.category;
-  div.style.cursor="pointer";
-
-  const number=document.createElement("span");
-  number.className="report-move-number";
-number.textContent =
-  m.number + (index % 2 === 1 ? "..." : ".");
-  const detail=document.createElement("div");
-  detail.className="report-move-detail";
-
-  const main=document.createElement("div");
-  main.className="report-move-main";
-
-  const chess=document.createElement("span");
-  chess.className="report-chess";
-  chess.textContent=m.san;
-
-  const uno=document.createElement("span");
-  uno.className="report-uno";
-  uno.textContent=" · Carte UNO : "+m.uno;
-
-  main.appendChild(chess);
-  main.appendChild(uno);
-
-  const explanation=document.createElement("div");
-  explanation.className="report-explanation";
-  explanation.textContent=m.explanation;
-
-  const evaluation=document.createElement("div");
-  evaluation.className="report-evaluation";
-  evaluation.textContent=
-   "Évolution estimée : "+formatEvaluation(m.change);
-const precision=document.createElement("div");
-precision.className="report-evaluation";
-
-const points=m.precision??0;
-
-precision.textContent=
- "Points du coup : "+(points>0?"+":"")+points.toFixed(1);
-  detail.appendChild(main);
-  detail.appendChild(explanation);
-  detail.appendChild(evaluation);
-detail.appendChild(precision);
-  const tag=document.createElement("span");
-  tag.className="report-tag "+m.category;
-  tag.textContent=categoryNames[m.category]||m.category;
-
-  div.appendChild(number);
-  div.appendChild(detail);
-  div.appendChild(tag);
-
-  div.onclick=()=>{
-   reportIndex=index;
-   renderReportReplay();
-
-   document.querySelectorAll(".report-move").forEach(el=>{
-    el.style.outline="none";
-   });
-
-   div.style.outline="2px solid #facc15";
-
-   document.querySelector(".report-replay").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-   });
-  };
-
-  movesBox.appendChild(div);
- });
-
- reportIndex=0;
- renderReportReplay();
 }
 
 
