@@ -4884,13 +4884,164 @@ async function loadMyKiloCharts(){
     console.error("Erreur graphiques KILO :", error);
   }
 }
+ function showGuestRestriction(featureName) {
+  const old = document.getElementById("guest-restriction-modal");
+  if (old) old.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "guest-restriction-modal";
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      background: linear-gradient(145deg, #1f2937, #111827);
+      border: 2px solid #facc15;
+      border-radius: 18px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 390px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      animation: zoubirCardAppear 0.25s ease-out;
+    ">
+      <div style="font-size: 46px; margin-bottom: 10px;">🔒</div>
+      <h2 style="color: #facc15; margin: 0 0 10px; font-size: 22px;">
+        FONCTIONNALITÉ RÉSERVÉE
+      </h2>
+      <p style="color: #e5e7eb; font-size: 15px; line-height: 1.5; margin-bottom: 22px;">
+        <strong>${featureName}</strong> est réservé aux joueurs ayant un compte UNO.CHESS.<br>
+        <span style="color: #93c5fd; font-size: 13px;">Crée un compte gratuit pour sauvegarder ton KILO et débloquer tout le jeu !</span>
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="guest-create-account-btn" style="
+          width: 100%;
+          padding: 14px;
+          background: #16a34a;
+          color: white;
+          border: 0;
+          border-radius: 10px;
+          font-size: 15px;
+          font-weight: bold;
+          cursor: pointer;
+        ">
+          ✨ CRÉER UN COMPTE GRATUIT
+        </button>
+        <button id="guest-close-modal-btn" style="
+          width: 100%;
+          padding: 12px;
+          background: #374151;
+          color: #d1d5db;
+          border: 0;
+          border-radius: 10px;
+          font-size: 14px;
+          cursor: pointer;
+        ">
+          CONTINUER EN INVITÉ
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("#guest-close-modal-btn").onclick = () => overlay.remove();
+  overlay.onclick = (e) => {
+    if (e.target === overlay) overlay.remove();
+  };
+  overlay.querySelector("#guest-create-account-btn").onclick = () => {
+    overlay.remove();
+    logoutAccount();
+  };
+}
+ function showNotice(title, message, isGuestBlock = false) {
+  const old = document.getElementById("unochess-notice-modal");
+  if (old) old.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "unochess-notice-modal";
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      background: linear-gradient(145deg, #1f2937, #111827);
+      border: 2px solid #facc15;
+      border-radius: 18px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 390px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      animation: zoubirCardAppear 0.25s ease-out;
+    ">
+      <div style="font-size: 42px; margin-bottom: 10px;">${isGuestBlock ? "🔒" : "♟️"}</div>
+      <h2 style="color: #facc15; margin: 0 0 10px; font-size: 21px;">${title}</h2>
+      <p style="color: #e5e7eb; font-size: 15px; line-height: 1.5; margin-bottom: 20px;">
+        ${message}
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        ${isGuestBlock ? `
+          <button id="notice-signup-btn" style="
+            width: 100%; padding: 14px; background: #16a34a; color: white;
+            border: 0; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;
+          ">✨ CRÉER UN COMPTE GRATUIT</button>
+        ` : ""}
+        <button id="notice-close-btn" style="
+          width: 100%; padding: 12px; background: #374151; color: white;
+          border: 0; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer;
+        ">${isGuestBlock ? "CONTINUER EN INVITÉ" : "OK"}</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  overlay.querySelector("#notice-close-btn").onclick = () => overlay.remove();
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  if (isGuestBlock) {
+    overlay.querySelector("#notice-signup-btn").onclick = () => {
+      overlay.remove();
+      logoutAccount();
+    };
+  }
+}
+
+function showGuestRestriction(featureName) {
+  showNotice(
+    "FONCTIONNALITÉ RÉSERVÉE",
+    `<strong>${featureName}</strong> est réservé aux comptes UNO.CHESS.<br><span style="color:#93c5fd;font-size:13px;">Crée un compte gratuit pour tout débloquer !</span>`,
+    true
+  );
+}
+
+
    function openLeaderboard(){
   if(!currentUser){
-    alert("Connecte-toi pour accéder au classement.");
+   
     return;
   }
   if(currentUser.isGuest){
-    alert("Le classement est réservé aux comptes. Crée un compte gratuit pour y accéder !");
+   
     return;
   }
   document.getElementById("profile").style.display = "none";
@@ -5212,7 +5363,7 @@ async function openInbox() {
 
 function openNotifications() {
   if(currentUser?.isGuest){
-    alert("Les notifications et messages sont réservés aux comptes. Crée un compte gratuit pour y accéder !");
+   
     return;
   }
   openInbox();
