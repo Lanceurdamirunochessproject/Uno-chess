@@ -3695,47 +3695,130 @@ function drawForHuman(){
 
 /* FIN DE PARTIE */
 
+/* FIN DE PARTIE STYLE CHESS.COM */
+function showGameOverModal(message, kiloText = "") {
+  const old = document.getElementById("gameover-chesscom-modal");
+  if (old) old.remove();
+
+  // Calcule la précision moyenne à partir de tes appréciations existantes
+  const total = moveHistory.length;
+  const totalPoints = moveHistory.reduce((sum, m) => sum + (m.precision ?? 0), 0);
+  const precision = total > 0 ? (totalPoints / total).toFixed(1) : "100.0";
+
+  const isWin = /tu gagnes|tu as gagné/i.test(message);
+  const isLoss = /le bot gagne|perdu|défaite/i.test(message);
+  const headerBg = isWin ? "#81b64c" : isLoss ? "#dc2626" : "#4b5563";
+  const trophy = isWin ? "🏆" : isLoss ? "💀" : "🤝";
+
+  const overlay = document.createElement("div");
+  overlay.id = "gameover-chesscom-modal";
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      background: #262421;
+      border: 2px solid #3c3a37;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 370px;
+      overflow: hidden;
+      color: white;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+      animation: zoubirCardAppear 0.25s ease-out;
+    ">
+      <div style="background:${headerBg}; padding:18px 14px; position:relative;">
+        <button id="go-close-x" style="
+          position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.3);
+          color:white; border:0; border-radius:8px; width:32px; height:32px; font-size:16px; cursor:pointer;
+        ">✕</button>
+        <div style="font-size:38px; margin-bottom:4px;">${trophy}</div>
+        <h2 style="margin:0; color:white; font-size:20px;">${message}</h2>
+        ${kiloText ? `<p style="margin:6px 0 0; font-weight:bold; font-size:14px; color:#fef08a;">${kiloText}</p>` : ""}
+      </div>
+
+      <div style="padding:20px;">
+        <div style="display:flex; justify-content:space-around; background:#1b1a18; padding:12px; border-radius:10px; margin-bottom:18px;">
+          <div>
+            <div style="font-size:12px; color:#9ca3af;">PRÉCISION</div>
+            <div style="font-size:20px; font-weight:bold; color:#a3e635;">${precision}%</div>
+          </div>
+          <div style="width:1px; background:#374151;"></div>
+          <div>
+            <div style="font-size:12px; color:#9ca3af;">COUPS JOUÉS</div>
+            <div style="font-size:20px; font-weight:bold; color:#60a5fa;">${total}</div>
+          </div>
+        </div>
+
+        <button id="go-report-btn" style="
+          width: 100%;
+          padding: 15px;
+          background: #81b64c;
+          color: white;
+          font-size: 16px;
+          font-weight: bold;
+          border: 0;
+          border-radius: 10px;
+          box-shadow: 0 4px 0 #457524;
+          margin-bottom: 10px;
+          cursor: pointer;
+        ">
+          📊 BILAN DE PARTIE
+        </button>
+
+        <div style="display:flex; gap:8px;">
+          <button id="go-replay-btn" style="
+            flex: 1; padding: 12px; background: #374151; color: white;
+            border: 0; border-radius: 8px; font-weight: bold; cursor: pointer;
+          ">
+            🔄 REJOUER
+          </button>
+          <button id="go-quit-btn" style="
+            flex: 1; padding: 12px; background: #4b5563; color: white;
+            border: 0; border-radius: 8px; font-weight: bold; cursor: pointer;
+          ">
+            🏠 QUITTER
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("#go-close-x").onclick = () => overlay.remove();
+  overlay.querySelector("#go-report-btn").onclick = () => {
+    overlay.remove();
+    showReport(true);
+  };
+  overlay.querySelector("#go-replay-btn").onclick = () => {
+    overlay.remove();
+    resetGame();
+  };
+  overlay.querySelector("#go-quit-btn").onclick = () => {
+    overlay.remove();
+    exitFullscreenGame();
+  };
+}
+
 function endGame(message){
- finished=true;
- locked=true;
-
- status.textContent=message;
- reportBtn.disabled=false;
+  finished=true;
+  locked=true;
+  if (clockInterval) clearInterval(clockInterval);
+  status.textContent=message;
+  reportBtn.disabled=false;
+  showGameOverModal(message);
 }
 
-function checkWinner(){
-
- if(game.in_check()&&!hasUnoLegalDefense(game.turn())){
-  endGame(game.turn()==="w"?
-   "ÉCHEC ET MAT ! Le bot gagne.":
-   "ÉCHEC ET MAT ! Tu gagnes !");
-  return true;
- }
-
- if(game.in_checkmate()){
-  endGame(game.turn()==="w"?
-   "ÉCHEC ET MAT ! Le bot gagne.":
-   "ÉCHEC ET MAT ! Tu gagnes !");
-  return true;
- }
-
- if(game.in_draw()||game.in_stalemate()){
-  endGame("Match nul !");
-  return true;
- }
-
- if(hand.length===0){
-  endGame("Tu as gagné : plus de cartes !");
-  return true;
- }
-
- if(botHand.length===0){
-  endGame("Le bot a gagné : plus de cartes !");
-  return true;
- }
-
- return false;
-}
 /* ÉVALUATION DES ÉCHECS */
 
 function evaluateMove(move){
@@ -5391,6 +5474,9 @@ function openTimeControlMenu(type) {
 
   // Si on clique sur "JOUER CONTRE DES BOTS", on ouvre directement la page style Chess.com !
   if (type === "bot") {
+   const chatBox = document.getElementById("game-chat");
+if (chatBox) chatBox.style.display = "none";
+
     closePlayMenu();
     enterFullscreenGame("🤖 JOUER CONTRE UN BOT");
     const botPanel = document.getElementById("bot-selector-panel");
@@ -5415,6 +5501,10 @@ function startBotMatchFromPanel() {
   const botPanel = document.getElementById("bot-selector-panel");
   if (botPanel) botPanel.style.display = "none";
 
+  // Cache le chat contre les bots
+  const chatBox = document.getElementById("game-chat");
+  if (chatBox) chatBox.style.display = "none";
+
   startGame();
 
   const oppBar = document.getElementById("opponent-clock-bar");
@@ -5423,10 +5513,8 @@ function startBotMatchFromPanel() {
   const oppNameEl = document.getElementById("opponent-clock-name");
   const oppKiloEl = document.getElementById("opponent-clock-kilo");
 
-  if (oppAvatarEl) {
-    oppAvatarEl.src = "https://dicebear.com" + encodeURIComponent(levels[selectedLevel].name);
-    oppAvatarEl.style.display = "block";
-  }
+  // Supprime l'avatar du bot
+  if (oppAvatarEl) oppAvatarEl.style.display = "none";
   if (oppNameEl) oppNameEl.textContent = "🤖 Bot " + levels[selectedLevel].name;
   if (oppKiloEl) oppKiloEl.textContent = "(" + levels[selectedLevel].power + ")";
   if (oppBar) oppBar.style.display = "flex";
@@ -5580,6 +5668,10 @@ function launchGameWithTimeControl() {
     oppBar.style.display = "flex";
     plyBar.style.display = "flex";
   }
+const chatBox = document.getElementById("game-chat");
+if (chatBox) {
+  chatBox.style.display = pendingPlayType === "online" ? "flex" : "none";
+}
 
   if (pendingPlayType === "online") {
     if (oppBar) {
@@ -8655,6 +8747,9 @@ if(Array.isArray(data.history)){
 }else{
   reportBtn.disabled=true;
 }
+  const kiloStr = data.kiloChange !== undefined ? "KILO : " + (data.kiloChange >= 0 ? "+" : "") + data.kiloChange : "";
+showGameOverModal(message, kiloStr);
+
  });
 
  onlineSocket.on("opponent-disconnected",()=>{
