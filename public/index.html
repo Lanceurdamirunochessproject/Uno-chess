@@ -2480,6 +2480,31 @@ padding:10px;
 
 <!-- PLATEAU : CARTES À GAUCHE, ÉCHIQUIER AU CENTRE, PIOCHE À DROITE -->
 <div id="game-layout">
+  <div id="fullscreen-game-topbar" style="
+    display: none;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    align-items: center;
+    background: #1f2937;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #374151;
+    margin-bottom: 4px;
+  ">
+    <button onclick="exitFullscreenGame()" style="
+      background: #dc2626;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin: 0;
+    ">
+      ← QUITTER LA PARTIE
+    </button>
+    <span id="fullscreen-mode-title" style="color: #facc15; font-weight: bold; font-size: 15px;">
+      UNO.CHESS
+    </span>
+  </div>
+
 
   <aside class="game-side">
     <div id="game-chat">
