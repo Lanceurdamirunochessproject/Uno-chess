@@ -4365,135 +4365,131 @@ const finalPrecision = total > 0
    RELECTURE INTERACTIVE DE LA PARTIE
 ===================================== */
 
-function renderReportReplay(){
+function renderReportReplay() {
+  const boardBox = document.getElementById("report-board");
+  const positionBox = document.getElementById("replayPosition");
+  const cardBox = document.getElementById("report-card");
+  const detailBox = document.getElementById("report-replay-detail");
+  const badgeEl = document.getElementById("zoubir-review-badge");
+  const precisionBox = document.getElementById("report-move-precision");
 
- const boardBox=document.getElementById("report-board");
- const positionBox=document.getElementById("replayPosition");
- const cardBox=document.getElementById("report-card");
- const detailBox=document.getElementById("report-replay-detail");
+  if (!boardBox || !positionBox || !cardBox || !detailBox) return;
+  boardBox.innerHTML = "";
 
- if(!boardBox||!positionBox||!cardBox||!detailBox)return;
+  let replayGame;
+  let move = null;
 
- boardBox.innerHTML="";
-
- let replayGame;
- let move=null;
-
- if(moveHistory.length===0){
-  replayGame=new Chess();
-  positionBox.textContent="Position initiale";
-  cardBox.textContent="Aucune";
-  detailBox.textContent="Aucun coup enregistré pour le moment.";
- }else{
-  reportIndex=Math.max(0,Math.min(reportIndex,moveHistory.length-1));
-  move=moveHistory[reportIndex];
-
-  try{
-   replayGame=new Chess(move.afterFen);
-  }catch(error){
-   replayGame=new Chess();
-   positionBox.textContent="Position initiale";
-   detailBox.textContent="Impossible de reconstruire ce coup.";
-  }
-
-  if(move&&move.afterFen){
-   positionBox.textContent=
-    "Coup "+(reportIndex+1)+" / "+moveHistory.length+
-    " · "+move.side+" · "+move.san;
-
-   cardBox.textContent=move.card||"Aucune";
-const appreciationBox=document.getElementById("report-appreciation");
-
-const appreciationNames={
- brilliant:"✦ BRILLANT",
- excellent:"EXCELLENT",
- good:"BON COUP",
- gambling:"GAMBLING",
- inaccuracy:"IMPRÉCISION",
- error:"ERREUR",
- blunder:"GROSSE ERREUR"
-};
-
-const appreciationColors={
- brilliant:"linear-gradient(100deg,#38bdf8,#2dd4bf)",
- excellent:"#16a34a",
- good:"#3b82f6",
- gambling:"#a855f7",
- inaccuracy:"#eab308",
- error:"#f97316",
- blunder:"#dc2626"
-};
-
-if(appreciationBox){
- appreciationBox.textContent=
-  appreciationNames[move.category]||"NON CLASSÉ";
-
- appreciationBox.style.background=
-  appreciationColors[move.category]||"#374151";
-
- appreciationBox.style.color="white";
- const precisionBox=document.getElementById("report-move-precision");
-
-if(precisionBox){
-const points=move.precision??0;
-
-precisionBox.textContent=
- "Points de ce coup : "+(points>0?"+":"")+points.toFixed(1);
-}
-}
-   detailBox.textContent=
-    move.explanation||"Aucune explication disponible.";
-      const speechEl = document.getElementById("zoubir-review-speech");
-   const badgeEl = document.getElementById("zoubir-review-badge");
-   if (speechEl && badgeEl) {
-     badgeEl.textContent = appreciationNames[move.category] || "ANALYSE";
-     badgeEl.style.background = appreciationColors[move.category] || "#22c55e";
-     badgeEl.style.color = "white";
-     speechEl.innerHTML = `« <strong>${move.side}</strong> joue <strong>${move.san}</strong>${move.card ? ` avec la carte <strong>${move.card}</strong>` : ""}. ${move.explanation || "Coup intéressant dans cette position !"} »`;
-   }
-
-  }
- }
-
- const position=replayGame.board();
-
- for(let r=0;r<8;r++){
-  for(let c=0;c<8;c++){
-
-   const piece=position[r][c];
-   const square=document.createElement("div");
-
-   square.className="report-square "+
-    ((r+c)%2===0?"light":"dark");
-
-   const squareName="abcdefgh"[c]+(8-r);
-
-   if(move&&(squareName===move.from||squareName===move.to)){
-    square.classList.add("last-move");
-   }
-
-   if(piece){
-    square.textContent=
-     pieces[piece.color+piece.type.toUpperCase()];
-   }
-
-   boardBox.appendChild(square);
-  }
- }
-
- if(move){
-  const cardColors={
-   rouge:"#dc2626",
-   bleu:"#2563eb",
-   vert:"#16a34a",
-   jaune:"#eab308",
-   joker:"#7c3aed"
+  const shortBadges = {
+    brilliant: "!!",
+    excellent: "!",
+    good: "✓",
+    gambling: "🎲",
+    inaccuracy: "?!",
+    error: "?",
+    blunder: "??"
   };
 
-  cardBox.style.background=cardColors[move.color]||"#374151";
-  cardBox.style.color="white";
- }
+  const titleLabels = {
+    brilliant: "est brillant !",
+    excellent: "est excellent",
+    good: "est un bon coup",
+    gambling: "est un coup risqué",
+    inaccuracy: "est une imprécision",
+    error: "est une erreur",
+    blunder: "est une gaffe"
+  };
 
+  const appreciationColors = {
+    brilliant: "#2dd4bf",
+    excellent: "#22c55e",
+    good: "#3b82f6",
+    gambling: "#a855f7",
+    inaccuracy: "#eab308",
+    error: "#f97316",
+    blunder: "#dc2626"
+  };
+
+  if (moveHistory.length === 0) {
+    replayGame = new Chess();
+    positionBox.textContent = "Position initiale";
+    cardBox.textContent = "Aucune";
+    detailBox.textContent = "Aucun coup enregistré pour le moment.";
+  } else {
+    reportIndex = Math.max(0, Math.min(reportIndex, moveHistory.length - 1));
+    move = moveHistory[reportIndex];
+
+    try {
+      replayGame = new Chess(move.afterFen);
+    } catch (error) {
+      replayGame = new Chess();
+    }
+
+    if (move && move.afterFen) {
+      positionBox.textContent = `${move.san} ${titleLabels[move.category] || ""}`;
+      cardBox.textContent = move.card || "Aucune";
+      detailBox.textContent = move.explanation || "Coup intéressant dans cette position.";
+
+      if (badgeEl) {
+        badgeEl.textContent = shortBadges[move.category] || "✓";
+        badgeEl.style.background = appreciationColors[move.category] || "#22c55e";
+      }
+      if (precisionBox) {
+        const points = move.precision ?? 0;
+        precisionBox.textContent = (points >= 0 ? "+" : "") + points.toFixed(1);
+      }
+    }
+  }
+
+  const position = replayGame.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const piece = position[r][c];
+      const square = document.createElement("div");
+      square.className = "report-square " + ((r + c) % 2 === 0 ? "light" : "dark");
+      square.style.position = "relative";
+      square.style.display = "flex";
+      square.style.alignItems = "center";
+      square.style.justifyContent = "center";
+      square.style.fontSize = "min(8vw, 42px)";
+
+      const squareName = "abcdefgh"[c] + (8 - r);
+      if (move && (squareName === move.from || squareName === move.to)) {
+        square.style.background = "#84cc16";
+      }
+
+      if (piece) {
+        square.textContent = pieces[piece.color + piece.type.toUpperCase()];
+      }
+
+      // Petit badge coloré en haut à droite de la case d'arrivée (comme le !! de Chess.com)
+      if (move && squareName === move.to) {
+        const pin = document.createElement("span");
+        pin.textContent = shortBadges[move.category] || "✓";
+        pin.style.cssText = `
+          position:absolute; top:2px; right:2px;
+          background:${appreciationColors[move.category] || "#22c55e"};
+          color:white; font-size:11px; font-weight:bold;
+          width:18px; height:18px; border-radius:50%;
+          display:flex; align-items:center; justify-content:center;
+          box-shadow:0 2px 4px rgba(0,0,0,0.6);
+        `;
+        square.appendChild(pin);
+      }
+
+      boardBox.appendChild(square);
+    }
+  }
+
+  if (move) {
+    const cardColors = {
+      rouge: "#dc2626",
+      bleu: "#2563eb",
+      vert: "#16a34a",
+      jaune: "#eab308",
+      joker: "#7c3aed"
+    };
+    cardBox.style.background = cardColors[move.color] || "#374151";
+  }
 }
 
 
@@ -4543,6 +4539,50 @@ function showReport(force = false){
 
   document.body.appendChild(reportBox);
   reportBox.style.zIndex = "2147483647";
+   reportBox.style.background = "#262421";
+  reportBox.style.color = "white";
+  reportBox.style.padding = "12px";
+  reportBox.innerHTML = `
+    <div style="max-width:520px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3c3a37;padding-bottom:10px;">
+      <button id="backToGame" onclick="closeReport()" style="background:#374151;color:white;padding:8px 14px;border-radius:8px;margin:0;">← RETOUR</button>
+      <strong style="font-size:18px;color:white;">Bilan de la partie</strong>
+      <span id="reportTitle" style="font-size:12px;color:#9ca3af;">UNO.CHESS</span>
+    </div>
+    <div style="max-width:520px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-around;background:#1b1a18;padding:8px;border-radius:10px;margin-bottom:12px;font-size:12px;">
+        <span>Coups: <strong id="statTotal" style="color:white;">0</strong></span>
+        <span>Excellents: <strong id="statExcellent" style="color:#22c55e;">0</strong></span>
+        <span>Erreurs: <strong id="statErrors" style="color:#f97316;">0</strong></span>
+        <span>Gaffes: <strong id="statBlunders" style="color:#ef4444;">0</strong></span>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:12px;">
+        <img src="https://dicebear.com" alt="Coach Zoubir" style="width:74px;height:74px;border-radius:12px;background:#1b1a18;flex-shrink:0;">
+        <div style="flex:1;background:#ffffff;color:#111827;border-radius:14px;padding:12px 14px;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="zoubir-review-badge" style="background:#2dd4bf;color:white;font-weight:bold;font-size:13px;padding:3px 9px;border-radius:999px;">!!</span>
+              <strong id="replayPosition" style="font-size:15px;color:#111827;">Coup 1</strong>
+            </div>
+            <span id="report-move-precision" style="background:#374151;color:white;font-family:monospace;font-weight:bold;font-size:12px;padding:3px 8px;border-radius:6px;">+0.0</span>
+          </div>
+          <p id="report-replay-detail" style="margin:0;font-size:14px;line-height:1.4;color:#1f2937;">Clique sur Suivant pour analyser la partie avec Coach Zoubir !</p>
+        </div>
+      </div>
+      <div id="report-board" style="display:grid;grid-template-columns:repeat(8,min(11vw,62px));grid-template-rows:repeat(8,min(11vw,62px));width:fit-content;margin:0 auto;border:3px solid #3c3a37;border-radius:6px;overflow:hidden;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1b1a18;padding:8px 12px;border-radius:10px;margin-top:10px;">
+        <div id="reportMoves" style="display:flex;gap:8px;overflow-x:auto;white-space:nowrap;flex:1;padding:4px 0;font-size:14px;"></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span style="font-size:11px;color:#9ca3af;">Carte:</span>
+          <span id="report-card" style="padding:4px 10px;border-radius:6px;font-weight:bold;font-size:13px;background:#374151;color:white;">Aucune</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px;">
+        <button onclick="prevReportMove()" style="padding:14px;background:#374151;color:white;font-size:15px;font-weight:bold;border-radius:10px;margin:0;">◀ Précédent</button>
+        <button onclick="nextReportMove()" style="padding:14px;background:#81b64c;color:white;font-size:17px;font-weight:bold;border-radius:10px;box-shadow:0 4px 0 #457524;margin:0;">Suivant ▶</button>
+      </div>
+    </div>
+  `;
+
   reportBox.style.display = "block";
 
 
