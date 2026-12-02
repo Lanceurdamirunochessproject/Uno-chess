@@ -5,14 +5,12 @@ const { Chess } = require("chess.js");
 
 // =====================================
 // UNO.CHESS ENGINE
-// Moteur d'analyse maison
 // =====================================
 
 const UNO_ENGINE = {
   name: "UNO.CHESS ENGINE",
   version: "1.0.0",
   maxDepth: 5,
-
   pieceValues: {
     p: 100,
     n: 320,
@@ -28,18 +26,15 @@ const UNO_ENGINE = {
 // =====================================
 
 function evaluateMaterial(game) {
-  const board = game.board();
   let score = 0;
 
-  for (const row of board) {
+  for (const row of game.board()) {
     for (const piece of row) {
       if (!piece) continue;
 
       const value = UNO_ENGINE.pieceValues[piece.type];
 
-      score += piece.color === "w"
-        ? value
-        : -value;
+      score += piece.color === "w" ? value : -value;
     }
   }
 
@@ -51,21 +46,14 @@ function evaluateMaterial(game) {
 // =====================================
 
 function evaluateCenter(game) {
-  const centerSquares = [
-    "d4", "e4",
-    "d5", "e5"
-  ];
-
+  const centerSquares = ["d4", "e4", "d5", "e5"];
   let score = 0;
 
   for (const square of centerSquares) {
-    const attackersWhite =
-      game.attackers(square, "w").length;
-
-    const attackersBlack =
-      game.attackers(square, "b").length;
-
-    score += (attackersWhite - attackersBlack) * 8;
+    score += (
+      game.attackers(square, "w").length -
+      game.attackers(square, "b").length
+    ) * 8;
   }
 
   return score;
@@ -78,7 +66,6 @@ function evaluateCenter(game) {
 function evaluateMobility(game) {
   const currentTurn = game.turn();
   const currentMoves = game.moves().length;
-
   const copy = new Chess(game.fen());
 
   const fenParts = game.fen().split(" ");
@@ -105,17 +92,12 @@ function evaluateMobility(game) {
 
 function evaluatePosition(game) {
   if (game.isCheckmate()) {
-    return game.turn() === "w"
-      ? -100000
-      : 100000;
+    return game.turn() === "w" ? -100000 : 100000;
   }
 
-  if (
-    game.isDraw() ||
-    game.isStalemate() ||
-    game.isThreefoldRepetition() ||
-    game.isInsufficientMaterial()
-  ) {
+  if (game.isDraw() || game.isStalemate() ||
+      game.isThreefoldRepetition() ||
+      game.isInsufficientMaterial()) {
     return 0;
   }
 
@@ -127,7 +109,7 @@ function evaluatePosition(game) {
 }
 
 // =====================================
-// RECHERCHE MINIMAX + ALPHA-BÊTA
+// MINIMAX + ALPHA-BÊTA
 // =====================================
 
 function minimax(game, depth, alpha, beta, maximizingPlayer) {
@@ -144,11 +126,7 @@ function minimax(game, depth, alpha, beta, maximizingPlayer) {
       game.move(move);
 
       const score = minimax(
-        game,
-        depth - 1,
-        alpha,
-        beta,
-        false
+        game, depth - 1, alpha, beta, false
       );
 
       game.undo();
@@ -168,11 +146,7 @@ function minimax(game, depth, alpha, beta, maximizingPlayer) {
     game.move(move);
 
     const score = minimax(
-      game,
-      depth - 1,
-      alpha,
-      beta,
-      true
+      game, depth - 1, alpha, beta, true
     );
 
     game.undo();
@@ -193,16 +167,12 @@ function minimax(game, depth, alpha, beta, maximizingPlayer) {
 function findBestMove(game, depth = 3) {
   const moves = game.moves({ verbose: true });
 
-  if (moves.length === 0) {
-    return null;
-  }
+  if (moves.length === 0) return null;
 
   const maximizingPlayer = game.turn() === "w";
   let bestMove = null;
 
-  let bestScore = maximizingPlayer
-    ? -Infinity
-    : Infinity;
+  let bestScore = maximizingPlayer ? -Infinity : Infinity;
 
   for (const move of moves) {
     game.move(move);
@@ -226,21 +196,16 @@ function findBestMove(game, depth = 3) {
     }
   }
 
-  return {
-    move: bestMove,
-    score: bestScore,
-    depth
-  };
+  return { move: bestMove, score: bestScore, depth };
 }
 
-
 // =====================================
-// GÉNÉRATEUR DE PROBLÈMES
-// MAT EN 1 COUP
+// MAT EN UN COUP
 // =====================================
-
 
 function findMateInOne(match, side) {
+  if (!match?.chess || !match.hands) return null;
+
   const game = new Chess(match.chess.fen());
 
   if (game.turn() !== side) return null;
@@ -252,48 +217,52 @@ function findMateInOne(match, side) {
   for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
     const card = hand[cardIndex];
 
-const fatalityWild =
-  match.mode === "fatality" &&
-  ["+4", "+6", "+10"].includes(card.value);
-const cardMatches =
-  fatalityWild ||
-  card.color === "joker" ||
-  card.color === match.activeColor ||
-  card.value === match.discard.value;
+    const fatalityWild =
+      match.mode === "fatality" &&
+      ["+4", "+6", "+10"].includes(card.value);
+
+    const cardMatches =
+      fatalityWild ||
+      card.color === "joker" ||
+      card.color === match.activeColor ||
+      card.value === match.discard?.value;
+
     if (!cardMatches) continue;
 
     for (const move of moves) {
-     const allowedPiece =
-  fatalityWild ||
-  card.color === "joker" ||
-  (card.color === "rouge" &&
-    (move.piece === "r" || move.piece === "q")) ||
-  (card.color === "bleu" && move.piece === "n") ||
-  (card.color === "vert" && move.piece === "b") ||
-  (card.color === "jaune" && move.piece === "p");
+      const allowedPiece =
+        fatalityWild ||
+        card.color === "joker" ||
+        (card.color === "rouge" &&
+          (move.piece === "r" || move.piece === "q")) ||
+        (card.color === "bleu" && move.piece === "n") ||
+        (card.color === "vert" && move.piece === "b") ||
+        (card.color === "jaune" && move.piece === "p");
 
       if (!allowedPiece) continue;
 
-      const testGame = new Chess(game.fen());
-
-      const played = testGame.move({
+      const played = game.move({
         from: move.from,
         to: move.to,
-        promotion: "q"
+        promotion: move.promotion
       });
 
-      if (!played || !testGame.isCheckmate()) continue;
+      if (played) {
+        if (game.isCheckmate()) {
+          solutions.push({
+            card,
+            cardIndex,
+            move: {
+              from: played.from,
+              to: played.to,
+              san: played.san
+            },
+            solution: played.san
+          });
+        }
 
-      solutions.push({
-        card,
-        cardIndex,
-        move: {
-          from: played.from,
-          to: played.to,
-          san: played.san
-        },
-        solution: played.san
-      });
+        game.undo();
+      }
     }
   }
 
@@ -311,16 +280,14 @@ const cardMatches =
 // TEST DU GÉNÉRATEUR DE MAT
 // =====================================
 
-
-
 function testMateGenerator() {
   const game = new Chess(
     "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"
   );
 
-const match = {
-  mode: "classique",
-  chess: game,
+  const match = {
+    mode: "classique",
+    chess: game,
     hands: {
       w: [{ value: "5", color: "rouge" }],
       b: []
@@ -364,7 +331,7 @@ function testAcademyProblem(mode, number) {
 }
 
 // =====================================
-// BANQUE DES 20 PROBLÈMES DE L'ACADÉMIE
+// BANQUE DES 20 PROBLÈMES
 // =====================================
 
 const academyProblemBank = {
@@ -377,7 +344,6 @@ const academyProblemBank = {
       hand: [{ value: "5", color: "rouge" }],
       difficulty: 1
     },
-
     2: {
       fen: "k7/8/1QK5/8/8/8/8/8 w - - 0 1",
       side: "w",
@@ -386,7 +352,6 @@ const academyProblemBank = {
       hand: [{ value: "5", color: "rouge" }],
       difficulty: 2
     },
-
     3: {
       fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
       side: "w",
@@ -395,14 +360,13 @@ const academyProblemBank = {
       hand: [{ value: "5", color: "rouge" }],
       difficulty: 3
     },
-
     4: {
       fen: "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
       side: "w",
       activeColor: "rouge",
       discard: { value: "5", color: "rouge" },
       hand: [{ value: "5", color: "rouge" }],
-         difficulty: 4
+      difficulty: 4
     },
     5: {
       fen: "k7/1RB5/1K6/8/8/8/8/8 w - - 0 1",
@@ -412,7 +376,6 @@ const academyProblemBank = {
       hand: [{ value: "5", color: "rouge" }],
       difficulty: 5
     },
-
     6: {
       fen: "k7/8/2K5/1NB5/8/8/8/1R6 w - - 0 1",
       side: "w",
@@ -421,25 +384,22 @@ const academyProblemBank = {
       hand: [{ value: "5", color: "bleu" }],
       difficulty: 6
     },
-
     7: {
       fen: "k1B5/3N4/2K5/2B5/8/8/8/8 w - - 0 1",
       side: "w",
       activeColor: "vert",
       discard: { value: "5", color: "vert" },
       hand: [{ value: "5", color: "vert" }],
-          difficulty: 7
+      difficulty: 7
     },
-
     8: {
-     fen: "7k/8/3N1KQ1/8/8/8/8/8 w - - 0 1",
+      fen: "7k/8/3N1KQ1/8/8/8/8/8 w - - 0 1",
       side: "w",
       activeColor: "bleu",
       discard: { value: "5", color: "bleu" },
       hand: [{ value: "5", color: "bleu" }],
       difficulty: 8
     },
-
     9: {
       fen: "7k/8/4BKP1/5B2/8/8/8/8 w - - 0 1",
       side: "w",
@@ -448,8 +408,7 @@ const academyProblemBank = {
       hand: [{ value: "5", color: "jaune" }],
       difficulty: 9
     },
-
-      10: {
+    10: {
       fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
       side: "w",
       activeColor: "rouge",
@@ -459,107 +418,101 @@ const academyProblemBank = {
     }
   },
 
-  
-fatality: {
-  1: {
-    fen: "8/8/8/8/8/1qk5/8/K7 b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+4", color: "rouge" }],
-    difficulty: 1
-  },
-
-  2: {
-    fen: "8/8/8/8/8/5kq1/8/7K b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+6", color: "bleu" }],
-    difficulty: 2
-  },
-
-  3: {
-    fen: "1q6/8/8/8/8/2k5/8/K7 b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+10", color: "vert" }],
-    difficulty: 3
-  },
-
-  4: {
-    fen: "2q5/8/8/8/8/1k6/8/K7 b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+4", color: "jaune" }],
-    difficulty: 4
-  },
-
-  5: {
-    fen: "8/8/8/8/8/6k1/5br1/7K b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+6", color: "rouge" }],
-    difficulty: 5
-  },
-
-  6: {
-    fen: "6r1/8/8/8/5bn1/5k2/8/7K b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+10", color: "bleu" }],
-    difficulty: 6
-  },
-
-  7: {
-    fen: "8/8/8/8/5b2/5k2/4n3/5b1K b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+4", color: "vert" }],
-    difficulty: 7
-  },
-
-  8: {
-    fen: "8/8/8/8/8/1qk1n3/8/K7 b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+6", color: "jaune" }],
-    difficulty: 8
-  },
-
-  9: {
-    fen: "8/8/8/8/2b5/1pkb4/8/K7 b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "+10", color: "rouge" }],
-    difficulty: 9
-  },
-
-  10: {
-    fen: "1q6/8/8/8/8/2k5/8/K7 b - - 0 1",
-    side: "b",
-    activeColor: "rouge",
-    discard: { value: "5", color: "rouge" },
-    hand: [{ value: "JOKER", color: "joker" }],
-    difficulty: 10
+  fatality: {
+    1: {
+      fen: "8/8/8/8/8/1qk5/8/K7 b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+4", color: "rouge" }],
+      difficulty: 1
+    },
+    2: {
+      fen: "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+6", color: "bleu" }],
+      difficulty: 2
+    },
+    3: {
+      fen: "1q6/8/8/8/8/2k5/8/K7 b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+10", color: "vert" }],
+      difficulty: 3
+    },
+    4: {
+      fen: "2q5/8/8/8/8/1k6/8/K7 b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+4", color: "jaune" }],
+      difficulty: 4
+    },
+    5: {
+      fen: "8/8/8/8/8/6k1/5br1/7K b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+6", color: "rouge" }],
+      difficulty: 5
+    },
+    6: {
+      fen: "6r1/8/8/8/5bn1/5k2/8/7K b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+10", color: "bleu" }],
+      difficulty: 6
+    },
+    7: {
+      fen: "8/8/8/8/5b2/5k2/4n3/5b1K b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+4", color: "vert" }],
+      difficulty: 7
+    },
+    8: {
+      fen: "8/8/8/8/8/1qk1n3/8/K7 b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+6", color: "jaune" }],
+      difficulty: 8
+    },
+    9: {
+      fen: "8/8/8/8/2b5/1pkb4/8/K7 b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "+10", color: "rouge" }],
+      difficulty: 9
+    },
+    10: {
+      fen: "1q6/8/8/8/8/2k5/8/K7 b - - 0 1",
+      side: "b",
+      activeColor: "rouge",
+      discard: { value: "5", color: "rouge" },
+      hand: [{ value: "JOKER", color: "joker" }],
+      difficulty: 10
+    }
   }
-}
-
 };
 
+// =====================================
+// RÉCUPÉRER UN PROBLÈME
+// =====================================
 
 function getAcademyProblem(mode, number) {
   return academyProblemBank[mode]?.[number] || null;
 }
 
-
+// =====================================
+// GÉNÉRATEUR DE MAT EN UN COUP
+// =====================================
 
 function generateMateInOnePuzzle(
   maxAttempts = 300,
@@ -571,8 +524,6 @@ function generateMateInOnePuzzle(
   const problems = Object.entries(
     academyProblemBank[mode] || {}
   ).filter(([number, problem]) => {
-    // On évite les positions avec des pions :
-    // les retournements du plateau restent ainsi valides.
     return !/[pP]/.test(problem.fen.split(" ")[0]);
   });
 
@@ -581,7 +532,6 @@ function generateMateInOnePuzzle(
     return null;
   }
 
-  // Mélange les modèles pour varier les problèmes.
   problems.sort(() => Math.random() - 0.5);
 
   let attempts = 0;
@@ -655,9 +605,10 @@ function generateMateInOnePuzzle(
       }).join("/");
 
       parts[0] = encodedBoard;
+      parts[2] = "-";
+      parts[3] = "-";
 
       const transformedFen = parts.join(" ");
-
       let game;
 
       try {
@@ -666,7 +617,17 @@ function generateMateInOnePuzzle(
         continue;
       }
 
-      const side = problem.side;
+      const side = game.turn();
+
+      if (side !== problem.side) continue;
+
+      if (
+        !Array.isArray(problem.hand) ||
+        problem.hand.length === 0 ||
+        !problem.discard
+      ) {
+        continue;
+      }
 
       const match = {
         mode,
@@ -675,20 +636,13 @@ function generateMateInOnePuzzle(
           [side]: problem.hand.map(card => ({ ...card })),
           [side === "w" ? "b" : "w"]: []
         },
-        activeColor: problem.activeColor,
+        activeColor: problem.activeColor || problem.discard.color,
         discard: { ...problem.discard }
       };
 
       const puzzle = findMateInOne(match, side);
 
       if (!puzzle) continue;
-
-      console.log(
-        "✅ Variante générée depuis le niveau",
-        number,
-        "Tentative :",
-        attempts
-      );
 
       return {
         ...puzzle,
@@ -705,20 +659,14 @@ function generateMateInOnePuzzle(
     }
   }
 
-  console.error(
-    "❌ Aucune variante trouvée après",
-    attempts,
-    "tentatives."
-  );
-
   return null;
 }
 
-
-
+// =====================================
+// GÉNÉRATEUR : GAGNER UNE PIÈCE
+// =====================================
 
 function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
-
   const colors = ["rouge", "bleu", "vert", "jaune"];
 
   const values = {
@@ -757,9 +705,7 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
   const maxCards = mode === "fatality" ? 15 : 7;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-
     const game = new Chess();
-
     const randomPlies = 12 + Math.floor(Math.random() * 30);
 
     for (let i = 0; i < randomPlies; i++) {
@@ -779,12 +725,10 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
     if (game.isGameOver() || game.isCheck()) continue;
 
     const side = game.turn();
-
     const shuffledDeck = [...deck];
 
     for (let i = shuffledDeck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-
       [shuffledDeck[i], shuffledDeck[j]] =
         [shuffledDeck[j], shuffledDeck[i]];
     }
@@ -795,7 +739,6 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
     );
 
     for (const activeColor of colors) {
-
       const discard = {
         value: "5",
         color: activeColor
@@ -805,12 +748,11 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
       const moves = game.moves({ verbose: true });
 
       for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
-
         const card = hand[cardIndex];
 
         const fatalityWild =
           mode === "fatality" &&
-          (card.value === "+4" || card.value === "+10");
+          ["+4", "+6", "+10"].includes(card.value);
 
         const cardMatches =
           fatalityWild ||
@@ -821,7 +763,6 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
         if (!cardMatches) continue;
 
         for (const move of moves) {
-
           if (!move.captured) continue;
           if ((values[move.captured] || 0) < 300) continue;
 
@@ -836,23 +777,29 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
 
           if (!allowedPiece) continue;
 
-          const testGame = new Chess(game.fen());
-
-          const played = testGame.move({
+          const played = game.move({
             from: move.from,
             to: move.to,
-            promotion: "q"
+            promotion: move.promotion
           });
 
-          if (!played || testGame.isGameOver()) continue;
+          if (!played) continue;
+
+          if (game.isGameOver()) {
+            game.undo();
+            continue;
+          }
 
           // Éviter les captures immédiatement récupérables.
-          const canRecapture = testGame.moves({ verbose: true }).some(reply =>
+          const canRecapture = game.moves({ verbose: true }).some(reply =>
             reply.to === played.to &&
             reply.captured === played.piece
           );
 
-          if (canRecapture) continue;
+          if (canRecapture) {
+            game.undo();
+            continue;
+          }
 
           solutions.push({
             card,
@@ -865,6 +812,8 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
             solution: played.san,
             captured: played.captured
           });
+
+          game.undo();
         }
       }
 
@@ -891,23 +840,13 @@ function generateWinPiecePuzzle(maxAttempts = 2500, mode = "classique") {
 }
 
 // =====================================
-// EXPORTS
+// GÉNÉRATION DES ACTIONS UNO.CHESS
 // =====================================
-
-// =====================================
-// GENERATION DES ACTIONS UNO.CHESS
-// =====================================
-
 
 function generateUnoActions(game, hand, match) {
   const actions = [];
 
-  if (
-    !game ||
-    !Array.isArray(hand) ||
-    !match ||
-    !match.discard
-  ) {
+  if (!game || !Array.isArray(hand) || !match || !match.discard) {
     return [];
   }
 
@@ -916,9 +855,10 @@ function generateUnoActions(game, hand, match) {
   for (let cardIndex = 0; cardIndex < hand.length; cardIndex++) {
     const card = hand[cardIndex];
 
-   const fatalityWild =
-  match.mode === "fatality" &&
-  ["+4", "+6", "+10"].includes(card.value);
+    const fatalityWild =
+      match.mode === "fatality" &&
+      ["+4", "+6", "+10"].includes(card.value);
+
     const matches =
       fatalityWild ||
       card.color === "joker" ||
@@ -961,7 +901,7 @@ function generateUnoActions(game, hand, match) {
 }
 
 // =====================================
-// SIMULATION DES ACTIONS UNO.CHESS
+// VALIDATION DES ACTIONS
 // =====================================
 
 function isValidUnoAction(game, hand, match, action) {
@@ -1015,27 +955,28 @@ function isValidUnoAction(game, hand, match, action) {
   return allowedPiece;
 }
 
+// =====================================
+// SIMULATION DES ACTIONS UNO.CHESS
+// =====================================
 
 function simulateUnoAction(game, hand, match, action) {
   if (!isValidUnoAction(game, hand, match, action)) {
     return null;
   }
 
-
   const card = hand[action.cardIndex];
-
   const nextGame = new Chess(game.fen());
   const nextHand = hand.map(c => ({ ...c }));
 
   const nextMatch = {
     ...match,
     discard: { ...match.discard },
-   hands: match.hands
-  ? {
-      w: (match.hands.w || []).map(c => ({ ...c })),
-      b: (match.hands.b || []).map(c => ({ ...c }))
-    }
-  : undefined
+    hands: match.hands
+      ? {
+          w: (match.hands.w || []).map(c => ({ ...c })),
+          b: (match.hands.b || []).map(c => ({ ...c }))
+        }
+      : undefined
   };
 
   const move = nextGame.move({
@@ -1048,12 +989,14 @@ function simulateUnoAction(game, hand, match, action) {
 
   nextHand.splice(action.cardIndex, 1);
 
-if (nextMatch.hands) {
-  const side = game.turn();
-  nextMatch.hands[side] = nextHand.map(c => ({ ...c }));
-}
+  if (nextMatch.hands) {
+    const side = game.turn();
+    nextMatch.hands[side] = nextHand.map(c => ({ ...c }));
+  }
+
   nextMatch.discard = { ...card };
-nextMatch.turn = nextGame.turn();
+  nextMatch.turn = nextGame.turn();
+
   const penalties = {
     "+2": 2,
     "+4": 4,
@@ -1063,21 +1006,15 @@ nextMatch.turn = nextGame.turn();
 
   const penalty = penalties[card.value] || 0;
 
-  if (card.value === "PASSE") {
-    if (nextMatch.opponentHand) {
-      nextMatch.opponentHand =
-        nextMatch.opponentHand.slice(1);
-    }
+  if (card.value === "PASSE" && nextMatch.opponentHand) {
+    nextMatch.opponentHand = nextMatch.opponentHand.slice(1);
   }
 
   if (penalty > 0) {
     nextMatch.pendingPenalty = penalty;
   }
 
-  if (
-    card.color === "joker" ||
-    card.value === "↔"
-  ) {
+  if (card.color === "joker" || card.value === "↔") {
     nextMatch.activeColor = null;
   } else {
     nextMatch.activeColor = card.color;
@@ -1109,17 +1046,10 @@ function findBestUnoAction(game, match, side = null) {
 
   const hand = match.hands[currentSide] || [];
 
-  const actions = generateUnoActions(
-    game,
-    hand,
-    match
-  );
+  const actions = generateUnoActions(game, hand, match);
 
-  if (actions.length === 0) {
-    return null;
-  }
+  if (actions.length === 0) return null;
 
-  // Aucune carte jouable : il faut piocher.
   if (actions[0].type === "draw") {
     return {
       action: actions[0],
@@ -1129,20 +1059,12 @@ function findBestUnoAction(game, match, side = null) {
   }
 
   const maximizingPlayer = currentSide === "w";
-
   let bestAction = null;
 
-  let bestScore = maximizingPlayer
-    ? -Infinity
-    : Infinity;
+  let bestScore = maximizingPlayer ? -Infinity : Infinity;
 
   for (const action of actions) {
-    const result = simulateUnoAction(
-      game,
-      hand,
-      match,
-      action
-    );
+    const result = simulateUnoAction(game, hand, match, action);
 
     if (!result) continue;
 
@@ -1166,7 +1088,9 @@ function findBestUnoAction(game, match, side = null) {
   };
 }
 
-
+// =====================================
+// EXPORTS
+// =====================================
 
 module.exports = {
   UNO_ENGINE,
@@ -1179,10 +1103,11 @@ module.exports = {
   findBestUnoAction,
   findMateInOne,
   testMateGenerator,
-    testAcademyProblem,
+  testAcademyProblem,
   getAcademyProblem,
-  generateMateInOnePuzzle,generateWinPiecePuzzle,
+  generateMateInOnePuzzle,
+  generateWinPiecePuzzle,
   generateUnoActions,
-    isValidUnoAction,
+  isValidUnoAction,
   simulateUnoAction
 };
