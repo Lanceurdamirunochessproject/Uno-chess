@@ -1857,7 +1857,7 @@ padding:10px;
   </button>
 </div>
  
-  <div id="play-menu" style="
+ <div id="play-menu" style="
   display:none;
   position:fixed;
   top:50%;
@@ -1872,22 +1872,95 @@ padding:10px;
   z-index:200000;
   box-shadow:0 10px 30px rgba(0,0,0,0.5);
 ">
-     <h2>▶️ JOUER</h2>
+  <h2>▶️ JOUER</h2>
 
- <button onclick="closePlayMenu();findOnlineGame();" style="width:100%;padding:14px;margin:6px 0;">
-  🌐 JOUER EN LIGNE
-</button>
+  <button onclick="openTimeControlMenu('online')" style="width:100%;padding:14px;margin:6px 0;background:#2563eb;color:white;">
+    🌐 JOUER EN LIGNE
+  </button>
 
-<button onclick="closePlayMenu();playAgainstDavid();" style="width:100%;padding:14px;margin:6px 0;">
-  🤖 JOUER CONTRE DES BOTS
-</button>
+  <button onclick="openTimeControlMenu('bot')" style="width:100%;padding:14px;margin:6px 0;background:#7c3aed;color:white;">
+    🤖 JOUER CONTRE DES BOTS
+  </button>
 
-<button onclick="closePlayMenu();playAgainstCoach();" style="width:100%;padding:14px;margin:6px 0;">
-  🎓 JOUER CONTRE UN COACH
-</button>
+  <button onclick="openTimeControlMenu('coach')" style="width:100%;padding:14px;margin:6px 0;background:#059669;color:white;">
+    🎓 JOUER CONTRE UN COACH
+  </button>
 
   <button onclick="closePlayMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
     FERMER
+  </button>
+</div>
+
+<!-- PANNEAU CHOIX DE CADENCE (STYLE CHESS.COM) -->
+<div id="time-control-menu" style="
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#262421;
+  border:2px solid #475569;
+  color:white;
+  padding:24px;
+  border-radius:16px;
+  width:92%;
+  max-width:420px;
+  z-index:200001;
+  box-shadow:0 15px 40px rgba(0,0,0,0.8);
+  text-align:center;
+">
+  <h2 id="tc-title" style="color:#facc15;margin-top:0;">⏱ CHOISIS LA CADENCE</h2>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;">
+    <button class="tc-btn" onclick="selectTimeControl(60, '1 min (Bullet)', this)" style="background:#374151;color:white;padding:12px 6px;border-radius:10px;border:2px solid transparent;">
+      ⚡ 1 min<br><small style="color:#9ca3af;">Bullet</small>
+    </button>
+    <button class="tc-btn" onclick="selectTimeControl(180, '3 min (Blitz)', this)" style="background:#374151;color:white;padding:12px 6px;border-radius:10px;border:2px solid transparent;">
+      🔥 3 min<br><small style="color:#9ca3af;">Blitz</small>
+    </button>
+    <button class="tc-btn" onclick="selectTimeControl(300, '5 min (Blitz)', this)" style="background:#374151;color:white;padding:12px 6px;border-radius:10px;border:2px solid transparent;">
+      🔥 5 min<br><small style="color:#9ca3af;">Blitz</small>
+    </button>
+    <button class="tc-btn selected-tc" onclick="selectTimeControl(600, '10 min (Rapide)', this)" style="background:#374151;color:white;padding:12px 6px;border-radius:10px;border:2px solid #81b64c;">
+      ⏱ 10 min<br><small style="color:#9ca3af;">Rapide</small>
+    </button>
+    <button class="tc-btn" onclick="selectTimeControl(900, '15 min (Rapide)', this)" style="background:#374151;color:white;padding:12px 6px;border-radius:10px;border:2px solid transparent;">
+      ⏱ 15 min<br><small style="color:#9ca3af;">Rapide</small>
+    </button>
+    <button class="tc-btn" onclick="selectTimeControl(0, 'Illimité', this)" style="background:#374151;color:white;padding:12px 6px;border-radius:10px;border:2px solid transparent;">
+      ♾ Illimité<br><small style="color:#9ca3af;">Sans chrono</small>
+    </button>
+  </div>
+
+  <p id="tc-selected-label" style="color:#a3e635;font-weight:bold;margin:10px 0;">
+    Cadence choisie : 10 min (Rapide)
+  </p>
+
+  <button onclick="launchGameWithTimeControl()" style="
+    width:100%;
+    padding:16px;
+    background:#81b64c;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    border:0;
+    border-radius:10px;
+    box-shadow:0 4px 0 #457524;
+    margin:8px 0;
+  ">
+    ▶ COMMENCER LA PARTIE
+  </button>
+
+  <button onclick="closeTimeControlMenu()" style="
+    width:100%;
+    padding:10px;
+    background:#374151;
+    color:#d1d5db;
+    border:0;
+    border-radius:8px;
+    margin-top:6px;
+  ">
+    ← RETOUR
   </button>
 </div>
 
@@ -2424,26 +2497,18 @@ padding:10px;
 
   <main id="board-area">
     <h2>Échiquier</h2>
-    <div id="board"></div>
-    <p class="small">
-      Rouge : tour ou dame · Bleu : cavalier · Vert : fou · Jaune : pion · Joker : toutes les pièces
-    </p>
-  </main>
-
-  <aside class="game-side">
-    <h2>PIOCHE</h2>
-    <div class="side-label">Carte défaussée</div>
-    <div id="discard">Aucune</div>
-    <p id="active" class="small">Couleur active : rouge</p>
-    <button id="draw" onclick="drawForHuman()">PIOCHER</button>
-  </aside>
-
-  <section id="hand-area">
-    <h2>TES CARTES</h2>
-    <div id="uno-cards"></div>
-  </section>
-
+    <div id="opponent-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:6px 12px;border-radius:8px;margin-bottom:4px;border:1px solid #374151;">
+  <span id="opponent-clock-name" style="font-weight:bold;font-size:14px;">🤖 Adversaire</span>
+  <span id="opponent-clock" style="background:#111827;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:17px;font-weight:bold;">10:00</span>
 </div>
+
+<div id="board"></div>
+
+<div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:6px 12px;border-radius:8px;margin-top:4px;border:1px solid #374151;">
+  <span id="player-clock-name" style="font-weight:bold;font-size:14px;">♟ Toi</span>
+  <span id="player-clock" style="background:#111827;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:17px;font-weight:bold;">10:00</span>
+</div>
+
 
 <div id="report">
 
@@ -5133,6 +5198,108 @@ function closeSearchMenu(){
     menu.style.display = "none";
   }
 }
+
+ let pendingPlayType = "online";
+let selectedTimeSeconds = 600;
+let selectedTimeLabel = "10 min (Rapide)";
+let whiteTimeLeft = 600;
+let blackTimeLeft = 600;
+let clockInterval = null;
+
+function openTimeControlMenu(type) {
+  if ((type === "bot" || type === "coach") && currentUser?.isGuest) {
+    closePlayMenu();
+    showGuestRestriction("Les bots et coachs");
+    return;
+  }
+  pendingPlayType = type;
+  closePlayMenu();
+
+  const titles = {
+    online: "🌐 PARTIE EN LIGNE — CADENCE",
+    bot: "🤖 CONTRE UN BOT — CADENCE",
+    coach: "🎓 CONTRE UN COACH — CADENCE"
+  };
+  document.getElementById("tc-title").textContent = titles[type] || "⏱ CHOISIS LA CADENCE";
+  document.getElementById("time-control-menu").style.display = "block";
+}
+
+function closeTimeControlMenu() {
+  document.getElementById("time-control-menu").style.display = "none";
+}
+
+function selectTimeControl(seconds, label, btn) {
+  selectedTimeSeconds = seconds;
+  selectedTimeLabel = label;
+  document.getElementById("tc-selected-label").textContent = "Cadence choisie : " + label;
+
+  document.querySelectorAll(".tc-btn").forEach(b => {
+    b.style.borderColor = "transparent";
+  });
+  if (btn) btn.style.borderColor = "#81b64c";
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+function startChessClocks(opponentName) {
+  if (clockInterval) clearInterval(clockInterval);
+  const oppBar = document.getElementById("opponent-clock-bar");
+  const plyBar = document.getElementById("player-clock-bar");
+
+  if (!selectedTimeSeconds || selectedTimeSeconds <= 0) {
+    if (oppBar) oppBar.style.display = "none";
+    if (plyBar) plyBar.style.display = "none";
+    return;
+  }
+
+  whiteTimeLeft = selectedTimeSeconds;
+  blackTimeLeft = selectedTimeSeconds;
+
+  document.getElementById("opponent-clock-name").textContent = opponentName || "Adversaire";
+  document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
+  document.getElementById("opponent-clock").textContent = formatClock(blackTimeLeft);
+  document.getElementById("player-clock").textContent = formatClock(whiteTimeLeft);
+
+  oppBar.style.display = "flex";
+  plyBar.style.display = "flex";
+
+  clockInterval = setInterval(() => {
+    if (finished || onlineMatchActive) return;
+    if (game.turn() === "w") {
+      whiteTimeLeft--;
+      document.getElementById("player-clock").textContent = formatClock(whiteTimeLeft);
+      if (whiteTimeLeft <= 0) {
+        clearInterval(clockInterval);
+        endGame("⏱ Temps écoulé ! Le bot gagne au temps.");
+      }
+    } else {
+      blackTimeLeft--;
+      document.getElementById("opponent-clock").textContent = formatClock(blackTimeLeft);
+      if (blackTimeLeft <= 0) {
+        clearInterval(clockInterval);
+        endGame("⏱ Temps écoulé ! Tu gagnes au temps !");
+      }
+    }
+  }, 1000);
+}
+
+function launchGameWithTimeControl() {
+  closeTimeControlMenu();
+  if (pendingPlayType === "online") {
+    findOnlineGame();
+  } else if (pendingPlayType === "bot") {
+    playAgainstDavid();
+    startChessClocks("🤖 David (" + levels[selectedLevel].name + ")");
+  } else if (pendingPlayType === "coach") {
+    playAgainstCoach();
+  }
+}
+
 
  function openPlayMenu(){
   const menu = document.getElementById("play-menu");
