@@ -6072,35 +6072,44 @@ const profileDescription = document.getElementById("profile-description");
 
 
 
-async function searchPlayer(){
- const input = document.getElementById("player-search-input");
- const username = input.value.trim();
+async function searchPlayer() {
+  const input = document.getElementById("player-search-input");
+  const username = input.value.trim();
 
- if(username.length < 3){
-  alert("Entre un pseudo d'au moins 3 caractères.");
-  return;
- }
-
- try{
-  const response = await apiRequest(
-   "/api/search-player?username=" + encodeURIComponent(username)
-  );
-
-  if(!response.player){
-   alert("Aucun joueur trouvé.");
-   return;
+  if (username.length < 3) {
+    showNotice("RECHERCHE", "Entre un pseudo d'au moins 3 caractères.");
+    return;
   }
 
-  // Fermer le classement
-  document.getElementById("leaderboard").style.display = "none";
+  try {
+    const response = await apiRequest(
+      "/api/search-player?username=" + encodeURIComponent(username)
+    );
 
-  // Ouvrir le profil du joueur
-  await openPlayerProfile(response.player);
+    if (!response || !response.player) {
+      showNotice("RECHERCHE", "Aucun joueur trouvé avec ce pseudo.");
+      return;
+    }
 
- }catch(error){
-  alert("Erreur : " + error.message);
- }
+    // 1. Fermer le menu de recherche et le classement
+    closeSearchMenu();
+    const leaderboard = document.getElementById("leaderboard");
+    if (leaderboard) leaderboard.style.display = "none";
+
+    // 2. Vider le champ de recherche
+    input.value = "";
+
+    // 3. Ouvrir le profil du joueur trouvé
+    await openPlayerProfile(response.player);
+
+  } catch (error) {
+    showNotice("ERREUR", error.message || "Impossible de rechercher ce joueur.");
+  }
 }
+document.getElementById("player-search-input")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") searchPlayer();
+});
+
  
 async function updatePlayerAdminActions(player){
 
