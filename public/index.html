@@ -5536,13 +5536,20 @@ function launchGameWithTimeControl() {
   }
 
 
-  if (pendingPlayType === "online") {
+   if (pendingPlayType === "online") {
     if (oppBar) {
+      const oppAvatarEl = document.getElementById("opponent-clock-avatar");
+      const oppKiloEl = document.getElementById("opponent-clock-kilo");
+      if (oppAvatarEl) oppAvatarEl.style.display = "none";
+      if (oppKiloEl) oppKiloEl.textContent = "";
+
       document.getElementById("opponent-clock-name").innerHTML =
         '<span style="color:#facc15;">⏳ En attente d\'un adversaire...</span>';
     }
     status.textContent = "🔎 Recherche d'un adversaire (" + selectedTimeLabel + ")...";
     findOnlineGame();
+  }
+
   } else if (pendingPlayType === "bot") {
     playAgainstDavid();
     startChessClocks("🤖 David (" + levels[selectedLevel].name + ")");
@@ -8424,6 +8431,27 @@ onlineSocket.on("connect_error",(error)=>{
   onlineColor=data.color;
   onlineMode = data.mode || "classical";
   isOnlineGame=true;
+    const oppAvatarEl = document.getElementById("opponent-clock-avatar");
+  const oppNameEl = document.getElementById("opponent-clock-name");
+  const oppKiloEl = document.getElementById("opponent-clock-kilo");
+
+  if (data.opponent) {
+    if (oppAvatarEl) {
+      oppAvatarEl.src =
+        data.opponent.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(data.opponent.avatar)
+          ? data.opponent.avatar
+          : "https://dicebear.com" + encodeURIComponent(data.opponent.username || "ADVERSAIRE");
+      oppAvatarEl.style.display = "block";
+    }
+    if (oppNameEl) oppNameEl.textContent = data.opponent.username || "Adversaire";
+    if (oppKiloEl) {
+      const oppKilo = selectedGameMode === "fatality"
+        ? (data.opponent.fatality_kilo ?? 1000)
+        : (data.opponent.classical_kilo ?? 1000);
+      oppKiloEl.textContent = "(" + oppKilo + " KILO)";
+    }
+  }
+
 drawBoard();
   finished=false;
   locked=true;
