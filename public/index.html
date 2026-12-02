@@ -5313,14 +5313,66 @@ function startChessClocks(opponentName) {
   }, 1000);
 }
 
+function enterFullscreenGame(modeTitle) {
+  const layout = document.getElementById("game-layout");
+  const topbar = document.getElementById("fullscreen-game-topbar");
+  const sidebar = document.getElementById("social-sidebar");
+  const badge = document.getElementById("top-left-player-badge");
+  if (!layout) return;
+
+  document.body.style.overflow = "hidden";
+  if (sidebar) sidebar.style.display = "none";
+  if (badge) badge.style.display = "none";
+
+  layout.style.position = "fixed";
+  layout.style.inset = "0";
+  layout.style.zIndex = "2147483646";
+  layout.style.width = "100vw";
+  layout.style.height = "100vh";
+  layout.style.maxWidth = "none";
+  layout.style.margin = "0";
+  layout.style.padding = "12px";
+  layout.style.background = "#111827";
+  layout.style.overflowY = "auto";
+
+  if (topbar) {
+    topbar.style.display = "flex";
+    document.getElementById("fullscreen-mode-title").textContent = modeTitle || "UNO.CHESS";
+  }
+}
+
+function exitFullscreenGame() {
+  if (clockInterval) clearInterval(clockInterval);
+  const layout = document.getElementById("game-layout");
+  const topbar = document.getElementById("fullscreen-game-topbar");
+  const sidebar = document.getElementById("social-sidebar");
+  const badge = document.getElementById("top-left-player-badge");
+  if (!layout) return;
+
+  document.body.style.overflow = "";
+  if (sidebar) sidebar.style.display = "flex";
+  if (badge && currentUser) badge.style.display = "flex";
+
+  layout.style.position = "";
+  layout.style.inset = "";
+  layout.style.zIndex = "";
+  layout.style.width = "";
+  layout.style.height = "";
+  layout.style.maxWidth = "";
+  layout.style.margin = "";
+  layout.style.padding = "";
+  layout.style.background = "";
+  layout.style.overflowY = "";
+
+  if (topbar) topbar.style.display = "none";
+}
+
 function launchGameWithTimeControl() {
   closeTimeControlMenu();
 
-  // 1. Téléporte immédiatement vers l'échiquier et les cartes
-  const boardArea = document.getElementById("game-layout") || document.getElementById("board-area");
-  if (boardArea) {
-    boardArea.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  // 1. Ouvre la zone de jeu en page complète (100% de l'écran)
+  enterFullscreenGame("UNO.CHESS — " + selectedTimeLabel);
+  drawBoard();
 
   // 2. Prépare les pendules et l'affichage style Chess.com
   const oppBar = document.getElementById("opponent-clock-bar");
@@ -5336,7 +5388,6 @@ function launchGameWithTimeControl() {
   }
 
   if (pendingPlayType === "online") {
-    // Affiche "En attente d'un adversaire..." en haut de l'échiquier
     if (oppBar) {
       document.getElementById("opponent-clock-name").innerHTML =
         '<span style="color:#facc15;">⏳ En attente d\'un adversaire...</span>';
@@ -5350,6 +5401,7 @@ function launchGameWithTimeControl() {
     playAgainstCoach();
   }
 }
+
 
 
 
