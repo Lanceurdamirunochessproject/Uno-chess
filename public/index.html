@@ -2566,20 +2566,17 @@ const levels = {
 let selectedLevel="medium";
 let activeCoach = localStorage.getItem("unoChessCoach") || "david";
  
- function playAgainstDavid(){
-    if(currentUser?.isGuest){
-    status.textContent =
-      "Les coachs sont réservés aux comptes.";
+function playAgainstDavid(){
+  if(currentUser?.isGuest){
+    alert("Les bots et coachs sont réservés aux comptes. Crée un compte gratuit pour y accéder !");
     return;
   }
   selectedLevel = "medium";
   selectedGameMode = "classical";
   startGame();
-
-  status.textContent =
-    "🤖 David est prêt ! Niveau : " +
-    levels[selectedLevel].name;
+  status.textContent = "🤖 David est prêt ! Niveau : " + levels[selectedLevel].name;
 }
+
  
 let onlineColor=null;
 let isOnlineGame=false;
@@ -4887,21 +4884,23 @@ async function loadMyKiloCharts(){
     console.error("Erreur graphiques KILO :", error);
   }
 }
-     function openLeaderboard(){
+   function openLeaderboard(){
   if(!currentUser){
     alert("Connecte-toi pour accéder au classement.");
     return;
   }
-
+  if(currentUser.isGuest){
+    alert("Le classement est réservé aux comptes. Crée un compte gratuit pour y accéder !");
+    return;
+  }
   document.getElementById("profile").style.display = "none";
-
   const leaderboard = document.getElementById("leaderboard");
-
   if(leaderboard){
     leaderboard.style.display = "block";
     loadLeaderboard();
   }
 }
+
  function closeLeaderboard(){
   const leaderboard = document.getElementById("leaderboard");
   if(leaderboard) leaderboard.style.display = "none";
@@ -5027,6 +5026,9 @@ document.getElementById("account-kilo-section").style.display = "none";
   document.getElementById("account-panel").style.display = "none";
   document.getElementById("account-panel").style.display = "none";
   document.getElementById("profile").style.display="none";
+  const lb = document.getElementById("leaderboard");
+if (lb) lb.style.display = "none";
+
   document.getElementById("online-controls").style.display="block";
   document.getElementById("social-sidebar").style.display = "flex";
 
@@ -5209,12 +5211,10 @@ async function openInbox() {
 }
 
 function openNotifications() {
-
   if(currentUser?.isGuest){
-    accountStatus("Les notifications sont réservées aux comptes.");
+    alert("Les notifications et messages sont réservés aux comptes. Crée un compte gratuit pour y accéder !");
     return;
   }
-
   openInbox();
 }
 
@@ -7058,12 +7058,11 @@ function goToNextAcademyProblem(){
 
  
 function openAcademyPath(path){
+  if(currentUser?.isGuest){
+    alert("L'Académie est réservée aux comptes. Crée un compte gratuit pour y accéder !");
+    return;
+  }
 
- // Académie réservée aux comptes
-if(currentUser?.isGuest){
-  accountStatus("L'Académie est réservée aux comptes.");
-  return;
-}
 
   currentAcademyPath = path;
 
@@ -7592,27 +7591,24 @@ function continueZoubir() {
 
 function openFriends(){
   if(!currentUser){
-    accountStatus("Connecte-toi pour voir tes amis.");
+    alert("Connecte-toi pour voir tes amis.");
     return;
   }
-
-   if(currentUser.isGuest){
-    accountStatus("La liste d'amis est réservée aux comptes.");
+  if(currentUser.isGuest){
+    alert("La liste d'amis est réservée aux comptes. Crée un compte gratuit pour y accéder !");
     return;
   }
-
   const panel = document.getElementById("friends-page");
   if(!panel) return;
-
+  document.body.appendChild(panel);
   panel.style.display = "block";
+  panel.style.zIndex = "2147483646";
   showFriendsTab("friends");
-
   if(onlineSocket && onlineSocket.connected){
     onlineSocket.emit("get-friends-data");
-  } else {
-    accountStatus("Connexion au serveur en cours...");
   }
 }
+
  window.openFriends = openFriends;
 
 function closeFriends(){
@@ -8004,10 +8000,11 @@ function playAgainstCoach(){
     return;
   }
 
-  if(currentUser.isGuest){
-    accountStatus("Les coachs sont réservés aux comptes.");
-    return;
-  }
+ if(currentUser.isGuest){
+  alert("Les coachs sont réservés aux comptes. Crée un compte gratuit pour y accéder !");
+  return;
+}
+
 
   const old = document.getElementById("coach-mode-window");
   if(old) old.remove();
