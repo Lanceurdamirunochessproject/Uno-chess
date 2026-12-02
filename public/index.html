@@ -125,6 +125,21 @@ body[data-interface-theme="blue"] h2 {
 #game-layout.chesscom-mode #board-area h2 {
   display: none;
 }
+ #game-layout.chesscom-mode #board {
+  --sq-size: min(calc((100vh - 235px) / 8), 82px);
+  grid-template-columns: repeat(8, var(--sq-size)) !important;
+  grid-template-rows: repeat(8, var(--sq-size)) !important;
+}
+
+#game-layout.chesscom-mode .square {
+  font-size: calc(var(--sq-size) * 0.72) !important;
+}
+
+#game-layout.chesscom-mode #opponent-clock-bar,
+#game-layout.chesscom-mode #player-clock-bar {
+  max-width: calc(min(calc((100vh - 235px) / 8), 82px) * 8) !important;
+}
+
 
 #game-layout.chesscom-mode #hand-area {
   grid-area: hand;
