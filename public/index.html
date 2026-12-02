@@ -88,6 +88,80 @@ body[data-interface-theme="blue"] h2 {
 }
 
 /* NOUVELLE DISPOSITION DU JEU */
+#game-layout.chesscom-mode {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr) !important;
+  grid-template-areas:
+    "topbar topbar"
+    "board sidebar"
+    "hand sidebar" !important;
+  gap: 14px !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483646 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px 18px !important;
+  background: #302e2b !important;
+  overflow-y: auto !important;
+  align-items: center !important;
+}
+
+#game-layout.chesscom-mode #fullscreen-game-topbar {
+  grid-area: topbar;
+  display: flex !important;
+}
+
+#game-layout.chesscom-mode #board-area {
+  grid-area: board;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-layout.chesscom-mode #board-area h2 {
+  display: none;
+}
+
+#game-layout.chesscom-mode #hand-area {
+  grid-area: hand;
+  background: #262421;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #3c3a37;
+}
+
+#game-layout.chesscom-mode #right-game-panel {
+  grid-area: sidebar;
+  height: calc(100vh - 85px);
+  background: #262421;
+  border: 1px solid #3c3a37;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+@media (max-width: 850px) {
+  #game-layout.chesscom-mode {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "topbar"
+      "board"
+      "hand"
+      "sidebar" !important;
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+  #game-layout.chesscom-mode #right-game-panel {
+    height: auto;
+  }
+}
 
 
 
@@ -5324,16 +5398,21 @@ function enterFullscreenGame(modeTitle) {
   if (sidebar) sidebar.style.display = "none";
   if (badge) badge.style.display = "none";
 
-  layout.style.position = "fixed";
-  layout.style.inset = "0";
-  layout.style.zIndex = "2147483646";
-  layout.style.width = "100vw";
-  layout.style.height = "100vh";
-  layout.style.maxWidth = "none";
-  layout.style.margin = "0";
-  layout.style.padding = "12px";
-  layout.style.background = "#111827";
-  layout.style.overflowY = "auto";
+  // Regroupe le chat et la pile UNO dans le panneau de droite style Chess.com
+  let rightPanel = document.getElementById("right-game-panel");
+  if (!rightPanel) {
+    rightPanel = document.createElement("aside");
+    rightPanel.id = "right-game-panel";
+    const asides = layout.querySelectorAll(":scope > aside");
+    asides.forEach(aside => {
+      aside.style.width = "100%";
+      aside.style.marginBottom = "12px";
+      rightPanel.appendChild(aside);
+    });
+    layout.appendChild(rightPanel);
+  }
+
+  layout.classList.add("chesscom-mode");
 
   if (topbar) {
     topbar.style.display = "flex";
@@ -5353,19 +5432,10 @@ function exitFullscreenGame() {
   if (sidebar) sidebar.style.display = "flex";
   if (badge && currentUser) badge.style.display = "flex";
 
-  layout.style.position = "";
-  layout.style.inset = "";
-  layout.style.zIndex = "";
-  layout.style.width = "";
-  layout.style.height = "";
-  layout.style.maxWidth = "";
-  layout.style.margin = "";
-  layout.style.padding = "";
-  layout.style.background = "";
-  layout.style.overflowY = "";
-
+  layout.classList.remove("chesscom-mode");
   if (topbar) topbar.style.display = "none";
 }
+
 
 function launchGameWithTimeControl() {
   closeTimeControlMenu();
