@@ -4944,6 +4944,8 @@ console.log("MON RÔLE UNO.CHESS :", currentUser.role);
   document.getElementById("auth-form").style.display="none";
   document.getElementById("profile").style.display="none";
   document.getElementById("online-controls").style.display="block";
+  document.getElementById("social-sidebar").style.display = "flex";
+
 
   document.getElementById("profile-name").textContent=
    currentUser.username || "Joueur";
@@ -5009,6 +5011,8 @@ document.getElementById("account-kilo-section").style.display = "none";
   document.getElementById("auth-form").style.display="none";
   document.getElementById("profile").style.display="none";
   document.getElementById("online-controls").style.display="block";
+  document.getElementById("social-sidebar").style.display = "flex";
+
 
   document.getElementById("profile-name").textContent =
    currentUser.username;
@@ -5076,6 +5080,8 @@ document.getElementById("account-kilo-section").style.display = "none";
  document.getElementById("auth-form").style.display="block";
  document.getElementById("profile").style.display="none";
  document.getElementById("online-controls").style.display="none";
+ document.getElementById("social-sidebar").style.display = "none";
+
 
  accountStatus("Déconnecté.");
 }
