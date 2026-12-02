@@ -6073,42 +6073,44 @@ const profileDescription = document.getElementById("profile-description");
 
 
 async function searchPlayer() {
-  const input = document.getElementById("player-search-input");
-  const username = input.value.trim();
+  if (currentUser?.isGuest) {
+    closeSearchMenu();
+    showGuestRestriction("La recherche de joueurs");
+    return;
+  }
 
-  if (username.length < 3) {
-    showNotice("RECHERCHE", "Entre un pseudo d'au moins 3 caractères.");
+  const input = document.getElementById("player-search-input");
+  const username = input ? input.value.trim() : "";
+
+  if (!username) {
+    showNotice("RECHERCHE", "Écris le pseudo d'un joueur avant de rechercher.");
     return;
   }
 
   try {
     const response = await apiRequest(
-      "/api/search-player?username=" + encodeURIComponent(username)
+      `/api/players/search/${encodeURIComponent(username)}`
     );
 
     if (!response || !response.player) {
-      showNotice("RECHERCHE", "Aucun joueur trouvé avec ce pseudo.");
+      showNotice("JOUEUR INTROUVABLE", "Aucun joueur ne porte le pseudo « " + username + " ».");
       return;
     }
 
-    // 1. Fermer le menu de recherche et le classement
     closeSearchMenu();
-    const leaderboard = document.getElementById("leaderboard");
-    if (leaderboard) leaderboard.style.display = "none";
-
-    // 2. Vider le champ de recherche
-    input.value = "";
-
-    // 3. Ouvrir le profil du joueur trouvé
     await openPlayerProfile(response.player);
 
+    const profileMenu = document.getElementById("player-profile-menu");
+    if (profileMenu) {
+      document.body.appendChild(profileMenu);
+      profileMenu.style.display = "block";
+      profileMenu.style.zIndex = "2147483646";
+    }
   } catch (error) {
-    showNotice("ERREUR", error.message || "Impossible de rechercher ce joueur.");
+    showNotice("ERREUR RECHERCHE", error.message || "Joueur introuvable.");
   }
 }
-document.getElementById("player-search-input")?.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") searchPlayer();
-});
+
 
  
 async function updatePlayerAdminActions(player){
