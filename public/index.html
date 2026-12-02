@@ -5290,7 +5290,33 @@ function startChessClocks(opponentName) {
 
 function launchGameWithTimeControl() {
   closeTimeControlMenu();
+
+  // 1. Téléporte immédiatement vers l'échiquier et les cartes
+  const boardArea = document.getElementById("game-layout") || document.getElementById("board-area");
+  if (boardArea) {
+    boardArea.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // 2. Prépare les pendules et l'affichage style Chess.com
+  const oppBar = document.getElementById("opponent-clock-bar");
+  const plyBar = document.getElementById("player-clock-bar");
+  const timeText = selectedTimeSeconds > 0 ? formatClock(selectedTimeSeconds) : "♾";
+
+  if (oppBar && plyBar) {
+    document.getElementById("player-clock-name").textContent = "♟ " + (currentUser?.username || "Toi");
+    document.getElementById("player-clock").textContent = timeText;
+    document.getElementById("opponent-clock").textContent = timeText;
+    oppBar.style.display = "flex";
+    plyBar.style.display = "flex";
+  }
+
   if (pendingPlayType === "online") {
+    // Affiche "En attente d'un adversaire..." en haut de l'échiquier
+    if (oppBar) {
+      document.getElementById("opponent-clock-name").innerHTML =
+        '<span style="color:#facc15;">⏳ En attente d\'un adversaire...</span>';
+    }
+    status.textContent = "🔎 Recherche d'un adversaire (" + selectedTimeLabel + ")...";
     findOnlineGame();
   } else if (pendingPlayType === "bot") {
     playAgainstDavid();
@@ -5299,6 +5325,7 @@ function launchGameWithTimeControl() {
     playAgainstCoach();
   }
 }
+
 
 
  function openPlayMenu(){
