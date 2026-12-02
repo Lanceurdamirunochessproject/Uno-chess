@@ -5515,7 +5515,7 @@ function launchGameWithTimeControl() {
   const plyBar = document.getElementById("player-clock-bar");
   const timeText = selectedTimeSeconds > 0 ? formatClock(selectedTimeSeconds) : "♾";
 
-    if (oppBar && plyBar) {
+  if (oppBar && plyBar) {
     const topLeftImg = document.getElementById("top-left-avatar");
     const myAvatar =
       currentUser?.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(currentUser.avatar)
@@ -5524,7 +5524,8 @@ function launchGameWithTimeControl() {
 
     document.getElementById("player-clock-avatar").src = myAvatar;
     document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
-         const myKiloEl = document.getElementById("player-clock-kilo");
+
+    const myKiloEl = document.getElementById("player-clock-kilo");
     if (myKiloEl) {
       myKiloEl.textContent = currentUser?.isGuest ? "(Invité)" : "(" + (currentUser?.classical_kilo ?? 1000) + " KILO)";
     }
@@ -5535,8 +5536,7 @@ function launchGameWithTimeControl() {
     plyBar.style.display = "flex";
   }
 
-
-   if (pendingPlayType === "online") {
+  if (pendingPlayType === "online") {
     if (oppBar) {
       const oppAvatarEl = document.getElementById("opponent-clock-avatar");
       const oppKiloEl = document.getElementById("opponent-clock-kilo");
@@ -5548,8 +5548,6 @@ function launchGameWithTimeControl() {
     }
     status.textContent = "🔎 Recherche d'un adversaire (" + selectedTimeLabel + ")...";
     findOnlineGame();
-  }
-
   } else if (pendingPlayType === "bot") {
     playAgainstDavid();
     startChessClocks("🤖 David (" + levels[selectedLevel].name + ")");
@@ -5557,6 +5555,7 @@ function launchGameWithTimeControl() {
     playAgainstCoach();
   }
 }
+
 
 
 
