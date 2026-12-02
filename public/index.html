@@ -4460,18 +4460,21 @@ function nextReportMove(){
 
 function showReport(force = false){
   // Les invités n'ont pas accès aux bilans
- if(currentUser?.isGuest){
-  status.textContent="Les bilans sont réservés aux comptes.";
-  reportBox.style.display="none";
-  return;
- }
+  if(currentUser?.isGuest){
+    showGuestRestriction("Le bilan de partie");
+    reportBox.style.display = "none";
+    return;
+  }
 
- if(!finished && !force){
-  status.textContent="Termine la partie pour consulter le bilan.";
-  return;
- }
+  if(!finished && !force){
+    showNotice("BILAN DE PARTIE", "Termine d'abord la partie pour consulter le bilan.");
+    return;
+  }
 
- reportBox.style.display="block";
+  document.body.appendChild(reportBox);
+  reportBox.style.zIndex = "2147483647";
+  reportBox.style.display = "block";
+
 
  document.getElementById("reportTitle").textContent=
   "Partie terminée · "+moveHistory.length+" coups analysés";
