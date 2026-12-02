@@ -1306,30 +1306,7 @@ onclick="loginAccount()"
 
 
  
-<div id="leaderboard" style="display:none;">
-<button onclick="closeLeaderboard()" style="
-  float:right;
-  background:#dc2626;
-  color:white;
-  border:0;
-  border-radius:8px;
-  padding:10px 15px;
-  cursor:pointer;
-">
-  ✖ FERMER
-</button>
-  <h2>🏆 CLASSEMENT KILO</h2>
 
- 
-  <div id="classical-leaderboard">
-    Chargement du classement...
-  </div>
-
-  <div id="fatality-leaderboard">
-    Chargement du classement...
-  </div>
-
-</div>
 
 <div id="player-profile-menu" style="
  display:none;
@@ -1682,6 +1659,30 @@ onclick="loginAccount()"
 </div>
 
 </section>
+<div id="leaderboard" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:90%; max-width:500px; max-height:80vh; overflow-y:auto; z-index:200000; box-shadow:0 15px 50px #0009;">
+<button onclick="closeLeaderboard()" style="
+  float:right;
+  background:#dc2626;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:10px 15px;
+  cursor:pointer;
+">
+  ✖ FERMER
+</button>
+  <h2>🏆 CLASSEMENT KILO</h2>
+
+ 
+  <div id="classical-leaderboard">
+    Chargement du classement...
+  </div>
+
+  <div id="fatality-leaderboard">
+    Chargement du classement...
+  </div>
+
+</div>
  <div id="profile" style="
  display:none;
  position:fixed;
