@@ -146,6 +146,26 @@ body[data-interface-theme="blue"] h2 {
   justify-content: space-between;
   overflow-y: auto;
 }
+ #game-layout.chesscom-mode #right-game-panel > aside:first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+}
+
+#game-layout.chesscom-mode #game-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#game-layout.chesscom-mode #chat-messages {
+  flex: 1;
+  min-height: 220px !important;
+  max-height: none !important;
+  overflow-y: auto;
+}
+
 
 @media (max-width: 850px) {
   #game-layout.chesscom-mode {
