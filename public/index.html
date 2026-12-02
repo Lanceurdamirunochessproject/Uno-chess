@@ -558,6 +558,39 @@ body.dark-theme .square {
  font-size:19px;
 }
 
+
+ .report-main-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+#reportBoard {
+  display: grid;
+  grid-template-columns: repeat(8, 42px) !important;
+  grid-template-rows: repeat(8, 42px) !important;
+  width: fit-content;
+  margin: 12px auto;
+  border: 3px solid #475569;
+}
+
+#reportBoard .square {
+  font-size: 28px !important;
+}
+
+@media (max-width: 850px) {
+  .report-main-grid {
+    grid-template-columns: 1fr;
+  }
+  #reportBoard {
+    grid-template-columns: repeat(8, 36px) !important;
+    grid-template-rows: repeat(8, 36px) !important;
+  }
+}
+
+
 .report-move{
  display:grid;
  grid-template-columns:65px minmax(0,1fr) auto;
@@ -2748,6 +2781,34 @@ padding:10px;
    </p>
   </div>
   <div class="report-section">
+   <!-- COACH ZOUBIR STYLE CHESS.COM GAME REVIEW -->
+<div id="zoubir-review-coach" style="
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #1f2937;
+  border: 2px solid #facc15;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+">
+  <img src="https://dicebear.com"
+       alt="Coach Zoubir"
+       style="width:68px;height:68px;border-radius:14px;background:#0f172a;border:2px solid #facc15;flex-shrink:0;">
+  <div style="flex:1;text-align:left;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      <strong style="color:#facc15;font-size:16px;">🎓 Coach Zoubir</strong>
+      <span id="zoubir-review-badge" style="background:#22c55e;color:#052e16;font-weight:bold;font-size:12px;padding:3px 10px;border-radius:999px;">
+        Analyse prête
+      </span>
+    </div>
+    <p id="zoubir-review-speech" style="margin:0;color:#f3f4f6;font-size:15px;line-height:1.5;">
+      « Clique sur <strong>SUIVANT ▶</strong> ou sur un coup pour que je t'explique ce qui s'est passé sur l'échiquier et avec tes cartes UNO ! »
+    </p>
+  </div>
+</div>
+
    <h3>📈 Coups et appréciations</h3>
    <div id="reportMoves"></div>
   </div>
@@ -4382,6 +4443,15 @@ precisionBox.textContent=
 }
    detailBox.textContent=
     move.explanation||"Aucune explication disponible.";
+      const speechEl = document.getElementById("zoubir-review-speech");
+   const badgeEl = document.getElementById("zoubir-review-badge");
+   if (speechEl && badgeEl) {
+     badgeEl.textContent = appreciationNames[move.category] || "ANALYSE";
+     badgeEl.style.background = appreciationColors[move.category] || "#22c55e";
+     badgeEl.style.color = "white";
+     speechEl.innerHTML = `« <strong>${move.side}</strong> joue <strong>${move.san}</strong>${move.card ? ` avec la carte <strong>${move.card}</strong>` : ""}. ${move.explanation || "Coup intéressant dans cette position !"} »`;
+   }
+
   }
  }
 
