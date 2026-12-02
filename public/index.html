@@ -5037,13 +5037,13 @@ function showGuestRestriction(featureName) {
 }
 
 
-   function openLeaderboard(){
-  if(!currentUser){
-   
+  function openLeaderboard() {
+  if (!currentUser) {
+    showNotice("UNO.CHESS", "Connecte-toi pour accéder au classement.");
     return;
   }
-  if(currentUser.isGuest){
-   
+  if (currentUser.isGuest) {
+    showGuestRestriction("Le classement KILO");
     return;
   }
   document.getElementById("profile").style.display = "none";
@@ -5364,8 +5364,8 @@ async function openInbox() {
 }
 
 function openNotifications() {
-  if(currentUser?.isGuest){
-   
+  if (currentUser?.isGuest) {
+    showGuestRestriction("Les notifications et messages");
     return;
   }
   openInbox();
