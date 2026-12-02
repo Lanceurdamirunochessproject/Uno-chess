@@ -3818,6 +3818,34 @@ function endGame(message){
   reportBtn.disabled=false;
   showGameOverModal(message);
 }
+ function checkWinner(){
+  if(game.in_check()&&!hasUnoLegalDefense(game.turn())){
+    endGame(game.turn()==="w"?
+      "ÉCHEC ET MAT ! Le bot gagne.":
+      "ÉCHEC ET MAT ! Tu gagnes !");
+    return true;
+  }
+  if(game.in_checkmate()){
+    endGame(game.turn()==="w"?
+      "ÉCHEC ET MAT ! Le bot gagne.":
+      "ÉCHEC ET MAT ! Tu gagnes !");
+    return true;
+  }
+  if(game.in_draw()||game.in_stalemate()){
+    endGame("Match nul !");
+    return true;
+  }
+  if(hand.length===0){
+    endGame("Tu as gagné : plus de cartes !");
+    return true;
+  }
+  if(botHand.length===0){
+    endGame("Le bot a gagné : plus de cartes !");
+    return true;
+  }
+  return false;
+}
+
 
 /* ÉVALUATION DES ÉCHECS */
 
