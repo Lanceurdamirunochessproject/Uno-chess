@@ -31,28 +31,7 @@ console.log(
   UNO_ENGINE.version
 );
 
-const testResult = testMateGenerator();
 
-console.log(
-  "🧩 TEST DU GÉNÉRATEUR :",
-  testResult
-);
-
-const classicPuzzle = generateMateInOnePuzzle(300, "classique");
-const fatalityPuzzle = generateMateInOnePuzzle(300, "fatality");
-
-console.log("♟️ PROBLÈME CLASSIQUE :", classicPuzzle);
-console.log("☠️ PROBLÈME FATALITY :", fatalityPuzzle);
-
-console.log(
-  "🎲 NOMBRE DE SOLUTIONS CLASSIQUE :",
-  classicPuzzle ? classicPuzzle.solutions.length : 0
-);
-
-console.log(
-  "🎲 NOMBRE DE SOLUTIONS FATALITY :",
-  fatalityPuzzle ? fatalityPuzzle.solutions.length : 0
-);
 
 
 const pool = new Pool({
@@ -73,11 +52,40 @@ const FRONTEND_URL = "https://unochess-683r.vercel.app";
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "5mb" }));
 
+
 app.use(cors({
   origin: FRONTEND_URL,
   credentials: true
 }));
+
+// JOURNAL DES REQUÊTES
+app.use((req, res, next) => {
+  console.log("REQUÊTE HTTP REÇUE :", req.method, req.url);
+  next();
+});
+
+// SESSION
+const sessionMiddleware = session({
+  store: new PgSession({
+    pool,
+    createTableIfMissing: true
+  }),
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  }
+});
+
+app.use(sessionMiddleware);
+
+
 // PROBLÈMES FIXES DE L'ACADÉMIE
+
 app.get("/api/academy/problem", requireLogin, (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
@@ -89,38 +97,36 @@ app.get("/api/academy/problem", requireLogin, (req, res) => {
       Math.min(10, parseInt(req.query.number, 10) || 1)
     );
 
-  const puzzle = getAcademyProblem(mode, number);
-
-if (puzzle) {
-  const testGame = new Chess(puzzle.fen);
-
-  const match = {
-    mode,
-    chess: testGame,
-    hands: {
-      [puzzle.side]: puzzle.hand,
-      [puzzle.side === "w" ? "b" : "w"]: []
-    },
-    activeColor: puzzle.activeColor,
-    discard: puzzle.discard
-  };
-
-  const result = findMateInOne(match, puzzle.side);
-
-  if (!result) {
-    return res.status(500).json({
-      error: "Aucune solution gagnante trouvée pour ce niveau."
-    });
-  }
-
-  puzzle.solutions = result.solutions;
-}
+    const puzzle = getAcademyProblem(mode, number);
 
     if (!puzzle) {
       return res.status(404).json({
-        error: "Ce niveau n'est pas encore disponible."
+        error: "Aucun problème disponible."
       });
     }
+
+    const testGame = new Chess(puzzle.fen);
+
+    const match = {
+      mode,
+      chess: testGame,
+      hands: {
+        [puzzle.side]: puzzle.hand,
+        [puzzle.side === "w" ? "b" : "w"]: []
+      },
+      activeColor: puzzle.activeColor,
+      discard: puzzle.discard
+    };
+
+    const result = findMateInOne(match, puzzle.side);
+
+    if (!result || !result.solutions?.length) {
+      return res.status(500).json({
+        error: "Aucune solution gagnante trouvée pour ce niveau."
+      });
+    }
+
+    puzzle.solutions = result.solutions;
 
     res.json({
       ...puzzle,
@@ -137,6 +143,7 @@ if (puzzle) {
     });
   }
 });
+
 // =====================================
 // ACADÉMIE — PROBLÈMES INFINIS
 // =====================================
@@ -159,12 +166,9 @@ app.get("/api/academy/infinite", requireLogin, (req, res) => {
     if (position <= 9) {
       category = "debutant";
       type = "mat-en-un";
-    } else if (position <= 89) {
+    } else {
       category = "milieu";
       type = "gagner-une-piece";
-    } else {
-      category = "finale";
-      type = "promotion-pion";
     }
 
     const mode = Math.random() < 0.5
@@ -179,18 +183,11 @@ app.get("/api/academy/infinite", requireLogin, (req, res) => {
         mode,
         2000
       );
-    } else if (type === "gagner-une-piece") {
+    } else {
       puzzle = generateWinPiecePuzzle(
         2500,
         mode
       );
-    } else {
-      return res.status(501).json({
-        error: "Les problèmes de finale seront bientôt disponibles.",
-        number,
-        category,
-        type
-      });
     }
 
     if (!puzzle) {
@@ -219,7 +216,6 @@ app.get("/api/academy/infinite", requireLogin, (req, res) => {
 
 
 
-
 app.get("/api/academy/test", requireLogin, (req, res) => {
   try {
     const mode = req.query.mode === "fatality"
@@ -231,7 +227,13 @@ app.get("/api/academy/test", requireLogin, (req, res) => {
       Math.min(10, parseInt(req.query.number, 10) || 1)
     );
 
-    res.json(testAcademyProblem(mode, number));
+    const result = testAcademyProblem(mode, number);
+
+res.json({
+  ...result,
+  mode,
+  number
+});
 
   } catch (error) {
     console.error("ERREUR TEST ACADÉMIE :", error);
@@ -243,26 +245,12 @@ app.get("/api/academy/test", requireLogin, (req, res) => {
   }
 });
 
-const sessionMiddleware = session({
-  store: new PgSession({
-    pool,
-    createTableIfMissing: true
-  }),
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    secure: true,
-sameSite: "none",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  }
-});
+
 app.use((req, res, next) => {
   console.log("REQUÊTE HTTP REÇUE :", req.method, req.url);
   next();
 });
-app.use(sessionMiddleware);
+
 
 const io = new Server(server, {
   cors: {
