@@ -1485,71 +1485,7 @@ onclick="loginAccount()"
 
 </div>
 
-<!-- CENTRE D'AMIS UNO.CHESS -->
-<div id="friends-page" style="
- display:none;
- position:fixed;
- inset:12px;
- padding:75px 35px 35px;
- overflow-y:auto;
- background:#111827;
- border:1px solid #374151;
- border-radius:16px;
- z-index:100000;
- color:white;
- text-align:left;
-">
 
- <button onclick="closeFriends()" style="
-  position:fixed;
-  top:15px;
-  right:15px;
-  z-index:100001;
-  width:48px;
-  height:48px;
-  font-size:24px;
-  background:#374151;
-  color:white;
-  border:1px solid #64748b;
-  border-radius:12px;
- ">
-  ✕
- </button>
-
- <h1 style="color:#a78bfa;">👥 CENTRE D'AMIS</h1>
- <p style="color:#9ca3af;">Retrouve tes amis et rencontre de nouveaux joueurs.</p>
-
- <div style="display:flex;gap:12px;flex-wrap:wrap;margin:25px 0;">
-  <button onclick="showFriendsTab('friends')" id="friends-tab-button">
-   👥 FRIENDS
-  </button>
-  <button onclick="showFriendsTab('requests')" id="requests-tab-button">
-   📩 REQUESTS
-  </button>
- </div>
-
- <input
-  id="friends-search"
-  type="text"
-  placeholder="🔎 Search Friends..."
-  oninput="renderFriendsPanel()"
-  style="
-   width:100%;
-   padding:16px;
-   background:#1f2937;
-   color:white;
-   border:1px solid #475569;
-   border-radius:10px;
-   font-size:16px;
-   margin-bottom:20px;
-  "
- >
-
- <div id="friends-content">
-  <p style="color:#9ca3af;">Chargement des amis...</p>
- </div>
-
-</div>
 
 <div id="ban-page" style="
 
@@ -1659,6 +1595,71 @@ onclick="loginAccount()"
 </div>
 
 </section>
+ <!-- CENTRE D'AMIS UNO.CHESS -->
+<div id="friends-page" style="
+ display:none;
+ position:fixed;
+ inset:12px;
+ padding:75px 35px 35px;
+ overflow-y:auto;
+ background:#111827;
+ border:1px solid #374151;
+ border-radius:16px;
+ z-index:100000;
+ color:white;
+ text-align:left;
+">
+
+ <button onclick="closeFriends()" style="
+  position:fixed;
+  top:15px;
+  right:15px;
+  z-index:100001;
+  width:48px;
+  height:48px;
+  font-size:24px;
+  background:#374151;
+  color:white;
+  border:1px solid #64748b;
+  border-radius:12px;
+ ">
+  ✕
+ </button>
+
+ <h1 style="color:#a78bfa;">👥 CENTRE D'AMIS</h1>
+ <p style="color:#9ca3af;">Retrouve tes amis et rencontre de nouveaux joueurs.</p>
+
+ <div style="display:flex;gap:12px;flex-wrap:wrap;margin:25px 0;">
+  <button onclick="showFriendsTab('friends')" id="friends-tab-button">
+   👥 FRIENDS
+  </button>
+  <button onclick="showFriendsTab('requests')" id="requests-tab-button">
+   📩 REQUESTS
+  </button>
+ </div>
+
+ <input
+  id="friends-search"
+  type="text"
+  placeholder="🔎 Search Friends..."
+  oninput="renderFriendsPanel()"
+  style="
+   width:100%;
+   padding:16px;
+   background:#1f2937;
+   color:white;
+   border:1px solid #475569;
+   border-radius:10px;
+   font-size:16px;
+   margin-bottom:20px;
+  "
+ >
+
+ <div id="friends-content">
+  <p style="color:#9ca3af;">Chargement des amis...</p>
+ </div>
+
+</div>
 <div id="leaderboard" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:90%; max-width:500px; max-height:80vh; overflow-y:auto; z-index:200000; box-shadow:0 15px 50px #0009;">
 <button onclick="closeLeaderboard()" style="
   float:right;
