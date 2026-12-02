@@ -2629,19 +2629,29 @@ padding:10px;
     </div>
   </aside>
 
-  <main id="board-area">
+<main id="board-area">
     <h2>Échiquier</h2>
-    <div id="opponent-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:6px 12px;border-radius:8px;margin-bottom:4px;border:1px solid #374151;">
-  <span id="opponent-clock-name" style="font-weight:bold;font-size:14px;">🤖 Adversaire</span>
-  <span id="opponent-clock" style="background:#111827;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:17px;font-weight:bold;">10:00</span>
-</div>
 
-<div id="board"></div>
+    <div id="opponent-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:10px 14px;border-radius:10px;margin-bottom:6px;border:1px solid #374151;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img id="opponent-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:36px;height:36px;border-radius:8px;object-fit:cover;border:2px solid #475569;background:#111827;">
+        <span id="opponent-clock-name" style="font-weight:bold;font-size:16px;">Adversaire</span>
+      </div>
+      <span id="opponent-clock" style="background:#111827;padding:6px 14px;border-radius:8px;font-family:monospace;font-size:21px;font-weight:bold;">10:00</span>
+    </div>
 
-<div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:6px 12px;border-radius:8px;margin-top:4px;border:1px solid #374151;">
-  <span id="player-clock-name" style="font-weight:bold;font-size:14px;">♟ Toi</span>
-  <span id="player-clock" style="background:#111827;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:17px;font-weight:bold;">10:00</span>
-</div>
+    <div id="board"></div>
+
+    <div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#1f2937;padding:10px 14px;border-radius:10px;margin-top:6px;border:1px solid #374151;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img id="player-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:36px;height:36px;border-radius:8px;object-fit:cover;border:2px solid #facc15;background:#111827;">
+        <span id="player-clock-name" style="font-weight:bold;font-size:16px;">Toi</span>
+      </div>
+      <span id="player-clock" style="background:#111827;padding:6px 14px;border-radius:8px;font-family:monospace;font-size:21px;font-weight:bold;">10:00</span>
+    </div>
+
+<div id="report">
+
 
 
 <div id="report">
