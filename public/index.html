@@ -5104,26 +5104,7 @@ document.getElementById("account-kilo-section").style.display = "none";
  accountStatus("Déconnecté.");
 }
 
- function openGameplaySettings(){
- const choice = prompt(
-  "GAMEPLAY — APPARENCE DES PIÈCES\n\n" +
-  "1 = Classique\n" +
-  "2 = Noël 🎅\n" +
-  "3 = Islamique 🕌"
- );
 
- if(choice==="1"){
-  localStorage.setItem("unoChessPieceTheme","classic");
- }else if(choice==="2"){
-  localStorage.setItem("unoChessPieceTheme","christmas");
- }else if(choice==="3"){
-  localStorage.setItem("unoChessPieceTheme","islamic");
- }
-
- if(choice==="1" || choice==="2" || choice==="3"){
-  alert("Apparence enregistrée !");
- }
-}
 async function changeUsername(){
  const username = document.getElementById("settings-username").value.trim();
  const message = document.getElementById("settings-account-message");
@@ -5179,40 +5160,30 @@ let selectedPlayer = null;
 
 
 async function openInbox() {
- alert("openInbox fonctionne !");
   const panel = document.getElementById("inbox-panel");
-alert("Panneau trouvé : " + !!panel);
-alert("Affichage actuel : " + (panel ? getComputedStyle(panel).display : "introuvable"));
+  if (!panel) return;
   if (panel.style.display !== "none") {
     panel.style.display = "none";
     return;
   }
-
-  panel.style.setProperty("display", "block", "important");
-panel.style.setProperty("visibility", "visible", "important");
-panel.style.setProperty("opacity", "1", "important");
-panel.style.setProperty("z-index", "999999", "important");
   document.body.appendChild(panel);
-panel.style.position = "fixed";
-panel.style.zIndex = "2147483647";
-panel.style.display = "block";
+  panel.style.position = "fixed";
+  panel.style.zIndex = "2147483646";
+  panel.style.display = "block";
+  panel.style.visibility = "visible";
+  panel.style.opacity = "1";
 
   const list = document.getElementById("inbox-list");
   list.innerHTML = "<h3>Messages</h3><p>Chargement...</p>";
-
   try {
     const data = await apiRequest("/api/inbox");
-
     list.innerHTML = "<h3>Messages</h3>";
-
     if (!data.messages || !data.messages.length) {
       list.innerHTML += "<p>Aucun message pour le moment.</p>";
       return;
     }
-
     data.messages.forEach(message => {
       const button = document.createElement("button");
-
       button.style.display = "block";
       button.style.width = "100%";
       button.style.padding = "15px";
@@ -5223,23 +5194,20 @@ panel.style.display = "block";
       button.style.borderRadius = "10px";
       button.style.textAlign = "left";
       button.style.cursor = "pointer";
-
       button.innerHTML = "<strong></strong><br><span></span>";
-
       button.querySelector("strong").textContent = message.username;
       button.querySelector("span").textContent = message.content;
-
       button.onclick = () => {
+        panel.style.display = "none";
         openDM(Number(message.sender_id), message.username);
       };
-
       list.appendChild(button);
     });
-
   } catch (error) {
     list.innerHTML = "<p>" + error.message + "</p>";
   }
 }
+
 function openNotifications() {
 
   if(currentUser?.isGuest){
@@ -5885,21 +5853,7 @@ const profileDescription = document.getElementById("profile-description");
 };
 }
 
- function changeBoardTheme() {
-  const theme = prompt(
-    "🎨 THÈME DE L'ÉCHIQUIER\n\n1. Bleu\n2. Rose\n3. Vert\n4. Rouge sanglant\n\nEntre 1, 2, 3 ou 4 :"
-  );
 
-  if (theme === "1") {
-    alert("Thème Bleu sélectionné !");
-  } else if (theme === "2") {
-    alert("Thème Rose sélectionné !");
-  } else if (theme === "3") {
-    alert("Thème Vert sélectionné !");
-  } else if (theme === "4") {
-    alert("Thème Rouge sanglant sélectionné !");
-  }
-}
 
 
 async function searchPlayer(){
@@ -6567,9 +6521,9 @@ async function sendPrivateMessage() {
     }
 
     input.value = "";
-  alert("5 - Ouverture du panneau !");
+  
 await loadPrivateMessages();
-alert("6 - Chargement des messages terminé !");
+
 
   } catch (error) {
     alert("Erreur de connexion au serveur.");
