@@ -4964,6 +4964,8 @@ async function loadMyKiloCharts(){
     logoutAccount();
   };
 }
+ window.alert = (msg) => showNotice("UNO.CHESS", msg, String(msg).includes("réservé"));
+
  function showNotice(title, message, isGuestBlock = false) {
   const old = document.getElementById("unochess-notice-modal");
   if (old) old.remove();
