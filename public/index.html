@@ -4901,6 +4901,11 @@ async function loadMyKiloCharts(){
     loadLeaderboard();
   }
 }
+ function closeLeaderboard(){
+  const leaderboard = document.getElementById("leaderboard");
+  if(leaderboard) leaderboard.style.display = "none";
+}
+
 
  function openSearchMenu(){
   const menu = document.getElementById("search-menu");
