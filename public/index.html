@@ -1396,80 +1396,10 @@ padding:10px;
 </div>
 
 
- <div id="play-menu" style="
-  display:none;
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  background:#1f2937;
-  color:white;
-  padding:25px;
-  border-radius:15px;
-  width:90%;
-  max-width:400px;
-  z-index:200000;
-  box-shadow:0 10px 30px rgba(0,0,0,0.5);
-">
-  <h2>▶️ JOUER</h2>
 
- <button onclick="closePlayMenu();findOnlineGame();" style="width:100%;padding:14px;margin:6px 0;">
-  🌐 JOUER EN LIGNE
-</button>
 
-<button onclick="closePlayMenu();playAgainstDavid();" style="width:100%;padding:14px;margin:6px 0;">
-  🤖 JOUER CONTRE DES BOTS
-</button>
 
-<button onclick="closePlayMenu();playAgainstCoach();" style="width:100%;padding:14px;margin:6px 0;">
-  🎓 JOUER CONTRE UN COACH
-</button>
 
-  <button onclick="closePlayMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
-    FERMER
-  </button>
-</div>
-
- <div id="search-menu" style="
-  display:none;
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  background:#1f2937;
-  color:white;
-  padding:25px;
-  border-radius:15px;
-  width:90%;
-  max-width:400px;
-  z-index:10000;
-  box-shadow:0 10px 30px rgba(0,0,0,0.5);
-">
-  <h2>🔎 RECHERCHE</h2>
-
-  <button onclick="findOnlineGame();closeSearchMenu();" style="width:100%;padding:12px;margin:6px 0;">
-    🔎 TROUVER UN ADVERSAIRE
-  </button>
-
-  <button onclick="cancelOnlineSearch();closeSearchMenu();" style="width:100%;padding:12px;margin:6px 0;">
-    ❌ ANNULER
-  </button>
-
-  <hr>
-
-  <input id="player-search-input" type="text"
-    placeholder="Pseudo du joueur..."
-    maxlength="20"
-    style="width:100%;padding:12px;border-radius:8px;">
-
-  <button onclick="searchPlayer()" style="width:100%;padding:12px;margin:8px 0;">
-    🔎 RECHERCHER UN JOUEUR
-  </button>
-
-  <button onclick="closeSearchMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
-    FERMER
-  </button>
-</div>
  
 <div id="leaderboard" style="display:none;">
 <button onclick="closeLeaderboard()" style="
@@ -1847,6 +1777,80 @@ padding:10px;
 </div>
 
 </section>
+  <div id="search-menu" style="
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#1f2937;
+  color:white;
+  padding:25px;
+  border-radius:15px;
+  width:90%;
+  max-width:400px;
+  z-index:10000;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+">
+  <h2>🔎 RECHERCHE</h2>
+
+  <button onclick="findOnlineGame();closeSearchMenu();" style="width:100%;padding:12px;margin:6px 0;">
+    🔎 TROUVER UN ADVERSAIRE
+  </button>
+
+  <button onclick="cancelOnlineSearch();closeSearchMenu();" style="width:100%;padding:12px;margin:6px 0;">
+    ❌ ANNULER
+  </button>
+
+  <hr>
+
+  <input id="player-search-input" type="text"
+    placeholder="Pseudo du joueur..."
+    maxlength="20"
+    style="width:100%;padding:12px;border-radius:8px;">
+
+  <button onclick="searchPlayer()" style="width:100%;padding:12px;margin:8px 0;">
+    🔎 RECHERCHER UN JOUEUR
+  </button>
+
+  <button onclick="closeSearchMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
+    FERMER
+  </button>
+</div>
+ 
+  <div id="play-menu" style="
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#1f2937;
+  color:white;
+  padding:25px;
+  border-radius:15px;
+  width:90%;
+  max-width:400px;
+  z-index:200000;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+">
+     <h2>▶️ JOUER</h2>
+
+ <button onclick="closePlayMenu();findOnlineGame();" style="width:100%;padding:14px;margin:6px 0;">
+  🌐 JOUER EN LIGNE
+</button>
+
+<button onclick="closePlayMenu();playAgainstDavid();" style="width:100%;padding:14px;margin:6px 0;">
+  🤖 JOUER CONTRE DES BOTS
+</button>
+
+<button onclick="closePlayMenu();playAgainstCoach();" style="width:100%;padding:14px;margin:6px 0;">
+  🎓 JOUER CONTRE UN COACH
+</button>
+
+  <button onclick="closePlayMenu()" style="width:100%;padding:10px;margin-top:8px;background:#475569;color:white;border:0;border-radius:8px;">
+    FERMER
+  </button>
+</div>
 
 <div id="social-sidebar" style="
   position: fixed;
@@ -4942,6 +4946,8 @@ if (accountPanel) {
 document.getElementById("account-kilo-section").style.display = "block";
 console.log("MON RÔLE UNO.CHESS :", currentUser.role);
   document.getElementById("auth-form").style.display="none";
+  document.getElementById("account-panel").style.display = "none";
+  document.getElementById("account-panel").style.display = "none";
   document.getElementById("profile").style.display="none";
   document.getElementById("online-controls").style.display="block";
   document.getElementById("social-sidebar").style.display = "flex";
@@ -5009,6 +5015,8 @@ async function playAsGuest(){
 document.getElementById("account-kilo-section").style.display = "none";
 
   document.getElementById("auth-form").style.display="none";
+  document.getElementById("account-panel").style.display = "none";
+  document.getElementById("account-panel").style.display = "none";
   document.getElementById("profile").style.display="none";
   document.getElementById("online-controls").style.display="block";
   document.getElementById("social-sidebar").style.display = "flex";
@@ -5078,6 +5086,7 @@ document.getElementById("account-kilo-section").style.display = "none";
  onlineSearching=false;
 
  document.getElementById("auth-form").style.display="block";
+ document.getElementById("account-panel").style.display = "flex";
  document.getElementById("profile").style.display="none";
  document.getElementById("online-controls").style.display="none";
  document.getElementById("social-sidebar").style.display = "none";
