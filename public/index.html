@@ -179,25 +179,26 @@ body[data-interface-theme="blue"] h2 {
   justify-content: space-between;
   overflow-y: auto;
 }
- #game-layout.chesscom-mode #right-game-panel > aside:first-child {
+#game-layout.chesscom-mode #right-game-panel > aside:first-child {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 280px;
+  justify-content: space-between;
 }
 
 #game-layout.chesscom-mode #game-chat {
-  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 #game-layout.chesscom-mode #chat-messages {
-  flex: 1;
-  min-height: 220px !important;
-  max-height: none !important;
+  height: 310px !important;
+  min-height: 240px !important;
+  max-height: 340px !important;
   overflow-y: auto;
 }
+
+
 
 
 @media (max-width: 850px) {
@@ -2645,6 +2646,20 @@ padding:10px;
         <button onclick="sendGameChatMessage()">ENVOYER</button>
       </div>
     </div>
+    <div id="game-action-buttons" style="display:flex;gap:8px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid #3c3a37;">
+      <button id="btn-offer-draw" onclick="offerDrawAction()" style="
+        flex:1;padding:10px 6px;background:#374151;color:#e5e7eb;font-size:13px;
+        font-weight:bold;border-radius:8px;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;
+      ">
+        <span style="font-size:15px;">½</span> Nulle
+      </button>
+      <button id="btn-resign-game" onclick="resignGameAction()" style="
+        flex:1;padding:10px 6px;background:#374151;color:#fca5a5;font-size:13px;
+        font-weight:bold;border-radius:8px;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;
+      ">
+        <span style="font-size:15px;">🏳</span> Abandonner
+      </button>
+    </div>
   </aside>
 
   <main id="board-area">
@@ -2733,20 +2748,7 @@ padding:10px;
     <div id="discard">Aucune</div>
     <p id="active" class="small">Couleur active : rouge</p>
     <button id="draw" onclick="drawForHuman()">PIOCHER</button>
-       <div id="game-action-buttons" style="display:flex;gap:8px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid #3c3a37;">
-      <button id="btn-offer-draw" onclick="offerDrawAction()" style="
-        flex:1;padding:10px 6px;background:#374151;color:#e5e7eb;font-size:13px;
-        font-weight:bold;border-radius:8px;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;
-      ">
-        <span style="font-size:15px;">½</span> Nulle
-      </button>
-      <button id="btn-resign-game" onclick="resignGameAction()" style="
-        flex:1;padding:10px 6px;background:#374151;color:#fca5a5;font-size:13px;
-        font-weight:bold;border-radius:8px;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;
-      ">
-        <span style="font-size:15px;">🏳</span> Abandonner
-      </button>
-    </div>
+      
   </aside>
 
   <section id="hand-area">
