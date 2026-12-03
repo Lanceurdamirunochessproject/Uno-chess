@@ -5737,12 +5737,20 @@ function exitFullscreenGame() {
   if (badge && currentUser) badge.style.display = "flex";
 
   layout.classList.remove("chesscom-mode");
+ layout.classList.remove("chesscom-mode");
+layout.style.display = "none";
   if (topbar) topbar.style.display = "none";
+ const botPanel = document.getElementById("bot-selector-panel");
+if (botPanel) botPanel.style.display = "none";
+
 }
 
 
 function launchGameWithTimeControl() {
   closeTimeControlMenu();
+ const botPanel = document.getElementById("bot-selector-panel");
+if (botPanel) botPanel.style.display = "none";
+
 
   // 1. Ouvre la zone de jeu en page complète (100% de l'écran)
   enterFullscreenGame("UNO.CHESS — " + selectedTimeLabel);
