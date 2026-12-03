@@ -94,11 +94,11 @@ body[data-interface-theme="blue"] h2 {
 
 #game-layout.chesscom-mode {
   display: grid !important;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr) !important;
+  grid-template-columns: 220px minmax(0, 1.3fr) minmax(280px, 0.85fr) !important;
   grid-template-areas:
-    "topbar topbar"
-    "board sidebar"
-    "hand sidebar" !important;
+    "topbar topbar topbar"
+    "pioche board sidebar"
+    "pioche hand sidebar" !important;
   gap: 14px !important;
   position: fixed !important;
   inset: 0 !important;
@@ -112,6 +112,20 @@ body[data-interface-theme="blue"] h2 {
   overflow-y: auto !important;
   align-items: center !important;
 }
+
+#game-layout.chesscom-mode #pioche-left-panel {
+  grid-area: pioche;
+  background: #262421;
+  border: 1px solid #3c3a37;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: fit-content;
+}
+
 
 #game-layout.chesscom-mode #fullscreen-game-topbar {
   grid-area: topbar;
@@ -190,6 +204,7 @@ body[data-interface-theme="blue"] h2 {
   #game-layout.chesscom-mode {
     grid-template-columns: 1fr !important;
     grid-template-areas:
+     "pioche"
       "topbar"
       "board"
       "hand"
@@ -2718,6 +2733,20 @@ padding:10px;
     <div id="discard">Aucune</div>
     <p id="active" class="small">Couleur active : rouge</p>
     <button id="draw" onclick="drawForHuman()">PIOCHER</button>
+       <div id="game-action-buttons" style="display:flex;gap:8px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid #3c3a37;">
+      <button id="btn-offer-draw" onclick="offerDrawAction()" style="
+        flex:1;padding:10px 6px;background:#374151;color:#e5e7eb;font-size:13px;
+        font-weight:bold;border-radius:8px;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;
+      ">
+        <span style="font-size:15px;">½</span> Nulle
+      </button>
+      <button id="btn-resign-game" onclick="resignGameAction()" style="
+        flex:1;padding:10px 6px;background:#374151;color:#fca5a5;font-size:13px;
+        font-weight:bold;border-radius:8px;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;
+      ">
+        <span style="font-size:15px;">🏳</span> Abandonner
+      </button>
+    </div>
   </aside>
 
   <section id="hand-area">
@@ -3890,6 +3919,117 @@ function endGame(message){
   reportBtn.disabled=false;
   showGameOverModal(message);
 }
+function askConfirmModal(title, message, confirmColor, onConfirm) {
+  const old = document.getElementById("custom-confirm-modal");
+  if (old) old.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "custom-confirm-modal";
+  overlay.style.cssText = `
+    position:fixed; inset:0; z-index:2147483647;
+    background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px;
+  `;
+  overlay.innerHTML = `
+    <div style="background:#262421; border:2px solid #3c3a37; border-radius:14px; padding:20px; width:100%; max-width:340px; text-align:center; color:white; box-shadow:0 15px 40px rgba(0,0,0,0.85);">
+      <h3 style="margin:0 0 8px; color:#facc15; font-size:18px;">${title}</h3>
+      <p style="margin:0 0 18px; color:#e5e7eb; font-size:14px; line-height:1.4;">${message}</p>
+      <div style="display:flex; gap:10px;">
+        <button id="cfm-no" style="flex:1; padding:12px; background:#374151; color:white; border:0; border-radius:8px; font-weight:bold; cursor:pointer;">Non</button>
+        <button id="cfm-yes" style="flex:1; padding:12px; background:${confirmColor}; color:white; border:0; border-radius:8px; font-weight:bold; cursor:pointer;">Oui</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("#cfm-no").onclick = () => overlay.remove();
+  overlay.querySelector("#cfm-yes").onclick = () => {
+    overlay.remove();
+    onConfirm();
+  };
+}
+
+function offerDrawAction() {
+  if (finished) return;
+
+  askConfirmModal(
+    "½ PROPOSER LA NULLE",
+    "Veux-tu vraiment proposer un match nul à ton adversaire ?",
+    "#2563eb",
+    () => {
+      // 1. En ligne
+      if (typeof isOnlineGame !== "undefined" && isOnlineGame && onlineRoom) {
+        onlineSocket.emit("offer-draw", { room: onlineRoom });
+        showNotice("PROPOSITION DE NULLE", "Ta proposition de nulle a été envoyée à ton adversaire.");
+        return;
+      }
+
+      // 2. Contre Bot ou Coach
+      if (moveHistory.length < 10) {
+        showNotice("NULLE REFUSÉE", "Ton adversaire refuse la nulle : la partie vient à peine de commencer !");
+        return;
+      }
+      const evalNow = typeof evaluateBoard === "function" ? evaluateBoard(game) : 0;
+      if (evalNow >= -120) {
+        endGame("🤝 Match nul par accord mutuel !");
+      } else {
+        showNotice("NULLE REFUSÉE", "Ton adversaire a un net avantage et refuse la nulle !");
+      }
+    }
+  );
+}
+
+function resignGameAction() {
+  if (finished) return;
+
+  askConfirmModal(
+    "🏳 ABANDONNER LA PARTIE",
+    "Es-tu sûr de vouloir abandonner ? Cette action comptera comme une défaite.",
+    "#dc2626",
+    () => {
+      // 1. En ligne
+      if (typeof isOnlineGame !== "undefined" && isOnlineGame && onlineRoom) {
+        onlineSocket.emit("resign-game", { room: onlineRoom });
+        return;
+      }
+
+      // 2. Contre Bot ou Coach
+      endGame("🏳 Tu as abandonné. Le bot gagne !");
+    }
+  );
+}
+
+
+function showDrawOfferPrompt() {
+  const old = document.getElementById("draw-offer-modal");
+  if (old) old.remove();
+
+  const box = document.createElement("div");
+  box.id = "draw-offer-modal";
+  box.style.cssText = `
+    position:fixed; bottom:20px; right:20px; z-index:2147483647;
+    background:#1f2937; border:2px solid #facc15; border-radius:14px;
+    padding:16px; width:300px; color:white; box-shadow:0 12px 30px rgba(0,0,0,0.8);
+  `;
+  box.innerHTML = `
+    <strong style="color:#facc15;font-size:15px;">½ PROPOSITION DE NULLE</strong>
+    <p style="font-size:13px;color:#e5e7eb;margin:8px 0 12px;">Ton adversaire propose un match nul. Veux-tu accepter ?</p>
+    <div style="display:flex;gap:8px;">
+      <button id="accept-draw-btn" style="flex:1;padding:10px;background:#22c55e;color:white;border-radius:8px;margin:0;font-weight:bold;">✅ Accepter</button>
+      <button id="decline-draw-btn" style="flex:1;padding:10px;background:#dc2626;color:white;border-radius:8px;margin:0;font-weight:bold;">❌ Refuser</button>
+    </div>
+  `;
+  document.body.appendChild(box);
+
+  box.querySelector("#accept-draw-btn").onclick = () => {
+    box.remove();
+    if (onlineRoom) onlineSocket.emit("accept-draw", { room: onlineRoom });
+  };
+  box.querySelector("#decline-draw-btn").onclick = () => {
+    box.remove();
+    if (onlineRoom) onlineSocket.emit("decline-draw", { room: onlineRoom });
+  };
+}
+
  function checkWinner(){
   if(game.in_check()&&!hasUnoLegalDefense(game.turn())){
     endGame(game.turn()==="w"?
@@ -5714,18 +5854,23 @@ function enterFullscreenGame(modeTitle) {
   if (badge) badge.style.display = "none";
 
   // Regroupe le chat et la pile UNO dans le panneau de droite style Chess.com
-  let rightPanel = document.getElementById("right-game-panel");
+   let rightPanel = document.getElementById("right-game-panel");
   if (!rightPanel) {
     rightPanel = document.createElement("aside");
     rightPanel.id = "right-game-panel";
     const asides = layout.querySelectorAll(":scope > aside");
     asides.forEach(aside => {
-      aside.style.width = "100%";
-      aside.style.marginBottom = "12px";
-      rightPanel.appendChild(aside);
+      if (aside.querySelector("#discard")) {
+        aside.id = "pioche-left-panel";
+      } else {
+        aside.style.width = "100%";
+        aside.style.marginBottom = "12px";
+        rightPanel.appendChild(aside);
+      }
     });
     layout.appendChild(rightPanel);
   }
+
 
   layout.classList.add("chesscom-mode");
 
@@ -5737,37 +5882,50 @@ function enterFullscreenGame(modeTitle) {
 
 function exitFullscreenGame() {
   if (clockInterval) clearInterval(clockInterval);
+  if (typeof onlineSearching !== "undefined" && onlineSearching) {
+    cancelOnlineSearch();
+  }
+
   const layout = document.getElementById("game-layout");
   const topbar = document.getElementById("fullscreen-game-topbar");
   const sidebar = document.getElementById("social-sidebar");
   const badge = document.getElementById("top-left-player-badge");
+  const botPanel = document.getElementById("bot-selector-panel");
   if (!layout) return;
 
   document.body.style.overflow = "";
   if (sidebar) sidebar.style.display = "flex";
   if (badge && currentUser) badge.style.display = "flex";
+  if (botPanel) botPanel.style.display = "none";
 
   layout.classList.remove("chesscom-mode");
-layout.style.display = "none";
-layout.style.display = "none";
+  layout.style.display = "none";
   if (topbar) topbar.style.display = "none";
- const botPanel = document.getElementById("bot-selector-panel");
-if (botPanel) botPanel.style.display = "none";
-
 }
+
 
 
 function launchGameWithTimeControl() {
   closeTimeControlMenu();
- const botPanel = document.getElementById("bot-selector-panel");
-if (botPanel) botPanel.style.display = "none";
 
+  const botPanel = document.getElementById("bot-selector-panel");
+  if (botPanel) botPanel.style.display = "none";
 
-  // 1. Ouvre la zone de jeu en page complète (100% de l'écran)
+  // Pour les coachs, on ouvre d'abord le choix du coach et du mode avant le plein écran
+  if (pendingPlayType === "coach") {
+    playAgainstCoach();
+    return;
+  }
+
+  // Ouvre la zone de jeu en page complète (100% de l'écran)
   enterFullscreenGame("UNO.CHESS — " + selectedTimeLabel);
   drawBoard();
 
-  // 2. Prépare les pendules et l'affichage style Chess.com
+  const chatBox = document.getElementById("game-chat");
+  if (chatBox) {
+    chatBox.style.display = pendingPlayType === "online" ? "flex" : "none";
+  }
+
   const oppBar = document.getElementById("opponent-clock-bar");
   const plyBar = document.getElementById("player-clock-bar");
   const timeText = selectedTimeSeconds > 0 ? formatClock(selectedTimeSeconds) : "♾";
@@ -5792,10 +5950,6 @@ if (botPanel) botPanel.style.display = "none";
     oppBar.style.display = "flex";
     plyBar.style.display = "flex";
   }
-const chatBox = document.getElementById("game-chat");
-if (chatBox) {
-  chatBox.style.display = pendingPlayType === "online" ? "flex" : "none";
-}
 
   if (pendingPlayType === "online") {
     if (oppBar) {
@@ -5809,13 +5963,9 @@ if (chatBox) {
     }
     status.textContent = "🔎 Recherche d'un adversaire (" + selectedTimeLabel + ")...";
     findOnlineGame();
-  } else if (pendingPlayType === "bot") {
-    playAgainstDavid();
-    startChessClocks("🤖 David (" + levels[selectedLevel].name + ")");
-  } else if (pendingPlayType === "coach") {
-    playAgainstCoach();
   }
 }
+
 
 
 
@@ -8847,6 +8997,13 @@ if(Array.isArray(data.history)){
  onlineSocket.on("game-error",data=>{
   status.textContent=data.message || "Action impossible.";
  });
+ onlineSocket.on("draw-offered", () => {
+  showDrawOfferPrompt();
+});
+onlineSocket.on("draw-declined", () => {
+  showNotice("NULLE REFUSÉE", "Ton adversaire a refusé la proposition de nulle.");
+});
+
 
  onlineSocket.on("online-finished",data=>{
   finished=true;
@@ -9000,6 +9157,13 @@ function playAgainstCoach(){
 
     overlay.remove();
     updateGameModeButtons();
+   enterFullscreenGame("🎓 COACH " + selectedCoach.toUpperCase() + " — " + selectedTimeLabel);
+const chatBox = document.getElementById("game-chat");
+if (chatBox) chatBox.style.display = "none";
+startChessClocks(selectedCoach === "zoubir" ? "♟ Coach Zoubir" : "🔥 Coach Ayman");
+const oppAvatarEl = document.getElementById("opponent-clock-avatar");
+if (oppAvatarEl) oppAvatarEl.style.display = "none";
+
     startGame();
 
     if(activeCoach === "david"){
