@@ -3423,34 +3423,24 @@ socket.on("game-chat-send", async (message) => {
     socket.to(room).emit("draw-offered");
   });
 
-  socket.on("accept-draw", ({ room }) => {
-    if (!room || !onlineGames[room]) return;
-    io.to(room).emit("online-finished", {
-      winner: "draw",
-      reason: "🤝 Match nul par accord mutuel !",
-      kiloChange: 0
-    });
-    delete onlineGames[room];
-  });
+ socket.on("accept-draw", async ({ room }) => {
+  const match = activeRooms.get(room);
+  if (!match || match.finished) return;
+  await finishOnlineMatch(room, match, null);
+  activeRooms.delete(room);
+});
 
-  socket.on("decline-draw", ({ room }) => {
-    if (!room) return;
-    socket.to(room).emit("draw-declined");
-  });
+socket.on("resign-game", async ({ room }) => {
+  const match = activeRooms.get(room);
+  if (!match || match.finished) return;
+  const userId = socketUsers.get(socket.id);
+  const winnerId = String(userId) === String(match.whiteUser) 
+    ? match.blackUser 
+    : match.whiteUser;
+  await finishOnlineMatch(room, match, winnerId);
+  activeRooms.delete(room);
+});
 
-  // ABANDONNER UNE PARTIE EN LIGNE
-  socket.on("resign-game", ({ room }) => {
-    if (!room || !onlineGames[room]) return;
-    const gameData = onlineGames[room];
-    const loserColor = gameData.white?.socketId === socket.id ? "w" : "b";
-    const winnerColor = loserColor === "w" ? "b" : "w";
-    io.to(room).emit("online-finished", {
-      winner: winnerColor,
-      reason: "🏳 Abandon !",
-      kiloChange: 0
-    });
-    delete onlineGames[room];
-  });
 
 
  
