@@ -88,6 +88,10 @@ body[data-interface-theme="blue"] h2 {
 }
 
 /* NOUVELLE DISPOSITION DU JEU */
+ #game-layout:not(.chesscom-mode) {
+  display: none !important;
+}
+
 #game-layout.chesscom-mode {
   display: grid !important;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr) !important;
