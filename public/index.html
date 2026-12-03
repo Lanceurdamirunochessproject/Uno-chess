@@ -5697,6 +5697,8 @@ function enterFullscreenGame(modeTitle) {
   const sidebar = document.getElementById("social-sidebar");
   const badge = document.getElementById("top-left-player-badge");
   if (!layout) return;
+ layout.style.display = "grid";
+
 
   document.body.style.overflow = "hidden";
   if (sidebar) sidebar.style.display = "none";
@@ -5737,7 +5739,7 @@ function exitFullscreenGame() {
   if (badge && currentUser) badge.style.display = "flex";
 
   layout.classList.remove("chesscom-mode");
- layout.classList.remove("chesscom-mode");
+layout.style.display = "none";
 layout.style.display = "none";
   if (topbar) topbar.style.display = "none";
  const botPanel = document.getElementById("bot-selector-panel");
