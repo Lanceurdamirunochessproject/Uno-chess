@@ -6354,7 +6354,7 @@ function openSettings() {
           border:0;margin-bottom:15px;box-sizing:border-box;
         ">
         <div id="settings-tabs">
-          ${["Board & Pieces","Gameplay","Profile","Interface","Social","Coach","Notifications","Account","Membership","Accessibility"].map((name,i) =>
+         
            ${["Board & Pieces","Gameplay","Profile","Interface","🌐 Langue","Social","Coach","Notifications","Account","Membership","Accessibility"].map((name,i) =>
             `<button data-tab="${name}" style="
               display:block;width:100%;padding:12px;
@@ -9078,7 +9078,7 @@ onlineSocket.on("draw-declined", () => {
   onlineMyTurn=false;
 
   const message=data.message ||
-   (data.winner===currentUser?.id?
+   data.winnerId===currentUser?.id
     "Tu as gagné !":
     "La partie est terminée.");
 
