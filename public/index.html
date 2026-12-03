@@ -2177,12 +2177,7 @@ padding:10px;
     flex-direction:column;
     gap:12px;
   ">
-    <button onclick="openFriends()" style="
-      width:75px;min-height:65px;background:#7c3aed;color:white;
-      border:0;border-radius:10px;cursor:pointer;
-    ">
-      👥<span>AMIS</span>
-    </button>
+   
 
     <button onclick="openNotifications()" style="
       width:75px;min-height:65px;background:#7c3aed;color:white;
@@ -2191,25 +2186,9 @@ padding:10px;
       🔔<span>NOTIFICATIONS</span>
     </button>
   
-<button onclick="openRulesCoach()" style="
-  width:75px;min-height:65px;background:#059669;color:white;
-  border:0;border-radius:10px;cursor:pointer;
-">
- 🎓<span>ACADÉMIE</span>
-</button>
 
-<button onclick="openMyProfile()" style="
-  width:75px;min-height:65px;background:#2563eb;color:white;
-  border:0;border-radius:10px;cursor:pointer;
-">
- 👤<span>PROFIL</span>
-</button>
-   <button onclick="openLeaderboard()" style="
-  width:75px;min-height:65px;background:#d97706;color:white;
-  border:0;border-radius:10px;cursor:pointer;
-">
- 🏆<span>CLASSEMENT</span>
-</button>
+
+
 
    <button onclick="openPlayMenu()" style="
   width:75px;min-height:65px;background:#16a34a;color:white;
@@ -2632,30 +2611,31 @@ padding:10px;
 ">
 
   <!-- BARRE DU HAUT -->
+   <!-- BARRE DU HAUT (BOUTONS AGRANDIS) -->
   <header style="
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 12px 24px 12px 190px;
-    background: rgba(11, 17, 32, 0.85);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 16px;
+    padding: 16px 32px 16px 195px;
+    background: rgba(11, 17, 32, 0.88);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(8px);
   ">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <img src="/logo.png" alt="UNO.CHESS" style="width: 38px; height: 38px; object-fit: contain;">
-      <span style="font-size: 20px; font-weight: 900; color: #facc15; letter-spacing: 1px;">UNO.CHESS</span>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <img src="/logo.png" alt="UNO.CHESS" style="width: 46px; height: 46px; object-fit: contain;">
+      <span style="font-size: 24px; font-weight: 900; color: #facc15; letter-spacing: 1px;">UNO.CHESS</span>
     </div>
 
-    <nav style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <button onclick="openRulesCoach()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 10px; font-weight: bold;">
+    <nav style="display: flex; gap: 14px; flex-wrap: wrap;">
+      <button onclick="openRulesCoach()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
         🎓 Académie
       </button>
-      <button onclick="openLeaderboard()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 10px; font-weight: bold;">
+      <button onclick="openLeaderboard()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
         🏆 Classement
       </button>
-      <button onclick="openFriends()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 10px; font-weight: bold;">
+      <button onclick="openFriends()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
         👥 Amis
       </button>
     </nav>
@@ -2663,14 +2643,16 @@ padding:10px;
     <button onclick="openMyProfile()" style="
       background: #facc15;
       color: #111827;
-      padding: 8px 18px;
+      padding: 13px 26px;
       border-radius: 999px;
+      font-size: 16px;
       font-weight: 800;
-      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
+      box-shadow: 0 4px 15px rgba(250, 204, 21, 0.4);
     ">
       👤 Profil
     </button>
   </header>
+
 
   <!-- CENTRE : LOGO, TITRE ET 3 BOUTONS D'ACTION -->
   <main style="
@@ -2755,46 +2737,48 @@ padding:10px;
   </main>
 
   <!-- BAS DE PAGE : LES 3 CARTES -->
+  <!-- BAS DE PAGE : LES 3 CARTES (VERSION AGRANDIE) -->
   <section style="
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-    gap: 16px;
-    max-width: 1100px;
-    width: 100%;
-    margin: 0 auto 24px;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    max-width: 1400px;
+    width: 95%;
+    margin: 0 auto 36px;
     padding: 0 16px;
     text-align: left;
   ">
     <!-- CARTE 1 : RÈGLES RAPIDES -->
-    <div style="background: rgba(17, 24, 39, 0.88); border: 1px solid #374151; border-radius: 16px; padding: 16px; backdrop-filter: blur(6px);">
-      <h3 style="margin: 0 0 4px; color: #facc15; font-size: 16px;">💡 Règles rapides</h3>
-      <p style="margin: 0 0 10px; font-size: 12px; color: #9ca3af;">Le code couleur des pièces</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: bold;">
-        <span style="background: #dc2626; padding: 4px 8px; border-radius: 6px;">Rouge : Tour / Dame</span>
-        <span style="background: #2563eb; padding: 4px 8px; border-radius: 6px;">Bleu : Cavalier</span>
-        <span style="background: #16a34a; padding: 4px 8px; border-radius: 6px;">Vert : Fou</span>
-        <span style="background: #ca8a04; padding: 4px 8px; border-radius: 6px;">Jaune : Pion</span>
-        <span style="background: #7c3aed; padding: 4px 8px; border-radius: 6px;">Joker : Tout</span>
+    <div style="background: rgba(17, 24, 39, 0.9); border: 1px solid #4b5563; border-radius: 20px; padding: 26px; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
+      <h3 style="margin: 0 0 6px; color: #facc15; font-size: 21px;">💡 Règles rapides</h3>
+      <p style="margin: 0 0 16px; font-size: 15px; color: #9ca3af;">Le code couleur des pièces</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 15px; font-weight: bold;">
+        <span style="background: #dc2626; padding: 8px 14px; border-radius: 8px;">Rouge : Tour / Dame</span>
+        <span style="background: #2563eb; padding: 8px 14px; border-radius: 8px;">Bleu : Cavalier</span>
+        <span style="background: #16a34a; padding: 8px 14px; border-radius: 8px;">Vert : Fou</span>
+        <span style="background: #ca8a04; padding: 8px 14px; border-radius: 8px;">Jaune : Pion</span>
+        <span style="background: #7c3aed; padding: 8px 14px; border-radius: 8px;">Joker : Tout</span>
       </div>
     </div>
 
     <!-- CARTE 2 : TOP 3 CLASSEMENT -->
-    <div onclick="openLeaderboard()" style="cursor: pointer; background: rgba(17, 24, 39, 0.88); border: 1px solid #374151; border-radius: 16px; padding: 16px; backdrop-filter: blur(6px);">
-      <h3 style="margin: 0 0 10px; color: #facc15; font-size: 16px;">🏆 Top 3 Classement KILO</h3>
-      <div id="home-top3-list" style="font-size: 14px; line-height: 1.7; color: #f3f4f6;">
-        <div>🥇 <strong>Zoubir</strong> <span style="float: right; color: #facc15; font-weight: bold;">2450</span></div>
-        <div>🥈 <strong>Ayman</strong> <span style="float: right; color: #facc15; font-weight: bold;">2380</span></div>
-        <div>🥉 <strong>David</strong> <span style="float: right; color: #facc15; font-weight: bold;">2200</span></div>
+    <div onclick="openLeaderboard()" style="cursor: pointer; background: rgba(17, 24, 39, 0.9); border: 1px solid #4b5563; border-radius: 20px; padding: 26px; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
+      <h3 style="margin: 0 0 16px; color: #facc15; font-size: 21px;">🏆 Top 3 Classement KILO</h3>
+      <div id="home-top3-list" style="font-size: 18px; line-height: 2; color: #f3f4f6;">
+        <div>🥇 <strong>Zoubir</strong> <span style="float: right; color: #facc15; font-weight: 800;">2450</span></div>
+        <div>🥈 <strong>Ayman</strong> <span style="float: right; color: #facc15; font-weight: 800;">2380</span></div>
+        <div>🥉 <strong>David</strong> <span style="float: right; color: #facc15; font-weight: 800;">2200</span></div>
       </div>
     </div>
 
     <!-- CARTE 3 : DERNIÈRE MISE À JOUR -->
-    <div onclick="openTimeControlMenu('online')" style="cursor: pointer; background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(17, 24, 39, 0.92)); border: 1px solid #ef4444; border-radius: 16px; padding: 16px;">
-      <h3 style="margin: 0 0 6px; color: #fca5a5; font-size: 14px;">📣 Dernière mise à jour</h3>
-      <div style="font-size: 18px; font-weight: 900; color: white;">Nouveau mode FATALITY ! 🔥</div>
-      <p style="margin: 6px 0 0; font-size: 13px; color: #e5e7eb;">Découvrez-le dès maintenant avec les cartes +6 et +10 !</p>
+    <div onclick="openTimeControlMenu('online')" style="cursor: pointer; background: linear-gradient(135deg, rgba(127, 29, 29, 0.92), rgba(17, 24, 39, 0.95)); border: 2px solid #ef4444; border-radius: 20px; padding: 26px; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.25);">
+      <h3 style="margin: 0 0 10px; color: #fca5a5; font-size: 17px;">📣 Dernière mise à jour</h3>
+      <div style="font-size: 24px; font-weight: 900; color: white; margin-bottom: 10px;">Nouveau mode FATALITY ! 🔥</div>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #e5e7eb;">Découvrez-le dès maintenant avec les cartes +6 et +10 !</p>
     </div>
   </section>
+
 
 </div>
 
