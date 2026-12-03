@@ -1273,6 +1273,24 @@ z-index: 2147483647 !important;
     display: none !important;
   }
 </style>
+ <style>
+  #ban-screen,
+  #ban-modal,
+  #friends-modal,
+  #leaderboard-modal,
+  #play-menu,
+  #time-control-menu,
+  #coach-modal,
+  #coach-mode-modal,
+  #player-profile-modal,
+  #admin-player-section,
+  #game-layout:not(.chesscom-mode),
+  #report[style*="display: none"],
+  #report:not([style*="display: block"]) {
+    display: none;
+  }
+</style>
+
 </head>
 
 <body>
@@ -2748,7 +2766,10 @@ padding:10px;
   <aside class="game-side">
     <h2>PIOCHE</h2>
     <div class="side-label">Carte défaussée</div>
-    <div id="discard">Aucune</div>
+    <div id="discard" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#1f2937;border:2px dashed #4b5563;color:#9ca3af;font-size:12px;">
+  <span style="font-size:22px;">🃏</span>
+  <span>En attente</span>
+</div>
     <p id="active" class="small">Couleur active : rouge</p>
     <button id="draw" onclick="drawForHuman()">PIOCHER</button>
       
@@ -3952,6 +3973,17 @@ function askConfirmModal(title, message, confirmColor, onConfirm) {
     onConfirm();
   };
 }
+ function updateGameActionButtons(isOnline) {
+  const drawBtn = document.getElementById("btn-offer-draw");
+  const resignBtn = document.getElementById("btn-resign-game");
+  if (drawBtn) {
+    drawBtn.style.display = isOnline ? "flex" : "none";
+  }
+  if (resignBtn) {
+    resignBtn.style.display = "flex";
+  }
+}
+
 
 function offerDrawAction() {
   if (finished) return;
@@ -5763,7 +5795,7 @@ function startBotMatchFromPanel() {
   // Cache le chat contre les bots
   const chatBox = document.getElementById("game-chat");
   if (chatBox) chatBox.style.display = "none";
-
+updateGameActionButtons(false);
   startGame();
 
   const oppBar = document.getElementById("opponent-clock-bar");
@@ -5929,6 +5961,7 @@ function launchGameWithTimeControl() {
   const chatBox = document.getElementById("game-chat");
   if (chatBox) {
     chatBox.style.display = pendingPlayType === "online" ? "flex" : "none";
+   updateGameActionButtons(pendingPlayType === "online");
   }
 
   const oppBar = document.getElementById("opponent-clock-bar");
@@ -6322,6 +6355,7 @@ function openSettings() {
         ">
         <div id="settings-tabs">
           ${["Board & Pieces","Gameplay","Profile","Interface","Social","Coach","Notifications","Account","Membership","Accessibility"].map((name,i) =>
+           ${["Board & Pieces","Gameplay","Profile","Interface","🌐 Langue","Social","Coach","Notifications","Account","Membership","Accessibility"].map((name,i) =>
             `<button data-tab="${name}" style="
               display:block;width:100%;padding:12px;
               margin-bottom:4px;text-align:left;
@@ -6497,6 +6531,30 @@ content.querySelectorAll("[data-interface]").forEach(button => {
     });
   };
 });
+ } else if (tab === "🌐 Langue") {
+  description.textContent = "Choisis la langue d'affichage de UNO.CHESS.";
+  content.style.display = "block";
+  content.innerHTML = `
+    <div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:16px;">
+      <h3 style="margin-top:0;color:#facc15;">🌐 Traduction automatique (Google Traduction)</h3>
+      <p style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
+        Sélectionne ta langue ci-dessous pour traduire instantanément tous les menus, boutons et analyses du jeu :
+      </p>
+      <div id="google_translate_element"></div>
+    </div>
+  `;
+
+  if (typeof google !== "undefined" && google.translate) {
+    new google.translate.TranslateElement(
+      {
+        pageLanguage: "fr",
+        includedLanguages: "fr,en,es,ar,pt,de,it,ru,tr,zh-CN,ja,ko",
+        autoDisplay: false
+      },
+      "google_translate_element"
+    );
+  }
+
   } else if (tab === "Profile") {
   description.textContent = "Customize your UNO.CHESS profile.";
   content.innerHTML = `
@@ -7288,12 +7346,16 @@ function drawKiloChart(canvasId, matches, currentKilo) {
  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
  ctx.clearRect(0, 0, width, height);
 
- if (matches.length === 0) {
-  ctx.fillStyle = "#9ca3af";
+if (matches.length === 0) {
+  ctx.fillStyle = "#facc15";
+  ctx.font = "bold 14px Arial";
   ctx.textAlign = "center";
-  ctx.fillText("Aucune partie", width / 2, height / 2);
+  ctx.fillText("♟ Aucune partie classée jouée", width / 2, height / 2 - 8);
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "12px Arial";
+  ctx.fillText("Joue un match en ligne pour tracer ta courbe KILO !", width / 2, height / 2 + 14);
   return;
- }
+}
 
  // Les parties arrivent de la plus récente à la plus ancienne.
  let kilo = currentKilo;
@@ -9166,6 +9228,7 @@ function playAgainstCoach(){
    enterFullscreenGame("🎓 COACH " + coachLabel + " — " + selectedTimeLabel);
    const chatBox = document.getElementById("game-chat");
    if (chatBox) chatBox.style.display = "none";
+   updateGameActionButtons(false);
    startChessClocks(coachLabel === "ZOUBIR" ? "♟ Coach Zoubir" : "🔥 Coach Ayman");
    const oppAvatarEl = document.getElementById("opponent-clock-avatar");
    if (oppAvatarEl) oppAvatarEl.style.display = "none";
@@ -9657,6 +9720,38 @@ height:min(600px,80vh);
 </div>
 
 </div>
+ <style>
+  .goog-te-banner-frame.skiptranslate,
+  .VIpgJd-ZVi9od-ORHb-OEVmcd {
+    display: none !important;
+  }
+  body {
+    top: 0px !important;
+  }
+  #google_translate_element select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    background: #1f2937;
+    color: white;
+    border: 1px solid #4b5563;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .goog-te-gadget {
+    color: transparent !important;
+    font-size: 0 !important;
+  }
+  .goog-te-gadget span {
+    display: none !important;
+  }
+</style>
+<script>
+  function googleTranslateElementInit() {}
+</script>
+<script src="https://google.com"></script>
+
 </body>
 </html>
 
