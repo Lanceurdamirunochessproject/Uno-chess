@@ -6677,7 +6677,7 @@ content.querySelectorAll("[data-interface]").forEach(button => {
     });
   };
 });
- } else if (tab === "🌐 Langue") {
+} else if (tab === "🌐 Langue") {
   description.textContent = "Choisis la langue d'affichage de UNO.CHESS.";
   content.style.display = "block";
   content.innerHTML = `
@@ -6686,20 +6686,36 @@ content.querySelectorAll("[data-interface]").forEach(button => {
       <p style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
         Sélectionne ta langue ci-dessous pour traduire instantanément tous les menus, boutons et analyses du jeu :
       </p>
-      <div id="google_translate_element"></div>
+      <select id="custom-language-select" style="width:100%;padding:12px;border-radius:8px;background:#1f2937;color:white;border:1px solid #4b5563;font-size:15px;font-weight:bold;cursor:pointer;">
+        <option value="fr">🇫🇷 Français</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="ar">🇸🇦 العربية (Arabe)</option>
+        <option value="pt">🇵🇹 Português</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="zh-CN">🇨🇳 中文 (Chinois)</option>
+        <option value="ja">🇯🇵 日本語 (Japonais)</option>
+        <option value="ko">🇰🇷 한국어 (Coréen)</option>
+      </select>
     </div>
   `;
-
-  if (typeof google !== "undefined" && google.translate) {
-    new google.translate.TranslateElement(
-      {
-        pageLanguage: "fr",
-        includedLanguages: "fr,en,es,ar,pt,de,it,ru,tr,zh-CN,ja,ko",
-        autoDisplay: false
-      },
-      "google_translate_element"
-    );
+  const select = content.querySelector("#custom-language-select");
+  const googleCombo = document.querySelector(".goog-te-combo");
+  if (googleCombo && googleCombo.value) {
+    select.value = googleCombo.value;
   }
+  select.onchange = () => {
+    const combo = document.querySelector(".goog-te-combo");
+    if (combo) {
+      combo.value = select.value;
+      combo.dispatchEvent(new Event("change"));
+    } else {
+      alert("La traduction est en cours de chargement, réessaie dans 2 secondes.");
+    }
+  };
 
   } else if (tab === "Profile") {
   description.textContent = "Customize your UNO.CHESS profile.";
@@ -7212,39 +7228,33 @@ async function updatePlayerAdminActions(player){
  }
 }
 function openBanMenu(){
-
- if(!selectedPlayer){
-  alert("Aucun joueur sélectionné.");
-  return;
- }
-
- if(
-  !currentUser ||
-  !["admin", "proprietaire"].includes(currentUser.role)
- ){
-  alert("Tu n'as pas les permissions nécessaires.");
-  return;
- }
-
- const profile = document.getElementById("player-profile-menu");
- const banPage = document.getElementById("ban-page");
-
- if(!banPage){
-  alert("ERREUR : la fenêtre ban-page est introuvable !");
-  return;
- }
-
- document.getElementById("ban-target-name").textContent =
-  selectedPlayer.username;
-
- document.getElementById("ban-duration").value = "1d";
- document.getElementById("ban-reason").value = "";
-
- profile.style.display = "none";
- banPage.style.display = "block";
-
- console.log("Fenêtre BAN ouverte !");
+  if(!selectedPlayer){
+    alert("Aucun joueur sélectionné.");
+    return;
+  }
+  if(
+    !currentUser ||
+    !["admin", "proprietaire"].includes(currentUser.role)
+  ){
+    alert("Tu n'as pas les permissions nécessaires.");
+    return;
+  }
+  const profile = document.getElementById("player-profile-menu");
+  const banPage = document.getElementById("ban-page");
+  if(!banPage){
+    alert("ERREUR : la fenêtre ban-page est introuvable !");
+    return;
+  }
+  document.body.appendChild(banPage);
+  banPage.style.zIndex = "2147483647";
+  document.getElementById("ban-target-name").textContent = selectedPlayer.username;
+  document.getElementById("ban-duration").value = "1d";
+  document.getElementById("ban-reason").value = "";
+  if(profile) profile.style.display = "none";
+  banPage.style.display = "block";
+  console.log("Fenêtre BAN ouverte !");
 }
+
  function closeBanMenu(){
 
  document.getElementById("ban-page").style.display = "none";
@@ -7289,7 +7299,7 @@ function showBanNotice(message, success){
  popup.style.cssText = `
   position:fixed;
   inset:0;
-  z-index:99999;
+  z-index:2147483647;
   background:rgba(0,0,0,0.65);
   display:flex;
   align-items:center;
@@ -9894,11 +9904,20 @@ height:min(600px,80vh);
     display: none !important;
   }
 </style>
+<div id="google_translate_element" style="display:none;"></div>
 <script>
-  function googleTranslateElementInit() {}
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement(
+    {
+      pageLanguage: 'fr',
+      includedLanguages: 'fr,en,es,ar,pt,de,it,ru,tr,zh-CN,ja,ko',
+      autoDisplay: false
+    },
+    'google_translate_element'
+  );
+}
 </script>
 <script src="https://google.com"></script>
-
 </body>
 </html>
 
