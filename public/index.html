@@ -9078,10 +9078,11 @@ onlineSocket.on("draw-declined", () => {
   locked=true;
   onlineMyTurn=false;
 
-  const message=data.message ||
-   data.winnerId===currentUser?.id
-    "Tu as gagné !":
+  const message = data.message ||
+   (data.winnerId === currentUser?.id ?
+    "Tu as gagné !" :
     "La partie est terminée.");
+
 
   status.textContent=message;
 
