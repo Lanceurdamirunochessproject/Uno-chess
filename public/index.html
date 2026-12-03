@@ -9162,12 +9162,14 @@ function playAgainstCoach(){
 
     overlay.remove();
     updateGameModeButtons();
-   enterFullscreenGame("🎓 COACH " + selectedCoach.toUpperCase() + " — " + selectedTimeLabel);
-const chatBox = document.getElementById("game-chat");
-if (chatBox) chatBox.style.display = "none";
-startChessClocks(selectedCoach === "zoubir" ? "♟ Coach Zoubir" : "🔥 Coach Ayman");
-const oppAvatarEl = document.getElementById("opponent-clock-avatar");
-if (oppAvatarEl) oppAvatarEl.style.display = "none";
+     const coachLabel = typeof coachMode !== "undefined" && coachMode === "ayman" ? "AYMAN" : "ZOUBIR";
+   enterFullscreenGame("🎓 COACH " + coachLabel + " — " + selectedTimeLabel);
+   const chatBox = document.getElementById("game-chat");
+   if (chatBox) chatBox.style.display = "none";
+   startChessClocks(coachLabel === "ZOUBIR" ? "♟ Coach Zoubir" : "🔥 Coach Ayman");
+   const oppAvatarEl = document.getElementById("opponent-clock-avatar");
+   if (oppAvatarEl) oppAvatarEl.style.display = "none";
+
 
     startGame();
 
