@@ -3417,6 +3417,42 @@ socket.on("game-chat-send", async (message) => {
   }
 });
 
+    // PROPOSER / ACCEPTER / REFUSER LA NULLE EN LIGNE
+  socket.on("offer-draw", ({ room }) => {
+    if (!room) return;
+    socket.to(room).emit("draw-offered");
+  });
+
+  socket.on("accept-draw", ({ room }) => {
+    if (!room || !onlineGames[room]) return;
+    io.to(room).emit("online-finished", {
+      winner: "draw",
+      reason: "🤝 Match nul par accord mutuel !",
+      kiloChange: 0
+    });
+    delete onlineGames[room];
+  });
+
+  socket.on("decline-draw", ({ room }) => {
+    if (!room) return;
+    socket.to(room).emit("draw-declined");
+  });
+
+  // ABANDONNER UNE PARTIE EN LIGNE
+  socket.on("resign-game", ({ room }) => {
+    if (!room || !onlineGames[room]) return;
+    const gameData = onlineGames[room];
+    const loserColor = gameData.white?.socketId === socket.id ? "w" : "b";
+    const winnerColor = loserColor === "w" ? "b" : "w";
+    io.to(room).emit("online-finished", {
+      winner: winnerColor,
+      reason: "🏳 Abandon !",
+      kiloChange: 0
+    });
+    delete onlineGames[room];
+  });
+
+
  
 socket.on("disconnect", () => {
   if (waitingPlayers.get(userId) === socket) {
