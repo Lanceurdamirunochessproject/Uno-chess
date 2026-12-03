@@ -5826,7 +5826,7 @@ function startChessClocks(opponentName) {
   plyBar.style.display = "flex";
 
   clockInterval = setInterval(() => {
-    if (finished || onlineMatchActive) return;
+    if (finished || (typeof isOnlineGame !== "undefined" && isOnlineGame)) return;
     if (game.turn() === "w") {
       whiteTimeLeft--;
       document.getElementById("player-clock").textContent = formatClock(whiteTimeLeft);
