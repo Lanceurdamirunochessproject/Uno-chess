@@ -2619,16 +2619,185 @@ padding:10px;
 </div>
  
  
-<h1>UNO.CHESS</h1>
-<p>Les échecs rencontrent UNO !</p>
+<!-- NOUVEL ÉCRAN D'ACCUEIL UNO.CHESS -->
+<div id="main-home-screen" style="
+  min-height: 100vh;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.92) 100%), url('/hero-bg.png') center/cover no-repeat, radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: -18px -8px;
+  color: white;
+  font-family: 'Segoe UI', Arial, sans-serif;
+">
 
-<p id="status" style="display:none;">Choisis ton niveau et commence !</p>
-<p id="thinking" style="display:none;"></p>
-<p style="margin:15px 0;">
-  <button id="reportBtn" onclick="showReport()" disabled>
-    📊 BILAN DE PARTIE
-  </button>
-</p>
+  <!-- BARRE DU HAUT -->
+  <header style="
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 24px 12px 190px;
+    background: rgba(11, 17, 32, 0.85);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+  ">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <img src="/logo.png" alt="UNO.CHESS" style="width: 38px; height: 38px; object-fit: contain;">
+      <span style="font-size: 20px; font-weight: 900; color: #facc15; letter-spacing: 1px;">UNO.CHESS</span>
+    </div>
+
+    <nav style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button onclick="openRulesCoach()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 10px; font-weight: bold;">
+        🎓 Académie
+      </button>
+      <button onclick="openLeaderboard()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 10px; font-weight: bold;">
+        🏆 Classement
+      </button>
+      <button onclick="openFriends()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 10px; font-weight: bold;">
+        👥 Amis
+      </button>
+    </nav>
+
+    <button onclick="openMyProfile()" style="
+      background: #facc15;
+      color: #111827;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
+    ">
+      👤 Profil
+    </button>
+  </header>
+
+  <!-- CENTRE : LOGO, TITRE ET 3 BOUTONS D'ACTION -->
+  <main style="
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 16px;
+    text-align: center;
+  ">
+    <img src="/logo.png" alt="Logo UNO.CHESS" style="
+      width: 155px;
+      height: 155px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.55));
+      margin-bottom: 6px;
+    ">
+
+    <h1 style="
+      font-size: clamp(38px, 6vw, 64px);
+      font-weight: 900;
+      margin: 0;
+      color: #facc15;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+      letter-spacing: 2px;
+    ">
+      UNO.CHESS
+    </h1>
+
+    <div style="
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 6px 22px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #f8fafc;
+      margin: 8px 0 26px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    ">
+      Les échecs rencontrent <span style="color: #facc15;">UNO !</span>
+    </div>
+
+    <!-- LES 3 GROS BOUTONS -->
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 820px; width: 100%;">
+      <button onclick="openTimeControlMenu('online')" style="
+        flex: 1; min-width: 220px; padding: 18px 20px;
+        background: linear-gradient(180deg, #22c55e, #15803d);
+        color: white; font-size: 16px; font-weight: 800;
+        border-radius: 14px; border: 2px solid #86efac;
+        box-shadow: 0 6px 0 #14532d, 0 10px 25px rgba(34, 197, 94, 0.4);
+      ">
+        🌐 JOUER EN LIGNE
+      </button>
+
+      <button onclick="openTimeControlMenu('bot')" style="
+        flex: 1; min-width: 220px; padding: 18px 20px;
+        background: linear-gradient(180deg, #f97316, #c2410c);
+        color: white; font-size: 16px; font-weight: 800;
+        border-radius: 14px; border: 2px solid #fdba74;
+        box-shadow: 0 6px 0 #7c2d12, 0 10px 25px rgba(249, 115, 22, 0.4);
+      ">
+        🤖 JOUER CONTRE DES BOTS
+      </button>
+
+      <button onclick="openTimeControlMenu('coach')" style="
+        flex: 1; min-width: 220px; padding: 18px 20px;
+        background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+        color: white; font-size: 16px; font-weight: 800;
+        border-radius: 14px; border: 2px solid #93c5fd;
+        box-shadow: 0 6px 0 #1e3a8a, 0 10px 25px rgba(59, 130, 246, 0.4);
+      ">
+        🎓 JOUER CONTRE UN COACH
+      </button>
+    </div>
+
+    <!-- ÉLÉMENTS TECHNIQUES CONSERVÉS -->
+    <p id="status" style="display:none;">Choisis ton niveau et commence !</p>
+    <p id="thinking" style="display:none;"></p>
+    <button id="reportBtn" onclick="showReport()" disabled style="display:none;">📊 BILAN DE PARTIE</button>
+  </main>
+
+  <!-- BAS DE PAGE : LES 3 CARTES -->
+  <section style="
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto 24px;
+    padding: 0 16px;
+    text-align: left;
+  ">
+    <!-- CARTE 1 : RÈGLES RAPIDES -->
+    <div style="background: rgba(17, 24, 39, 0.88); border: 1px solid #374151; border-radius: 16px; padding: 16px; backdrop-filter: blur(6px);">
+      <h3 style="margin: 0 0 4px; color: #facc15; font-size: 16px;">💡 Règles rapides</h3>
+      <p style="margin: 0 0 10px; font-size: 12px; color: #9ca3af;">Le code couleur des pièces</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: bold;">
+        <span style="background: #dc2626; padding: 4px 8px; border-radius: 6px;">Rouge : Tour / Dame</span>
+        <span style="background: #2563eb; padding: 4px 8px; border-radius: 6px;">Bleu : Cavalier</span>
+        <span style="background: #16a34a; padding: 4px 8px; border-radius: 6px;">Vert : Fou</span>
+        <span style="background: #ca8a04; padding: 4px 8px; border-radius: 6px;">Jaune : Pion</span>
+        <span style="background: #7c3aed; padding: 4px 8px; border-radius: 6px;">Joker : Tout</span>
+      </div>
+    </div>
+
+    <!-- CARTE 2 : TOP 3 CLASSEMENT -->
+    <div onclick="openLeaderboard()" style="cursor: pointer; background: rgba(17, 24, 39, 0.88); border: 1px solid #374151; border-radius: 16px; padding: 16px; backdrop-filter: blur(6px);">
+      <h3 style="margin: 0 0 10px; color: #facc15; font-size: 16px;">🏆 Top 3 Classement KILO</h3>
+      <div id="home-top3-list" style="font-size: 14px; line-height: 1.7; color: #f3f4f6;">
+        <div>🥇 <strong>Zoubir</strong> <span style="float: right; color: #facc15; font-weight: bold;">2450</span></div>
+        <div>🥈 <strong>Ayman</strong> <span style="float: right; color: #facc15; font-weight: bold;">2380</span></div>
+        <div>🥉 <strong>David</strong> <span style="float: right; color: #facc15; font-weight: bold;">2200</span></div>
+      </div>
+    </div>
+
+    <!-- CARTE 3 : DERNIÈRE MISE À JOUR -->
+    <div onclick="openTimeControlMenu('online')" style="cursor: pointer; background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(17, 24, 39, 0.92)); border: 1px solid #ef4444; border-radius: 16px; padding: 16px;">
+      <h3 style="margin: 0 0 6px; color: #fca5a5; font-size: 14px;">📣 Dernière mise à jour</h3>
+      <div style="font-size: 18px; font-weight: 900; color: white;">Nouveau mode FATALITY ! 🔥</div>
+      <p style="margin: 6px 0 0; font-size: 13px; color: #e5e7eb;">Découvrez-le dès maintenant avec les cartes +6 et +10 !</p>
+    </div>
+  </section>
+
+</div>
+
 
 <!-- PLATEAU DE JEU COMPLET (CACHÉ SUR L'ACCUEIL, OUVERT EN PLEIN ÉCRAN EN PARTIE) -->
 <div id="game-layout" style="display:none;">
