@@ -6686,7 +6686,7 @@ content.querySelectorAll("[data-interface]").forEach(button => {
     <div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:16px;">
       <h3 style="margin-top:0;color:#facc15;">🌐 Langue de l'interface</h3>
       <p style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
-        Sélectionne ta langue ci-dessous pour traduire instantanément l'interface du jeu :
+        Sélectionne ta langue ci-dessous pour traduire instantanément tous les boutons et textes du jeu :
       </p>
       <select id="custom-language-select" style="width:100%;padding:12px;border-radius:8px;background:#1f2937;color:white;border:1px solid #4b5563;font-size:15px;font-weight:bold;cursor:pointer;">
         <option value="fr" ${currentLang === "fr" ? "selected" : ""}>🇫🇷 Français</option>
@@ -6701,6 +6701,7 @@ content.querySelectorAll("[data-interface]").forEach(button => {
     localStorage.setItem("unoChessLang", select.value);
     applyAppLanguage(select.value);
   };
+
 
   } else if (tab === "Profile") {
   description.textContent = "Customize your UNO.CHESS profile.";
@@ -10006,5 +10007,109 @@ height:min(600px,80vh);
     display: none !important;
   }
 </style>
+ <script>
+const translations = {
+  en: {
+    "🎓 Académie": "🎓 Academy",
+    "🏆 Classement": "🏆 Leaderboard",
+    "👥 Amis": "👥 Friends",
+    "👤 Profil": "👤 Profile",
+    "🌐 JOUER EN LIGNE": "🌐 PLAY ONLINE",
+    "🤖 JOUER CONTRE DES BOTS": "🤖 PLAY VS BOTS",
+    "🎓 JOUER CONTRE UN COACH": "🎓 PLAY VS COACH",
+    "💡 Règles rapides": "💡 Quick Rules",
+    "Le code couleur des pièces": "Piece color code",
+    "Rouge : Tour / Dame": "Red: Rook / Queen",
+    "Bleu : Cavalier": "Blue: Knight",
+    "Vert : Fou": "Green: Bishop",
+    "Jaune : Pion": "Yellow: Pawn",
+    "Joker : Tout": "Wild: Any piece",
+    "🏆 Top 3 Classement KILO": "🏆 Top 3 KILO Leaderboard",
+    "📣 Dernière mise à jour": "📣 Latest Update",
+    "Fond d'écran ajouté ! 🎨": "Wallpaper added! 🎨",
+    "Profitez de la nouvelle interface visuelle de UNO.CHESS !": "Enjoy the new visual interface of UNO.CHESS!",
+    "SE CONNECTER": "LOG IN",
+    "CRÉER UN COMPTE": "SIGN UP",
+    "🎮 JOUER EN INVITÉ": "🎮 PLAY AS GUEST",
+    "DÉCONNEXION": "LOG OUT",
+    "PIOCHER": "DRAW CARD",
+    "TES CARTES": "YOUR CARDS",
+    "← QUITTER LA PARTIE": "← LEAVE GAME",
+    "ENVOYER": "SEND",
+    "Abandonner": "Resign",
+    "Nulle": "Draw",
+    "▶ COMMENCER LA PARTIE": "▶ START GAME",
+    "← RETOUR": "← BACK"
+  },
+  es: {
+    "🎓 Académie": "🎓 Academia",
+    "🏆 Classement": "🏆 Clasificación",
+    "👥 Amis": "👥 Amigos",
+    "👤 Profil": "👤 Perfil",
+    "🌐 JOUER EN LIGNE": "🌐 JUGAR EN LÍNEA",
+    "🤖 JOUER CONTRE DES BOTS": "🤖 JUGAR CONTRA BOTS",
+    "🎓 JOUER CONTRE UN COACH": "🎓 JUGAR CONTRA ENTRENADOR",
+    "💡 Règles rapides": "💡 Reglas rápidas",
+    "SE CONNECTER": "INICIAR SESIÓN",
+    "CRÉER UN COMPTE": "CREAR CUENTA",
+    "🎮 JOUER EN INVITÉ": "🎮 JUGAR COMO INVITADO",
+    "DÉCONNEXION": "CERRAR SESIÓN",
+    "PIOCHER": "ROBAR CARTA",
+    "TES CARTES": "TUS CARTAS",
+    "← QUITTER LA PARTIE": "← SALIR",
+    "ENVOYER": "ENVIAR",
+    "▶ COMMENCER LA PARTIE": "▶ EMPEZAR PARTIDA",
+    "← RETOUR": "← VOLVER"
+  },
+  ar: {
+    "🎓 Académie": "🎓 الأكاديمية",
+    "🏆 Classement": "🏆 التصنيف",
+    "👥 Amis": "👥 الأصدقاء",
+    "👤 Profil": "👤 الملف الشخصي",
+    "🌐 JOUER EN LIGNE": "🌐 العب أونلاين",
+    "🤖 JOUER CONTRE DES BOTS": "🤖 العب ضد البوت",
+    "🎓 JOUER CONTRE UN COACH": "🎓 العب ضد مدرب",
+    "💡 Règles rapides": "💡 قواعد سريعة",
+    "SE CONNECTER": "تسجيل الدخول",
+    "CRÉER UN COMPTE": "إنشاء حساب",
+    "🎮 JOUER EN INVITÉ": "🎮 العب كضيف",
+    "DÉCONNEXION": "تسجيل الخروج",
+    "PIOCHER": "اسحب بطاقة",
+    "TES CARTES": "بطاقاتك",
+    "← QUITTER LA PARTIE": "← مغادرة اللعبة",
+    "ENVOYER": "إرسال",
+    "▶ COMMENCER LA PARTIE": "▶ ابدأ المباراة",
+    "← RETOUR": "← رجوع"
+  }
+};
+
+function translatePage(lang) {
+  if (lang === "fr") {
+    location.reload();
+    return;
+  }
+  const dict = translations[lang];
+  if (!dict) return;
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const text = node.nodeValue.trim();
+    if (dict[text]) {
+      node.nodeValue = node.nodeValue.replace(text, dict[text]);
+    }
+  }
+}
+
+const currentLang = localStorage.getItem("unoChessLang") || "fr";
+if (currentLang !== "fr") {
+  translatePage(currentLang);
+  new MutationObserver(() => translatePage(currentLang)).observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+}
+</script>
+
 </body>
 </html>
