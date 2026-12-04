@@ -2067,6 +2067,10 @@ padding:10px;
     🌐 JOUER EN LIGNE
   </button>
 
+  <button onclick="openChallengeModal()" style="width:100%; padding:16px; margin-top:10px; border-radius:12px; border:2px solid #22c55e; background:linear-gradient(135deg, #15803d, #166534); color:white; font-size:18px; font-weight:900; cursor:pointer; box-shadow:0 4px 15px rgba(34,197,94,0.3);">
+  ⚔️ DÉFI
+</button>
+
   <button onclick="openTimeControlMenu('bot')" style="width:100%;padding:14px;margin:6px 0;background:#7c3aed;color:white;">
     🤖 JOUER CONTRE DES BOTS
   </button>
@@ -9761,6 +9765,21 @@ updateGameModeButtons();
     "👥 Amis": "👥 Amigos",
     "👤 Profil": "👤 Perfil",
     "🌐 JOUER EN LIGNE": "🌐 JUGAR EN LÍNEA",
+       "⚔️ DÉFI": "⚔️ DESAFÍO",
+    "Défier un joueur": "Desafiar a un jugador",
+    "Défi Direct UNO.CHESS": "Desafío Directo UNO.CHESS",
+    "Illimité": "Ilimitado",
+    "Mise :": "Apuesta:",
+    "Couleur aléatoire": "Color aleatorio",
+    "Amical": "Amistoso",
+    "Classé (Enjeu)": "Por puntos (Apuesta)",
+    "💰 Combien de KILO veux-tu mettre en jeu ?": "💰 ¿Cuánto KILO quieres poner en juego?",
+    "0 (Amical)": "0 (Amistoso)",
+    "Pour inviter quelqu'un à jouer, donnez-lui ce lien": "Para invitar a alguien a jugar, dale este enlace",
+    "La première personne qui cliquera sur ce lien jouera avec vous.": "La primera persona que haga clic en este enlace jugará contigo.",
+    "✅ Lien copié ! Envoie-le à ton ami.": "✅ ¡Enlace copiado! Envíaselo a tu amigo.",
+    "Ou laissez votre adversaire scanner ce code QR": "O deja que tu oponente escanee este código QR",
+    "✖ ANNULER": "✖ CANCELAR",
     "🤖 JOUER CONTRE DES BOTS": "🤖 JUGAR CONTRA BOTS",
     "🎓 JOUER CONTRE UN COACH": "🎓 JUGAR CONTRA ENTRENADOR",
     "💡 Règles rapides": "💡 Reglas rápidas",
@@ -9791,6 +9810,21 @@ updateGameModeButtons();
     "👥 Amis": "👥 الأصدقاء",
     "👤 Profil": "👤 الملف الشخصي",
     "🌐 JOUER EN LIGNE": "🌐 العب أونلاين",
+       "⚔️ DÉFI": "⚔️ تحدي",
+    "Défier un joueur": "تحدي لاعب",
+    "Défi Direct UNO.CHESS": "تحدي مباشر UNO.CHESS",
+    "Illimité": "غير محدود",
+    "Mise :": "الرهان:",
+    "Couleur aléatoire": "لون عشوائي",
+    "Amical": "ودي",
+    "Classé (Enjeu)": "مصنف (رهان)",
+    "💰 Combien de KILO veux-tu mettre en jeu ?": "💰 كم من KILO تريد المراهنة به؟",
+    "0 (Amical)": "0 (ودي)",
+    "Pour inviter quelqu'un à jouer, donnez-lui ce lien": "لدعوة شخص ما للعب، أعطه هذا الرابط",
+    "La première personne qui cliquera sur ce lien jouera avec vous.": "أول شخص يضغط على هذا الرابط سيلعب معك.",
+    "✅ Lien copié ! Envoie-le à ton ami.": "✅ تم نسخ الرابط! أرسله إلى صديقك.",
+    "Ou laissez votre adversaire scanner ce code QR": "أو دع خصمك يمسح رمز QR هذا",
+    "✖ ANNULER": "✖ إلغاء",
     "🤖 JOUER CONTRE DES BOTS": "🤖 العب ضد البوت",
     "🎓 JOUER CONTRE UN COACH": "🎓 العب ضد مدرب",
     "💡 Règles rapides": "💡 قواعد سريعة",
@@ -10036,6 +10070,21 @@ const translations = {
     "PARAMÈTRES": "SETTINGS",
     "Les échecs rencontrent UNO !": "Chess meets UNO!",
     "🌐 JOUER EN LIGNE": "🌐 PLAY ONLINE",
+    "⚔️ DÉFI": "⚔️ CHALLENGE",
+    "Défier un joueur": "Challenge a player",
+    "Défi Direct UNO.CHESS": "Direct Challenge UNO.CHESS",
+    "Illimité": "Unlimited",
+    "Mise :": "Wager:",
+    "Couleur aléatoire": "Random color",
+    "Amical": "Casual",
+    "Classé (Enjeu)": "Rated (Wager)",
+    "💰 Combien de KILO veux-tu mettre en jeu ?": "💰 How much KILO do you want to wager?",
+    "0 (Amical)": "0 (Casual)",
+    "Pour inviter quelqu'un à jouer, donnez-lui ce lien": "To invite someone to play, give them this link",
+    "La première personne qui cliquera sur ce lien jouera avec vous.": "The first person to click this link will play with you.",
+    "✅ Lien copié ! Envoie-le à ton ami.": "✅ Link copied! Send it to your friend.",
+    "Ou laissez votre adversaire scanner ce code QR": "Or let your opponent scan this QR code",
+    "✖ ANNULER": "✖ CANCEL",
     "🤖 JOUER CONTRE DES BOTS": "🤖 PLAY VS BOTS",
     "🎓 JOUER CONTRE UN COACH": "🎓 PLAY VS COACH",
     "FERMER": "CLOSE",
@@ -10106,6 +10155,7 @@ const translations = {
     "mots": "palabras",
     "Notifications": "Notificaciones",
     "Interface": "Interfaz",
+       "Gameplay": "Jugabilidad",
     "Social": "Social",
     "Rejoins une communauté UNO.CHESS ou crée ton propre club.": "Únete a una comunidad UNO.CHESS o crea tu propio club.",
     "Découvrir les clubs": "Descubrir clubes",
@@ -10174,6 +10224,7 @@ const translations = {
     "mots": "كلمات",
     "Notifications": "الإشعارات",
     "Interface": "الواجهة",
+       "Gameplay": "أسلوب اللعب",
     "Social": "اجتماعي",
     "Rejoins une communauté UNO.CHESS ou crée ton propre club.": "انضم إلى مجتمع UNO.CHESS أو أنشئ ناديك الخاص.",
     "Découvrir les clubs": "اكتشف الأندية",
@@ -10259,10 +10310,58 @@ new MutationObserver(() => translatePage(localStorage.getItem("unoChessLang") ||
   subtree: true,
   characterData: true
 });
+ let selectedChallengeBet = 0;
+let currentChallengeCode = "";
+
+function openChallengeModal() {
+  currentChallengeCode = Math.random().toString(36).substring(2, 10);
+  selectedChallengeBet = 0;
+  const modal = document.getElementById("challenge-friend-modal");
+  if (modal) {
+    modal.style.display = "flex";
+    updateChallengeUI();
+  }
+}
+
+function setChallengeKilo(amount) {
+  selectedChallengeBet = amount;
+  updateChallengeUI();
+}
+
+function updateChallengeUI() {
+  const baseUrl = window.location.origin;
+  const fullLink = `${baseUrl}/?challenge=${currentChallengeCode}&kilo=${selectedChallengeBet}`;
+  
+  document.getElementById("challenge-invite-link").value = fullLink;
+  document.getElementById("challenge-qr-img").src = `https://qrserver.com{encodeURIComponent(fullLink)}`;
+  
+  document.getElementById("challenge-summary-text").textContent = `Illimité • Mise : ${selectedChallengeBet} KILO`;
+  document.getElementById("challenge-type-label").textContent = selectedChallengeBet > 0 ? "Classé (Enjeu)" : "Amical";
+  
+  const lang = localStorage.getItem("unoChessLang") || "fr";
+  if (lang !== "fr" && typeof translatePage === "function") {
+    translatePage(lang);
+  }
+}
+
+function copyChallengeLink() {
+  const input = document.getElementById("challenge-invite-link");
+  input.select();
+  navigator.clipboard.writeText(input.value);
+  const feedback = document.getElementById("copy-feedback");
+  feedback.textContent = "✅ Lien copié ! Envoie-le à ton ami.";
+  feedback.style.color = "#4ade80";
+  
+  const lang = localStorage.getItem("unoChessLang") || "fr";
+  if (lang !== "fr" && typeof translatePage === "function") {
+    translatePage(lang);
+  }
+}
+
+function closeChallengeModal() {
+  const modal = document.getElementById("challenge-friend-modal");
+  if (modal) modal.style.display = "none";
+}
 </script>
-
-
-
-
 </body>
 </html>
