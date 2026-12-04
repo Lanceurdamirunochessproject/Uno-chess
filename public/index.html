@@ -10007,109 +10007,207 @@ height:min(600px,80vh);
     display: none !important;
   }
 </style>
- <script>
+<script>
 const translations = {
+  fr: {
+    "Board & Pieces": "Plateau & Pièces",
+    "Customize the look and feel of your chess set.": "Personnalise l'apparence de ton jeu d'échecs.",
+    "Customize your UNO.CHESS profile.": "Personnalise ton profil UNO.CHESS.",
+    "Settings for Notifications will be added here.": "Les paramètres de notifications seront ajoutés ici.",
+    "Account": "Compte",
+    "Membership": "Abonnement",
+    "Settings for Membership will be added here.": "Les paramètres d'abonnement seront ajoutés ici.",
+    "Accessibility": "Accessibilité",
+    "Settings for Accessibility will be added here.": "Les paramètres d'accessibilité seront ajoutés ici.",
+    "Cancel": "Annuler",
+    "Save": "Enregistrer"
+  },
   en: {
     "🎓 Académie": "🎓 Academy",
     "🏆 Classement": "🏆 Leaderboard",
     "👥 Amis": "👥 Friends",
     "👤 Profil": "👤 Profile",
+    "NOTIFICATIONS": "NOTIFICATIONS",
+    "JOUER": "PLAY",
+    "RECHERCHE": "SEARCH",
+    "PARAMÈTRES": "SETTINGS",
+    "Les échecs rencontrent UNO !": "Chess meets UNO!",
     "🌐 JOUER EN LIGNE": "🌐 PLAY ONLINE",
     "🤖 JOUER CONTRE DES BOTS": "🤖 PLAY VS BOTS",
     "🎓 JOUER CONTRE UN COACH": "🎓 PLAY VS COACH",
+    "FERMER": "CLOSE",
+    "← RETOUR": "← BACK",
+    "▶ COMMENCER LA PARTIE": "▶ START GAME",
     "💡 Règles rapides": "💡 Quick Rules",
-    "Le code couleur des pièces": "Piece color code",
-    "Rouge : Tour / Dame": "Red: Rook / Queen",
-    "Bleu : Cavalier": "Blue: Knight",
-    "Vert : Fou": "Green: Bishop",
-    "Jaune : Pion": "Yellow: Pawn",
-    "Joker : Tout": "Wild: Any piece",
     "🏆 Top 3 Classement KILO": "🏆 Top 3 KILO Leaderboard",
     "📣 Dernière mise à jour": "📣 Latest Update",
     "Fond d'écran ajouté ! 🎨": "Wallpaper added! 🎨",
     "Profitez de la nouvelle interface visuelle de UNO.CHESS !": "Enjoy the new visual interface of UNO.CHESS!",
+    "Niveau choisi :": "Selected level:",
+    "PARTIE EN LIGNE — CADENCE": "ONLINE GAME — TIME CONTROL",
+    "En attente d'un adversaire...": "Waiting for an opponent...",
+    "PIOCHE": "DRAW PILE",
+    "Carte défaussée": "Discard pile",
+    "En attente": "Waiting",
+    "Couleur active :": "Active color:",
+    "PIOCHER": "DRAW CARD",
+    "TES CARTES": "YOUR CARDS",
+    "CHAT DE LA PARTIE": "GAME CHAT",
+    "Bienvenue dans le chat !": "Welcome to the chat!",
+    "Écris un message...": "Write a message...",
+    "ENVOYER": "SEND",
+    "← QUITTER LA PARTIE": "← LEAVE GAME",
+    "Abandonner": "Resign",
+    "Nulle": "Draw",
     "SE CONNECTER": "LOG IN",
     "CRÉER UN COMPTE": "SIGN UP",
     "🎮 JOUER EN INVITÉ": "🎮 PLAY AS GUEST",
     "DÉCONNEXION": "LOG OUT",
-    "PIOCHER": "DRAW CARD",
-    "TES CARTES": "YOUR CARDS",
-    "← QUITTER LA PARTIE": "← LEAVE GAME",
-    "ENVOYER": "SEND",
-    "Abandonner": "Resign",
-    "Nulle": "Draw",
-    "▶ COMMENCER LA PARTIE": "▶ START GAME",
-    "← RETOUR": "← BACK"
+    "Bleu": "Blue",
+    "Rose": "Pink",
+    "Vert": "Green",
+    "Rouge sanglant": "Blood Red",
+    "Personnalise l'apparence de tes pièces.": "Customize the look of your pieces.",
+    "Apparence de l'échiquier et des pièces": "Board and pieces appearance",
+    "ANCIEN": "ANCIENT",
+    "Choisis l'apparence de UNO.CHESS.": "Choose the look of UNO.CHESS.",
+    "Thèmes de l'interface": "Interface themes",
+    "Noël": "Christmas",
+    "Gris & vert": "Grey & Green",
+    "Bleu & gris": "Blue & Grey",
+    "🌐 Langue": "🌐 Language",
+    "Choisis la langue d'affichage de UNO.CHESS.": "Choose the display language of UNO.CHESS.",
+    "🌐 Langue de l'interface": "🌐 Interface Language",
+    "Gère ton compte UNO.CHESS.": "Manage your UNO.CHESS account.",
+    "Nom d'utilisateur": "Username",
+    "MODIFIER LE PSEUDO": "CHANGE USERNAME",
+    "Mot de passe": "Password",
+    "Nouveau mot de passe": "New password",
+    "MODIFIER LE MOT DE PASSE": "CHANGE PASSWORD"
   },
   es: {
     "🎓 Académie": "🎓 Academia",
     "🏆 Classement": "🏆 Clasificación",
     "👥 Amis": "👥 Amigos",
     "👤 Profil": "👤 Perfil",
-    "🌐 JOUER EN LIGNE": "🌐 JUGAR EN LÍNEA",
-    "🤖 JOUER CONTRE DES BOTS": "🤖 JUGAR CONTRA BOTS",
-    "🎓 JOUER CONTRE UN COACH": "🎓 JUGAR CONTRA ENTRENADOR",
-    "💡 Règles rapides": "💡 Reglas rápidas",
-    "SE CONNECTER": "INICIAR SESIÓN",
-    "CRÉER UN COMPTE": "CREAR CUENTA",
-    "🎮 JOUER EN INVITÉ": "🎮 JUGAR COMO INVITADO",
-    "DÉCONNEXION": "CERRAR SESIÓN",
-    "PIOCHER": "ROBAR CARTA",
-    "TES CARTES": "TUS CARTAS",
-    "← QUITTER LA PARTIE": "← SALIR",
-    "ENVOYER": "ENVIAR",
-    "▶ COMMENCER LA PARTIE": "▶ EMPEZAR PARTIDA",
-    "← RETOUR": "← VOLVER"
+    "NOTIFICATIONS": "NOTIFICACIONES",
+    "JOUER": "JUGAR",
+    "RECHERCHE": "BUSCAR",
+    "PARAMÈTRES": "AJUSTES",
+    "Board & Pieces": "Tablero y Piezas",
+    "Customize the look and feel of your chess set.": "Personaliza el aspecto de tu juego de ajedrez.",
+    "Bleu": "Azul",
+    "Rose": "Rosa",
+    "Vert": "Verde",
+    "Rouge sanglant": "Rojo sangre",
+    "Personnalise l'apparence de tes pièces.": "Personaliza el aspecto de tus piezas.",
+    "Apparence de l'échiquier et des pièces": "Apariencia del tablero y las piezas",
+    "ANCIEN": "ANTIGUO",
+    "Customize your UNO.CHESS profile.": "Personaliza tu perfil de UNO.CHESS.",
+    "Choisis l'apparence de UNO.CHESS.": "Elige el aspecto de UNO.CHESS.",
+    "Thèmes de l'interface": "Temas de la interfaz",
+    "Noël": "Navidad",
+    "Gris & vert": "Gris y verde",
+    "Bleu & gris": "Azul y gris",
+    "🌐 Langue": "🌐 Idioma",
+    "Choisis la langue d'affichage de UNO.CHESS.": "Elige el idioma de UNO.CHESS.",
+    "🌐 Langue de l'interface": "🌐 Idioma de la interfaz",
+    "Settings for Notifications will be added here.": "Los ajustes de notificaciones se añadirán aquí.",
+    "Account": "Cuenta",
+    "Gère ton compte UNO.CHESS.": "Gestiona tu cuenta de UNO.CHESS.",
+    "Nom d'utilisateur": "Nombre de usuario",
+    "MODIFIER LE PSEUDO": "CAMBIAR USUARIO",
+    "Mot de passe": "Contraseña",
+    "Nouveau mot de passe": "Nueva contraseña",
+    "MODIFIER LE MOT DE PASSE": "CAMBIAR CONTRASEÑA",
+    "Membership": "Membresía",
+    "Settings for Membership will be added here.": "Los ajustes de membresía se añadirán aquí.",
+    "Accessibility": "Accesibilidad",
+    "Settings for Accessibility will be added here.": "Los ajustes de accesibilidad se añadirán aquí.",
+    "Cancel": "Cancelar",
+    "Save": "Guardar"
   },
   ar: {
     "🎓 Académie": "🎓 الأكاديمية",
     "🏆 Classement": "🏆 التصنيف",
     "👥 Amis": "👥 الأصدقاء",
     "👤 Profil": "👤 الملف الشخصي",
-    "🌐 JOUER EN LIGNE": "🌐 العب أونلاين",
-    "🤖 JOUER CONTRE DES BOTS": "🤖 العب ضد البوت",
-    "🎓 JOUER CONTRE UN COACH": "🎓 العب ضد مدرب",
-    "💡 Règles rapides": "💡 قواعد سريعة",
-    "SE CONNECTER": "تسجيل الدخول",
-    "CRÉER UN COMPTE": "إنشاء حساب",
-    "🎮 JOUER EN INVITÉ": "🎮 العب كضيف",
-    "DÉCONNEXION": "تسجيل الخروج",
-    "PIOCHER": "اسحب بطاقة",
-    "TES CARTES": "بطاقاتك",
-    "← QUITTER LA PARTIE": "← مغادرة اللعبة",
-    "ENVOYER": "إرسال",
-    "▶ COMMENCER LA PARTIE": "▶ ابدأ المباراة",
-    "← RETOUR": "← رجوع"
+    "NOTIFICATIONS": "الإشعارات",
+    "JOUER": "العب",
+    "RECHERCHE": "بحث",
+    "PARAMÈTRES": "الإعدادات",
+    "Board & Pieces": "الرقعة والقطع",
+    "Customize the look and feel of your chess set.": "خصص مظهر رقعة الشطرنج الخاصة بك.",
+    "Bleu": "أزرق",
+    "Rose": "وردي",
+    "Vert": "أخضر",
+    "Rouge sanglant": "أحمر قاني",
+    "Personnalise l'apparence de tes pièces.": "خصص مظهر قطعك.",
+    "Apparence de l'échiquier et des pièces": "مظهر الرقعة والقطع",
+    "ANCIEN": "قديم",
+    "Customize your UNO.CHESS profile.": "خصص ملفك الشخصي في UNO.CHESS.",
+    "Choisis l'apparence de UNO.CHESS.": "اختر مظهر UNO.CHESS.",
+    "Thèmes de l'interface": "سمات الواجهة",
+    "Noël": "عيد الميلاد",
+    "Gris & vert": "رمادي وأخضر",
+    "Bleu & gris": "أزرق ورمادي",
+    "🌐 Langue": "🌐 اللغة",
+    "Choisis la langue d'affichage de UNO.CHESS.": "اختر لغة عرض UNO.CHESS.",
+    "🌐 Langue de l'interface": "🌐 لغة الواجهة",
+    "Settings for Notifications will be added here.": "ستتم إضافة إعدادات الإشعارات هنا.",
+    "Account": "الحساب",
+    "Gère ton compte UNO.CHESS.": "أدر حسابك في UNO.CHESS.",
+    "Nom d'utilisateur": "اسم المستخدم",
+    "MODIFIER LE PSEUDO": "تغيير الاسم",
+    "Mot de passe": "كلمة المرور",
+    "Nouveau mot de passe": "كلمة مرور جديدة",
+    "MODIFIER LE MOT DE PASSE": "تغيير كلمة المرور",
+    "Membership": "العضوية",
+    "Settings for Membership will be added here.": "ستتم إضافة إعدادات العضوية هنا.",
+    "Accessibility": "إمكانية الوصول",
+    "Settings for Accessibility will be added here.": "ستتم إضافة إعدادات إمكانية الوصول هنا.",
+    "Cancel": "إلغاء",
+    "Save": "حفظ"
   }
 };
 
 function translatePage(lang) {
-  if (lang === "fr") {
-    location.reload();
-    return;
-  }
   const dict = translations[lang];
   if (!dict) return;
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
   let node;
   while ((node = walker.nextNode())) {
-    const text = node.nodeValue.trim();
-    if (dict[text]) {
-      node.nodeValue = node.nodeValue.replace(text, dict[text]);
+    let val = node.nodeValue;
+    for (const [sourceText, targetText] of Object.entries(dict)) {
+      if (val.includes(sourceText)) {
+        val = val.replace(sourceText, targetText);
+      }
+    }
+    if (val !== node.nodeValue) {
+      node.nodeValue = val;
     }
   }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    const ph = el.getAttribute("placeholder");
+    if (dict[ph]) {
+      el.setAttribute("placeholder", dict[ph]);
+    }
+  });
 }
 
 const currentLang = localStorage.getItem("unoChessLang") || "fr";
-if (currentLang !== "fr") {
-  translatePage(currentLang);
-  new MutationObserver(() => translatePage(currentLang)).observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-}
+translatePage(currentLang);
+new MutationObserver(() => translatePage(localStorage.getItem("unoChessLang") || "fr")).observe(document.body, {
+  childList: true,
+  subtree: true,
+  characterData: true
+});
 </script>
+
+
+
 
 </body>
 </html>
