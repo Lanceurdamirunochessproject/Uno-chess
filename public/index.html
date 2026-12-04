@@ -10436,5 +10436,66 @@ function copyChallengeLink() {
 
 
 </script>
+ <!-- FENÊTRE DE DÉFI (LIEN + QR CODE + MISE KILO) -->
+<div id="challenge-friend-modal" style="display:none; position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; padding:16px; font-family:'Segoe UI', Arial, sans-serif;">
+  <div style="width:100%; max-width:620px; background:#262421; border:1px solid #3f3d39; border-radius:12px; padding:28px; color:#e5e5e5; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+    
+    <h2 style="margin:0 0 20px; font-size:26px; font-weight:400; color:#ffffff;">Défier un joueur</h2>
+
+    <!-- Bannière verte -->
+    <div style="background:#263622; border:1px solid #4d8a31; border-radius:8px; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span style="font-size:34px; color:#629924;">➤</span>
+        <div>
+          <div style="color:#3893e8; font-size:18px; font-weight:bold;">Défi Direct UNO.CHESS</div>
+          <div id="challenge-summary-text" style="color:#ffffff; font-size:15px; margin-top:2px;">Illimité • Mise : 0 KILO</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="color:#78b833; font-weight:bold; font-size:15px;">Couleur aléatoire</div>
+        <div id="challenge-type-label" style="color:#9be052; font-size:14px;">Amical</div>
+      </div>
+    </div>
+
+    <!-- Choix de la mise en KILO -->
+    <div style="background:#1e1c1a; border:1px solid #383531; border-radius:8px; padding:16px; margin-bottom:20px;">
+      <label style="display:block; font-size:14px; color:#b8b8b8; margin-bottom:10px; font-weight:bold;">
+        💰 Combien de KILO veux-tu mettre en jeu ?
+      </label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="setChallengeKilo(0)" class="kilo-bet-btn" style="flex:1; padding:10px; border-radius:6px; border:1px solid #4d8a31; background:#2f4228; color:white; font-weight:bold; cursor:pointer;">0 (Amical)</button>
+        <button onclick="setChallengeKilo(25)" class="kilo-bet-btn" style="flex:1; padding:10px; border-radius:6px; border:1px solid #444; background:#2c2a27; color:white; font-weight:bold; cursor:pointer;">25 KILO</button>
+        <button onclick="setChallengeKilo(50)" class="kilo-bet-btn" style="flex:1; padding:10px; border-radius:6px; border:1px solid #444; background:#2c2a27; color:white; font-weight:bold; cursor:pointer;">50 KILO</button>
+        <button onclick="setChallengeKilo(100)" class="kilo-bet-btn" style="flex:1; padding:10px; border-radius:6px; border:1px solid #444; background:#2c2a27; color:white; font-weight:bold; cursor:pointer;">100 KILO</button>
+        <button onclick="setChallengeKilo(250)" class="kilo-bet-btn" style="flex:1; padding:10px; border-radius:6px; border:1px solid #444; background:#2c2a27; color:white; font-weight:bold; cursor:pointer;">250 KILO</button>
+      </div>
+    </div>
+
+    <!-- Lien & QR Code -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+      <div style="background:#302e2c; border-radius:8px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="font-size:13px; font-weight:bold; color:#d4d4d4; margin-bottom:10px;">Pour inviter quelqu'un à jouer, donnez-lui ce lien</div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input id="challenge-invite-link" type="text" readonly style="width:100%; padding:10px; border-radius:6px; border:1px solid #4a4744; background:#1f1e1c; color:#ffffff; font-size:13px;">
+          <button onclick="copyChallengeLink()" title="Copier le lien" style="padding:10px 12px; border-radius:6px; border:1px solid #4a4744; background:#3c3936; color:white; cursor:pointer; font-size:15px;">📋</button>
+        </div>
+        <div id="copy-feedback" style="font-size:12px; color:#9ca3af;">La première personne qui cliquera sur ce lien jouera avec vous.</div>
+      </div>
+
+      <div style="background:#302e2c; border-radius:8px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div style="font-size:13px; font-weight:bold; color:#d4d4d4; line-height:1.4;">Ou laissez votre adversaire scanner ce code QR</div>
+        <img id="challenge-qr-img" alt="QR Code" style="width:96px; height:96px; background:white; padding:4px; border-radius:6px;">
+      </div>
+    </div>
+
+    <!-- Bouton Annuler -->
+    <div style="text-align:center;">
+      <button onclick="closeChallengeModal()" style="background:#c33333; color:white; border:none; border-radius:6px; padding:12px 26px; font-size:15px; font-weight:bold; cursor:pointer; letter-spacing:0.5px;">
+        ✖ ANNULER
+      </button>
+    </div>
+
+  </div>
+</div>
 </body>
 </html>
