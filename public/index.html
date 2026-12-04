@@ -9111,6 +9111,21 @@ onlineSocket.on("challenge-rejected", data => {
 });
 
 // ERREUR DE DÉFI
+   onlineSocket.on("challenge_started", () => {
+    const modal = document.getElementById("challenge-friend-modal");
+    if (modal) modal.style.display = "none";
+    enterFullscreenGame("⚔️ DÉFI DIRECT UNO.CHESS");
+    const chatBox = document.getElementById("game-chat");
+    if (chatBox) chatBox.style.display = "flex";
+    updateGameActionButtons(true);
+  });
+
+  onlineSocket.on("challenge_error", (msg) => {
+    alert(msg);
+    const modal = document.getElementById("challenge-friend-modal");
+    if (modal) modal.style.display = "none";
+  });
+
 onlineSocket.on("challenge-error", message => {
  alert(message);
 });
@@ -10368,8 +10383,8 @@ function setChallengeKilo(amount) {
 }
 
 function emitCreateChallenge() {
-  if (typeof socket !== "undefined") {
-    socket.emit("create_challenge", {
+  if (typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
+    onlineSocket.emit("create_challenge", {
       code: currentChallengeCode,
       bet: selectedChallengeBet,
       username: currentUser ? currentUser.username : "Invité"
@@ -10411,12 +10426,11 @@ function updateChallengeUI() {
   }
 }
 
-
 function closeChallengeModal() {
   const modal = document.getElementById("challenge-friend-modal");
   if (modal) modal.style.display = "none";
-  if (typeof socket !== "undefined" && currentChallengeCode) {
-    socket.emit("cancel_challenge", { code: currentChallengeCode });
+  if (typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected && currentChallengeCode) {
+    onlineSocket.emit("cancel_challenge", { code: currentChallengeCode });
   }
 }
 
@@ -10432,47 +10446,26 @@ function closeChallengeModal() {
   }
 })();
 
-// 2. Déclenche la téléportation vers la partie dès que le joueur est connecté au serveur
+// 2. Déclenche la téléportation vers la partie dès que onlineSocket est connecté
 function checkAndJoinPendingChallenge() {
   const pendingCode = sessionStorage.getItem("pendingChallengeCode");
   const pendingBet = parseInt(sessionStorage.getItem("pendingChallengeBet") || "0", 10);
 
-  if (pendingCode && typeof socket !== "undefined" && socket.connected) {
+  if (pendingCode && typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
     sessionStorage.removeItem("pendingChallengeCode");
     sessionStorage.removeItem("pendingChallengeBet");
-    socket.emit("join_challenge", {
+    onlineSocket.emit("join_challenge", {
       code: pendingCode,
       bet: pendingBet
     });
   }
 }
 
-// Vérifie au chargement ET à chaque nouvelle connexion (compte ou invité)
-if (typeof socket !== "undefined") {
-  socket.on("connect", () => {
-    setTimeout(checkAndJoinPendingChallenge, 400);
-  });
-
-  socket.on("challenge_error", (msg) => {
-    alert(msg);
-    const modal = document.getElementById("challenge-friend-modal");
-    if (modal) modal.style.display = "none";
-  });
-
-  socket.on("challenge_started", () => {
-    const modal = document.getElementById("challenge-friend-modal");
-    if (modal) modal.style.display = "none";
-  });
-}
-
-// Sécurité supplémentaire : vérifie toutes les secondes si un défi est en attente après connexion
 setInterval(() => {
-  if (sessionStorage.getItem("pendingChallengeCode") && typeof socket !== "undefined" && socket.connected) {
+  if (sessionStorage.getItem("pendingChallengeCode") && typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
     checkAndJoinPendingChallenge();
   }
-}, 1000);
-
-
+}, 800);
 
 function copyChallengeLink() {
   const input = document.getElementById("challenge-invite-link");
@@ -10481,12 +10474,12 @@ function copyChallengeLink() {
   const feedback = document.getElementById("copy-feedback");
   feedback.textContent = "✅ Lien copié ! Envoie-le à ton ami.";
   feedback.style.color = "#4ade80";
-  
   const lang = localStorage.getItem("unoChessLang") || "fr";
   if (lang !== "fr" && typeof translatePage === "function") {
     translatePage(lang);
   }
 }
+
 
 
 </script>
