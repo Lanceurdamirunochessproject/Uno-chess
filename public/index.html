@@ -10313,19 +10313,48 @@ new MutationObserver(() => translatePage(localStorage.getItem("unoChessLang") ||
  let selectedChallengeBet = 0;
 let currentChallengeCode = "";
 
+let selectedChallengeBet = 0;
+let currentChallengeCode = "";
+
 function openChallengeModal() {
+  if (selectedChallengeBet > 0 && (!currentUser || (currentUser.kilo || 0) < selectedChallengeBet)) {
+    alert("Tu n'as pas assez de KILO pour cette mise !");
+    return;
+  }
   currentChallengeCode = Math.random().toString(36).substring(2, 10);
   selectedChallengeBet = 0;
   const modal = document.getElementById("challenge-friend-modal");
   if (modal) {
     modal.style.display = "flex";
     updateChallengeUI();
+    emitCreateChallenge();
   }
 }
 
 function setChallengeKilo(amount) {
+  if (amount > 0) {
+    if (!currentUser) {
+      alert("Connecte-toi pour miser des KILO !");
+      return;
+    }
+    if ((currentUser.kilo || 0) < amount) {
+      alert("Tu n'as pas assez de KILO pour miser " + amount + " KILO !");
+      return;
+    }
+  }
   selectedChallengeBet = amount;
   updateChallengeUI();
+  emitCreateChallenge();
+}
+
+function emitCreateChallenge() {
+  if (typeof socket !== "undefined") {
+    socket.emit("create_challenge", {
+      code: currentChallengeCode,
+      bet: selectedChallengeBet,
+      username: currentUser ? currentUser.username : "Invité"
+    });
+  }
 }
 
 function updateChallengeUI() {
@@ -10344,6 +10373,48 @@ function updateChallengeUI() {
   }
 }
 
+function closeChallengeModal() {
+  const modal = document.getElementById("challenge-friend-modal");
+  if (modal) modal.style.display = "none";
+  if (typeof socket !== "undefined" && currentChallengeCode) {
+    socket.emit("cancel_challenge", { code: currentChallengeCode });
+  }
+}
+
+// Détection automatique quand un ami ouvre le lien d'invitation
+window.addEventListener("load", () => {
+  const params = new URLSearchParams(window.location.search);
+  const challengeCode = params.get("challenge");
+  const betAmount = parseInt(params.get("kilo") || "0", 10);
+
+  if (challengeCode && typeof socket !== "undefined") {
+    // Nettoie l'URL pour ne pas relancer le défi si on rafraîchit
+    window.history.replaceState({}, document.title, "/");
+    setTimeout(() => {
+      socket.emit("join_challenge", {
+        code: challengeCode,
+        bet: betAmount,
+        username: currentUser ? currentUser.username : "Invité"
+      });
+    }, 600);
+  }
+});
+
+// Écoute des réponses du serveur pour le défi
+if (typeof socket !== "undefined") {
+  socket.on("challenge_error", (msg) => {
+    alert(msg);
+    const modal = document.getElementById("challenge-friend-modal");
+    if (modal) modal.style.display = "none";
+  });
+
+  socket.on("challenge_started", () => {
+    const modal = document.getElementById("challenge-friend-modal");
+    if (modal) modal.style.display = "none";
+  });
+}
+
+
 function copyChallengeLink() {
   const input = document.getElementById("challenge-invite-link");
   input.select();
@@ -10358,10 +10429,7 @@ function copyChallengeLink() {
   }
 }
 
-function closeChallengeModal() {
-  const modal = document.getElementById("challenge-friend-modal");
-  if (modal) modal.style.display = "none";
-}
+
 </script>
 </body>
 </html>
