@@ -2342,6 +2342,12 @@ async function finishOnlineMatch(room, match, winnerId) {
 
       return;
     }
+      if (match.challengeBet && match.challengeBet > 0 && winnerId && !match.hasGuest) {
+    const loserId = String(winnerId) === String(match.whiteUser) ? match.blackUser : match.whiteUser;
+    await pool.query("UPDATE users SET kilo = GREATEST(0, kilo - $1) WHERE id = $2", [match.challengeBet, loserId]);
+    await pool.query("UPDATE users SET kilo = kilo + $1 WHERE id = $2", [match.challengeBet, winnerId]);
+  }
+
 
     if (winnerId === null) {
       await finishDraw(match.id, history);
@@ -2885,6 +2891,126 @@ socket.on("get-friends-data", async () => {
     socket.emit("friend-request-error", "Impossible de charger les amis.");
   }
 });
+  // --- GESTION DES DÉFIS DIRECTS PAR LIEN ---
+  if (!global.activeChallenges) global.activeChallenges = {};
+
+  socket.on("create_challenge", ({ code, bet, username }) => {
+    if (!code) return;
+    global.activeChallenges[code] = {
+      creatorId: socket.id,
+      creatorUserId: userId,
+      creatorIsGuest: socket.data.isGuest,
+      creatorName: username || "Joueur 1",
+      bet: Number(bet) || 0,
+      createdAt: Date.now()
+    };
+  });
+
+  socket.on("cancel_challenge", ({ code }) => {
+    if (code && global.activeChallenges[code]) {
+      delete global.activeChallenges[code];
+    }
+  });
+
+  socket.on("join_challenge", async ({ code }) => {
+    try {
+      const challenge = global.activeChallenges[code];
+      if (!challenge) {
+        socket.emit("challenge_error", "Ce lien de défi a expiré ou n'existe plus.");
+        return;
+      }
+      if (challenge.creatorId === socket.id || String(challenge.creatorUserId) === String(userId)) {
+        socket.emit("challenge_error", "Tu ne peux pas rejoindre ton propre lien de défi !");
+        return;
+      }
+
+      const creatorSocket = io.sockets.sockets.get(challenge.creatorId);
+      if (!creatorSocket || !creatorSocket.connected) {
+        delete global.activeChallenges[code];
+        socket.emit("challenge_error", "Le créateur du défi s'est déconnecté.");
+        return;
+      }
+
+      const bet = Number(challenge.bet) || 0;
+      const hasGuest = challenge.creatorIsGuest || socket.data.isGuest;
+
+      if (bet > 0) {
+        if (hasGuest) {
+          socket.emit("challenge_error", "Les invités ne peuvent pas rejoindre un défi avec mise en KILO.");
+          return;
+        }
+        // Vérifier que les deux joueurs ont assez de KILO
+        const res1 = await pool.query("SELECT kilo FROM users WHERE id = $1", [challenge.creatorUserId]);
+        const res2 = await pool.query("SELECT kilo FROM users WHERE id = $1", [userId]);
+        const kilo1 = res1.rows[0]?.kilo || 0;
+        const kilo2 = res2.rows[0]?.kilo || 0;
+
+        if (kilo1 < bet) {
+          delete global.activeChallenges[code];
+          socket.emit("challenge_error", "Le créateur du défi n'a plus assez de KILO.");
+          return;
+        }
+        if (kilo2 < bet) {
+          socket.emit("challenge_error", `Tu n'as pas assez de KILO pour accepter ce défi (${bet} KILO requis).`);
+          return;
+        }
+      }
+
+      delete global.activeChallenges[code];
+
+      creatorSocket.emit("challenge_started");
+      socket.emit("challenge_started");
+
+      let matchId;
+      if (!hasGuest) {
+        const result = await pool.query(
+          `INSERT INTO matches (player1, player2, status, mode)
+           VALUES ($1, $2, 'pending', 'classical')
+           RETURNING id`,
+          [challenge.creatorUserId, userId]
+        );
+        matchId = result.rows[0].id;
+      } else {
+        matchId = "guest_" + crypto.randomBytes(12).toString("hex");
+      }
+
+      const room = "uno-chess-" + matchId;
+      const creatorIsWhite = Math.random() < 0.5;
+      const whiteUserId = creatorIsWhite ? challenge.creatorUserId : userId;
+      const blackUserId = creatorIsWhite ? userId : challenge.creatorUserId;
+      const whiteSocket = creatorIsWhite ? creatorSocket : socket;
+      const blackSocket = creatorIsWhite ? socket : creatorSocket;
+
+      const match = createMatchState(matchId, whiteUserId, blackUserId, "classical");
+      match.hasGuest = hasGuest;
+      match.players = [whiteSocket.id, blackSocket.id];
+      match.challengeBet = bet; // On mémorise la mise en KILO pour la fin de la partie
+
+      activeRooms.set(room, match);
+
+      whiteSocket.join(room);
+      blackSocket.join(room);
+
+      whiteSocket.emit("game-found", {
+        room,
+        color: "white",
+        mode: "classical"
+      });
+
+      blackSocket.emit("game-found", {
+        room,
+        color: "black",
+        mode: "classical"
+      });
+
+      sendStates(room, match);
+    } catch (error) {
+      console.error("Erreur join_challenge :", error);
+      socket.emit("challenge_error", "Impossible de démarrer le défi.");
+    }
+  });
+
+
 
 // ENVOYER UNE DEMANDE D'AMI
 socket.on("send-friend-request", async (targetId) => {
