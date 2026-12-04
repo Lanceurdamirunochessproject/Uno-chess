@@ -10315,19 +10315,26 @@ let selectedChallengeBet = 0;
 let currentChallengeCode = "";
 
 function openChallengeModal() {
-  if (selectedChallengeBet > 0 && (!currentUser || (currentUser.kilo || 0) < selectedChallengeBet)) {
-    alert("Tu n'as pas assez de KILO pour cette mise !");
+  const modal = document.getElementById("challenge-friend-modal");
+  if (!modal) {
+    alert("Erreur : la fenêtre challenge-friend-modal est manquante dans le HTML !");
     return;
   }
+  // Ferme le menu "JOUER" s'il est ouvert
+  const playMenu = document.getElementById("play-menu");
+  if (playMenu) playMenu.style.display = "none";
+
+  // Déplace la fenêtre tout devant
+  document.body.appendChild(modal);
+  modal.style.zIndex = "2147483647";
+  modal.style.display = "flex";
+
   currentChallengeCode = Math.random().toString(36).substring(2, 10);
   selectedChallengeBet = 0;
-  const modal = document.getElementById("challenge-friend-modal");
-  if (modal) {
-    modal.style.display = "flex";
-    updateChallengeUI();
-    emitCreateChallenge();
-  }
+  updateChallengeUI();
+  emitCreateChallenge();
 }
+
 
 function setChallengeKilo(amount) {
   if (amount > 0) {
