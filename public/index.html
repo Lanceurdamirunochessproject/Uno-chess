@@ -10420,27 +10420,39 @@ function closeChallengeModal() {
   }
 }
 
-// Détection automatique quand un ami ouvre le lien d'invitation
-window.addEventListener("load", () => {
+// 1. Mémorise le défi dès l'ouverture du lien (même avant de se connecter)
+(function saveChallengeFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const challengeCode = params.get("challenge");
-  const betAmount = parseInt(params.get("kilo") || "0", 10);
-
-  if (challengeCode && typeof socket !== "undefined") {
-    // Nettoie l'URL pour ne pas relancer le défi si on rafraîchit
+  const code = params.get("challenge");
+  const bet = params.get("kilo") || "0";
+  if (code) {
+    sessionStorage.setItem("pendingChallengeCode", code);
+    sessionStorage.setItem("pendingChallengeBet", bet);
     window.history.replaceState({}, document.title, "/");
-    setTimeout(() => {
-      socket.emit("join_challenge", {
-        code: challengeCode,
-        bet: betAmount,
-        username: currentUser ? currentUser.username : "Invité"
-      });
-    }, 600);
   }
-});
+})();
 
-// Écoute des réponses du serveur pour le défi
+// 2. Déclenche la téléportation vers la partie dès que le joueur est connecté au serveur
+function checkAndJoinPendingChallenge() {
+  const pendingCode = sessionStorage.getItem("pendingChallengeCode");
+  const pendingBet = parseInt(sessionStorage.getItem("pendingChallengeBet") || "0", 10);
+
+  if (pendingCode && typeof socket !== "undefined" && socket.connected) {
+    sessionStorage.removeItem("pendingChallengeCode");
+    sessionStorage.removeItem("pendingChallengeBet");
+    socket.emit("join_challenge", {
+      code: pendingCode,
+      bet: pendingBet
+    });
+  }
+}
+
+// Vérifie au chargement ET à chaque nouvelle connexion (compte ou invité)
 if (typeof socket !== "undefined") {
+  socket.on("connect", () => {
+    setTimeout(checkAndJoinPendingChallenge, 400);
+  });
+
   socket.on("challenge_error", (msg) => {
     alert(msg);
     const modal = document.getElementById("challenge-friend-modal");
@@ -10452,6 +10464,14 @@ if (typeof socket !== "undefined") {
     if (modal) modal.style.display = "none";
   });
 }
+
+// Sécurité supplémentaire : vérifie toutes les secondes si un défi est en attente après connexion
+setInterval(() => {
+  if (sessionStorage.getItem("pendingChallengeCode") && typeof socket !== "undefined" && socket.connected) {
+    checkAndJoinPendingChallenge();
+  }
+}, 1000);
+
 
 
 function copyChallengeLink() {
