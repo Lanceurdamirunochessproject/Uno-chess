@@ -9733,6 +9733,11 @@ updateGameModeButtons();
     "👥 Amis": "👥 Friends",
     "👤 Profil": "👤 Profile",
     "🌐 JOUER EN LIGNE": "🌐 PLAY ONLINE",
+       "⚔️ Défier un joueur": "⚔️ Challenge a player",
+    "Défier un joueur": "Challenge a player",
+    "Illimité": "Unlimited",
+    "Mise :": "Wager:",
+    "Amical": "Casual",
     "🤖 JOUER CONTRE DES BOTS": "🤖 PLAY VS BOTS",
     "🎓 JOUER CONTRE UN COACH": "🎓 PLAY VS COACH",
     "💡 Règles rapides": "💡 Quick Rules",
@@ -9765,6 +9770,11 @@ updateGameModeButtons();
     "👥 Amis": "👥 Amigos",
     "👤 Profil": "👤 Perfil",
     "🌐 JOUER EN LIGNE": "🌐 JUGAR EN LÍNEA",
+       "⚔️ Défier un joueur": "⚔️ Desafiar a un jugador",
+    "Défier un joueur": "Desafiar a un jugador",
+    "Illimité": "Ilimitado",
+    "Mise :": "Apuesta:",
+    "Amical": "Amistoso",
        "⚔️ DÉFI": "⚔️ DESAFÍO",
     "Défier un joueur": "Desafiar a un jugador",
     "Défi Direct UNO.CHESS": "Desafío Directo UNO.CHESS",
@@ -9810,6 +9820,11 @@ updateGameModeButtons();
     "👥 Amis": "👥 الأصدقاء",
     "👤 Profil": "👤 الملف الشخصي",
     "🌐 JOUER EN LIGNE": "🌐 العب أونلاين",
+       "⚔️ Défier un joueur": "⚔️ تحدي لاعب",
+    "Défier un joueur": "تحدي لاعب",
+    "Illimité": "غير محدود",
+    "Mise :": "الرهان:",
+    "Amical": "ودي",
        "⚔️ DÉFI": "⚔️ تحدي",
     "Défier un joueur": "تحدي لاعب",
     "Défi Direct UNO.CHESS": "تحدي مباشر UNO.CHESS",
@@ -10366,17 +10381,36 @@ function updateChallengeUI() {
   const baseUrl = window.location.origin;
   const fullLink = `${baseUrl}/?challenge=${currentChallengeCode}&kilo=${selectedChallengeBet}`;
   
-  document.getElementById("challenge-invite-link").value = fullLink;
-  document.getElementById("challenge-qr-img").src = `https://qrserver.com{encodeURIComponent(fullLink)}`;
+  const linkInput = document.getElementById("challenge-invite-link");
+  if (linkInput) linkInput.value = fullLink;
+
+  const qrBox = document.getElementById("challenge-qr-box");
+  if (qrBox) {
+    qrBox.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrBox, {
+        text: fullLink,
+        width: 139,
+        height: 139,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
   
-  document.getElementById("challenge-summary-text").textContent = `Illimité • Mise : ${selectedChallengeBet} KILO`;
-  document.getElementById("challenge-type-label").textContent = selectedChallengeBet > 0 ? "Classé (Enjeu)" : "Amical";
+  const summaryEl = document.getElementById("challenge-summary-text");
+  if (summaryEl) summaryEl.textContent = `Illimité • Mise : ${selectedChallengeBet} KILO`;
+
+  const typeEl = document.getElementById("challenge-type-label");
+  if (typeEl) typeEl.textContent = selectedChallengeBet > 0 ? "Classé (Enjeu)" : "Amical";
   
   const lang = localStorage.getItem("unoChessLang") || "fr";
   if (lang !== "fr" && typeof translatePage === "function") {
     translatePage(lang);
   }
 }
+
 
 function closeChallengeModal() {
   const modal = document.getElementById("challenge-friend-modal");
@@ -10489,7 +10523,7 @@ function copyChallengeLink() {
 
       <div style="background:#262421; border:1px solid #3f3d39; border-radius:12px; padding:26px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
         <div style="font-size:18px; font-weight:bold; color:#ffffff; line-height:1.5;">Ou laissez votre adversaire scanner ce code QR</div>
-        <img id="challenge-qr-img" alt="QR Code" style="width:155px; height:155px; background:white; padding:8px; border-radius:10px; flex-shrink:0;">
+        <div id="challenge-qr-box" style="width:155px; height:155px; background:white; padding:8px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"></div>
       </div>
     </div>
 
@@ -10502,5 +10536,6 @@ function copyChallengeLink() {
 
   </div>
 </div>
+ <script src="https://cloudflare.com"></script>
 </body>
 </html>
