@@ -6680,41 +6680,25 @@ content.querySelectorAll("[data-interface]").forEach(button => {
 } else if (tab === "🌐 Langue") {
   description.textContent = "Choisis la langue d'affichage de UNO.CHESS.";
   content.style.display = "block";
+  const currentLang = localStorage.getItem("unoChessLang") || "fr";
   content.innerHTML = `
     <div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:16px;">
-      <h3 style="margin-top:0;color:#facc15;">🌐 Traduction automatique (Google Traduction)</h3>
+      <h3 style="margin-top:0;color:#facc15;">🌐 Langue de l'interface</h3>
       <p style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
-        Sélectionne ta langue ci-dessous pour traduire instantanément tous les menus, boutons et analyses du jeu :
+        Sélectionne ta langue ci-dessous pour traduire instantanément l'interface du jeu :
       </p>
       <select id="custom-language-select" style="width:100%;padding:12px;border-radius:8px;background:#1f2937;color:white;border:1px solid #4b5563;font-size:15px;font-weight:bold;cursor:pointer;">
-        <option value="fr">🇫🇷 Français</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="ar">🇸🇦 العربية (Arabe)</option>
-        <option value="pt">🇵🇹 Português</option>
-        <option value="de">🇩🇪 Deutsch</option>
-        <option value="it">🇮🇹 Italiano</option>
-        <option value="ru">🇷🇺 Русский</option>
-        <option value="tr">🇹🇷 Türkçe</option>
-        <option value="zh-CN">🇨🇳 中文 (Chinois)</option>
-        <option value="ja">🇯🇵 日本語 (Japonais)</option>
-        <option value="ko">🇰🇷 한국어 (Coréen)</option>
+        <option value="fr" ${currentLang === "fr" ? "selected" : ""}>🇫🇷 Français</option>
+        <option value="en" ${currentLang === "en" ? "selected" : ""}>🇬🇧 English</option>
+        <option value="es" ${currentLang === "es" ? "selected" : ""}>🇪🇸 Español</option>
+        <option value="ar" ${currentLang === "ar" ? "selected" : ""}>🇸🇦 العربية (Arabe)</option>
       </select>
     </div>
   `;
   const select = content.querySelector("#custom-language-select");
-  const googleCombo = document.querySelector(".goog-te-combo");
-  if (googleCombo && googleCombo.value) {
-    select.value = googleCombo.value;
-  }
   select.onchange = () => {
-    const combo = document.querySelector(".goog-te-combo");
-    if (combo) {
-      combo.value = select.value;
-      combo.dispatchEvent(new Event("change"));
-    } else {
-      alert("La traduction est en cours de chargement, réessaie dans 2 secondes.");
-    }
+    localStorage.setItem("unoChessLang", select.value);
+    applyAppLanguage(select.value);
   };
 
   } else if (tab === "Profile") {
@@ -9736,6 +9720,123 @@ document.querySelectorAll(".mode-button").forEach(button => {
 });
 
 updateGameModeButtons();
+ const appTranslations = {
+  en: {
+    "🎓 Académie": "🎓 Academy",
+    "🏆 Classement": "🏆 Leaderboard",
+    "👥 Amis": "👥 Friends",
+    "👤 Profil": "👤 Profile",
+    "🌐 JOUER EN LIGNE": "🌐 PLAY ONLINE",
+    "🤖 JOUER CONTRE DES BOTS": "🤖 PLAY VS BOTS",
+    "🎓 JOUER CONTRE UN COACH": "🎓 PLAY VS COACH",
+    "💡 Règles rapides": "💡 Quick Rules",
+    "Le code couleur des pièces": "Piece color code",
+    "Rouge : Tour / Dame": "Red: Rook / Queen",
+    "Bleu : Cavalier": "Blue: Knight",
+    "Vert : Fou": "Green: Bishop",
+    "Jaune : Pion": "Yellow: Pawn",
+    "Joker : Tout": "Wild: Any piece",
+    "🏆 Top 3 Classement KILO": "🏆 Top 3 KILO Leaderboard",
+    "📣 Dernière mise à jour": "📣 Latest Update",
+    "Fond d'écran ajouté ! 🎨": "Wallpaper added! 🎨",
+    "Profitez de la nouvelle interface visuelle de UNO.CHESS !": "Enjoy the new visual interface of UNO.CHESS!",
+    "SE CONNECTER": "LOG IN",
+    "CRÉER UN COMPTE": "SIGN UP",
+    "🎮 JOUER EN INVITÉ": "🎮 PLAY AS GUEST",
+    "DÉCONNEXION": "LOG OUT",
+    "PIOCHER": "DRAW CARD",
+    "TES CARTES": "YOUR CARDS",
+    "← QUITTER LA PARTIE": "← LEAVE GAME",
+    "ENVOYER": "SEND",
+    "Abandonner": "Resign",
+    "Nulle": "Draw",
+    "▶ COMMENCER LA PARTIE": "▶ START GAME",
+    "← RETOUR": "← BACK"
+  },
+  es: {
+    "🎓 Académie": "🎓 Academia",
+    "🏆 Classement": "🏆 Clasificación",
+    "👥 Amis": "👥 Amigos",
+    "👤 Profil": "👤 Perfil",
+    "🌐 JOUER EN LIGNE": "🌐 JUGAR EN LÍNEA",
+    "🤖 JOUER CONTRE DES BOTS": "🤖 JUGAR CONTRA BOTS",
+    "🎓 JOUER CONTRE UN COACH": "🎓 JUGAR CONTRA ENTRENADOR",
+    "💡 Règles rapides": "💡 Reglas rápidas",
+    "Le code couleur des pièces": "Código de color de piezas",
+    "Rouge : Tour / Dame": "Rojo: Torre / Dama",
+    "Bleu : Cavalier": "Azul: Caballo",
+    "Vert : Fou": "Verde: Alfil",
+    "Jaune : Pion": "Amarillo: Peón",
+    "Joker : Tout": "Comodín: Todas",
+    "🏆 Top 3 Classement KILO": "🏆 Top 3 Clasificación KILO",
+    "📣 Dernière mise à jour": "📣 Última actualización",
+    "SE CONNECTER": "INICIAR SESIÓN",
+    "CRÉER UN COMPTE": "CREAR CUENTA",
+    "🎮 JOUER EN INVITÉ": "🎮 JUGAR COMO INVITADO",
+    "DÉCONNEXION": "CERRAR SESIÓN",
+    "PIOCHER": "ROBAR CARTA",
+    "TES CARTES": "TUS CARTAS",
+    "← QUITTER LA PARTIE": "← SALIR",
+    "ENVOYER": "ENVIAR",
+    "Abandonner": "Rendirse",
+    "Nulle": "Tablas",
+    "▶ COMMENCER LA PARTIE": "▶ EMPEZAR PARTIDA",
+    "← RETOUR": "← VOLVER"
+  },
+  ar: {
+    "🎓 Académie": "🎓 الأكاديمية",
+    "🏆 Classement": "🏆 التصنيف",
+    "👥 Amis": "👥 الأصدقاء",
+    "👤 Profil": "👤 الملف الشخصي",
+    "🌐 JOUER EN LIGNE": "🌐 العب أونلاين",
+    "🤖 JOUER CONTRE DES BOTS": "🤖 العب ضد البوت",
+    "🎓 JOUER CONTRE UN COACH": "🎓 العب ضد مدرب",
+    "💡 Règles rapides": "💡 قواعد سريعة",
+    "Le code couleur des pièces": "رمز ألوان القطع",
+    "Rouge : Tour / Dame": "أحمر: رخ / وزير",
+    "Bleu : Cavalier": "أزرق: حصان",
+    "Vert : Fou": "أخضر: فيل",
+    "Jaune : Pion": "أصفر: بيدق",
+    "Joker : Tout": "جوكر: جميع القطع",
+    "🏆 Top 3 Classement KILO": "🏆 أفضل 3 في تصنيف KILO",
+    "📣 Dernière mise à jour": "📣 آخر تحديث",
+    "SE CONNECTER": "تسجيل الدخول",
+    "CRÉER UN COMPTE": "إنشاء حساب",
+    "🎮 JOUER EN INVITÉ": "🎮 العب كضيف",
+    "DÉCONNEXION": "تسجيل الخروج",
+    "PIOCHER": "اسحب بطاقة",
+    "TES CARTES": "بطاقاتك",
+    "← QUITTER LA PARTIE": "← مغادرة اللعبة",
+    "ENVOYER": "إرسال",
+    "Abandonner": "استسلام",
+    "Nulle": "تعادل",
+    "▶ COMMENCER LA PARTIE": "▶ ابدأ المباراة",
+    "← RETOUR": "← رجوع"
+  }
+};
+
+function applyAppLanguage(lang) {
+  if (lang === "fr") {
+    location.reload();
+    return;
+  }
+  const dict = appTranslations[lang];
+  if (!dict) return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const trimmed = node.nodeValue.trim();
+    if (dict[trimmed]) {
+      node.nodeValue = node.nodeValue.replace(trimmed, dict[trimmed]);
+    }
+  }
+}
+
+const savedLang = localStorage.getItem("unoChessLang");
+if (savedLang && savedLang !== "fr") {
+  setTimeout(() => applyAppLanguage(savedLang), 200);
+}
+
 </script>
 <div id="dm-panel" style="
   display:none;
@@ -9904,20 +10005,5 @@ height:min(600px,80vh);
     display: none !important;
   }
 </style>
-<div id="google_translate_element" style="display:none;"></div>
-<script>
-function googleTranslateElementInit() {
-  new google.translate.TranslateElement(
-    {
-      pageLanguage: 'fr',
-      includedLanguages: 'fr,en,es,ar,pt,de,it,ru,tr,zh-CN,ja,ko',
-      autoDisplay: false
-    },
-    'google_translate_element'
-  );
-}
-</script>
-<script src="https://google.com"></script>
 </body>
 </html>
-
