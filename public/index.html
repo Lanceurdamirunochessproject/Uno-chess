@@ -1887,31 +1887,12 @@ onclick="loginAccount()"
  <h1 style="color:#a78bfa;">👥 CENTRE D'AMIS</h1>
  <p style="color:#9ca3af;">Retrouve tes amis et rencontre de nouveaux joueurs.</p>
 
- <div style="display:flex;gap:12px;flex-wrap:wrap;margin:25px 0;">
-  <button onclick="showFriendsTab('friends')" id="friends-tab-button">
-   👥 FRIENDS
-  </button>
-  <button onclick="showFriendsTab('requests')" id="requests-tab-button">
-   📩 REQUESTS
-  </button>
- </div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:25px 0;">
+  <button onclick="showFriendsTab('friends')" id="friends-tab-button"> 👥 AMIS </button>
+  <button onclick="showFriendsTab('requests')" id="requests-tab-button"> 📩 DEMANDES </button>
+</div>
+<input id="friends-search" type="text" placeholder="🔎 Rechercher un ami..." oninput="renderFriendsPanel()" style=" width:100%; padding:16px; background:#1f2937; color:white; border:1px solid #475569; border-radius:10px; font-size:16px; margin-bottom:20px; " >
 
- <input
-  id="friends-search"
-  type="text"
-  placeholder="🔎 Search Friends..."
-  oninput="renderFriendsPanel()"
-  style="
-   width:100%;
-   padding:16px;
-   background:#1f2937;
-   color:white;
-   border:1px solid #475569;
-   border-radius:10px;
-   font-size:16px;
-   margin-bottom:20px;
-  "
- >
 
  <div id="friends-content">
   <p style="color:#9ca3af;">Chargement des amis...</p>
@@ -2935,23 +2916,15 @@ padding:10px;
     </p>
   </main>
 
-  <aside id="bot-selector-panel" class="game-side" style="display:none;background:#1f2937;padding:14px;border-radius:12px;border:1px solid #374151;margin-bottom:10px;">
-    <h3 style="color:#facc15;margin-top:0;">⚡ CHOOSE YOUR BOT</h3>
-    <div id="levels" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;">
-      <button class="level easy" onclick="selectLevel('easy')">
-        🟢 EASY<small>300 KILO</small>
-      </button>
-      <button class="level medium selected" onclick="selectLevel('medium')">
-        🟡 MEDIUM<small>1 200 KILO</small>
-      </button>
-      <button class="level hard" onclick="selectLevel('hard')">
-        🔴 HARD<small>2 100 KILO</small>
-      </button>
-      <button class="level savage" onclick="selectLevel('savage')">
-        🟣 SAVAGE<small>3 000 KILO</small>
-      </button>
-    </div>
-    <p id="level-info" style="color:#93c5fd;font-size:13px;font-weight:bold;">Niveau choisi : MEDIUM — 1 200 KILO</p>
+ <aside id="bot-selector-panel" class="game-side" style="display:none;background:#1f2937;padding:14px;border-radius:12px;border:1px solid #374151;margin-bottom:10px;">
+  <h3 style="color:#facc15;margin-top:0;">⚡ CHOISIS TON BOT</h3>
+  <div id="levels" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;">
+    <button class="level easy" onclick="selectLevel('easy')"> 🟢 FACILE<small>300 KILO</small> </button>
+    <button class="level medium selected" onclick="selectLevel('medium')"> 🟡 MOYEN<small>1 200 KILO</small> </button>
+    <button class="level hard" onclick="selectLevel('hard')"> 🔴 DIFFICILE<small>2 100 KILO</small> </button>
+    <button class="level savage" onclick="selectLevel('savage')"> 🟣 EXTRÊME<small>3 000 KILO</small> </button>
+  </div>
+  <p id="level-info" style="color:#93c5fd;font-size:13px;font-weight:bold;">Niveau choisi : MOYEN — 1 200 KILO</p>
 
     <div id="game-modes" style="display:flex;gap:8px;justify-content:center;margin:10px 0;">
       <button class="mode-button selected" data-mode="classical" style="flex:1;padding:10px 6px;font-size:13px;">
@@ -2998,13 +2971,11 @@ padding:10px;
 
 
 <div id="report">
+  <div class="report-header">
+    <h1>♟ ANALYSE DE PARTIE</h1>
+    <button id="backToGame" onclick="closeReport()"> ← RETOUR À LA PARTIE </button>
+  </div>
 
- <div class="report-header">
-  <h1>♟ UNO.CHESS ANALYSIS</h1>
-  <button id="backToGame" onclick="closeReport()">
-   ← RETOUR À LA PARTIE
-  </button>
- </div>
 
  <div class="report-content">
 
@@ -10147,37 +10118,18 @@ transform:translateY(-50%);
     cursor:pointer;
 ">🔔 NOTIFICATION</button>
 
-<div id="inbox-panel" style="
-  display:none;
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
- width:min(500px,85vw);
-height:min(600px,80vh);
-  background:#111827;
-  border:1px solid #475569;
-  border-radius:16px;
-  color:white;
-  z-index:99999;
-  overflow:hidden;
-  box-shadow:0 15px 60px #0009;
-">
+<div id="inbox-panel" style=" display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(500px,85vw); height:min(600px,80vh); background:#111827; border:1px solid #475569; border-radius:16px; color:white; z-index:99999; overflow:hidden; box-shadow:0 15px 60px #0009; ">
   <div style="background:#1f2937;padding:18px;display:flex;justify-content:space-between;align-items:center;">
-    <h2 style="margin:0;">UNO.CHESS MESSAGES</h2>
+    <h2 style="margin:0;">MESSAGERIE</h2>
     <button onclick="openInbox()" style="padding:8px 14px;">✕</button>
   </div>
-
   <div style="display:flex;height:calc(100% - 65px);">
     <div style="width:230px;min-width:150px;background:#1f2937;padding:15px;">
-      <h3>Inbox</h3>
-      <p>Unread <span id="inbox-unread">0</span></p>
-      <p>Archived</p>
-      <button onclick="openPrivateMessages()" style="width:100%;padding:10px;">
-        + New Message
-      </button>
+      <h3>Boîte de réception</h3>
+      <p>Non lus <span id="inbox-unread">0</span></p>
+      <p>Archivés</p>
+      <button onclick="openPrivateMessages()" style="width:100%;padding:10px;"> + Nouveau message </button>
     </div>
-
     <div id="inbox-list" style="flex:1;padding:15px;overflow-y:auto;">
       <h3>Messages</h3>
       <p>Aucun message pour le moment.</p>
