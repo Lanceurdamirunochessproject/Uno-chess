@@ -10797,8 +10797,11 @@ function renderTournamentsUI() {
   tbody.innerHTML = tournamentsData.map((t, index) => {
     const remMins = Math.max(1, Math.floor((t.endsAt - Date.now()) / 60000));
     const statusText = remMins >= 60 ? `${Math.floor(remMins / 60)} h restantes` : `${remMins} min restantes`;
-    const icon = t.mode === "fatality" ? "🔥" : "⏱️";
+    const icon = t.mode === "fatality" ? "🔥" : "⏱";
     const rowBg = selectedArenaId === t.id ? "#302d29" : (index % 2 === 0 ? "#262421" : "#211f1c");
+    const namesList = Array.isArray(t.playerNames) && t.playerNames.length > 0
+      ? t.playerNames.join(", ")
+      : (Array.isArray(t.leaderboard) && t.leaderboard.length > 0 ? t.leaderboard.map(p => p.username).join(", ") : "Aucun inscrit");
 
     return `
       <tr style="background:${rowBg}; border-bottom:1px solid #302e2b; transition:background 0.15s;">
@@ -10810,9 +10813,14 @@ function renderTournamentsUI() {
         <td style="padding:16px; color:#d1d5db; white-space:nowrap;">${t.timeControlLabel || "10 min"}</td>
         <td style="padding:16px; color:#d1d5db; white-space:nowrap;">${t.durationLabel || "2 h"}</td>
         <td style="padding:16px; color:#9ca3af; white-space:nowrap;">🕒 ${statusText}</td>
-        <td style="padding:16px; color:#d1d5db; white-space:nowrap;">👤 ${t.playerCount}</td>
+        <td style="padding:16px; color:#d1d5db;">
+          <div style="font-weight:bold; white-space:nowrap;">👤 ${t.playerCount}</div>
+          <div style="font-size:12px; color:#a3e635; margin-top:3px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${namesList}">
+            ${namesList}
+          </div>
+        </td>
         <td style="padding:16px; text-align:right;">
-          <button onclick="selectArena('${t.id}')" style="background:#3c3a37; hover:background:#4d4a46; color:white; padding:10px 22px; border-radius:6px; font-weight:bold; font-size:14px; cursor:pointer; border:1px solid #524f4b;">
+          <button onclick="selectArena('${t.id}')" style="background:#3c3a37; color:white; padding:10px 22px; border-radius:6px; font-weight:bold; font-size:14px; cursor:pointer; border:1px solid #524f4b;">
             Rejoindre
           </button>
         </td>
@@ -10841,6 +10849,9 @@ function renderTournamentsUI() {
 
 function selectArena(id) {
   selectedArenaId = id;
+  if (typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
+    onlineSocket.emit("register-tournament", { tournamentId: id });
+  }
   renderTournamentsUI();
   if (arenaTimerInterval) clearInterval(arenaTimerInterval);
   arenaTimerInterval = setInterval(() => {
@@ -10852,6 +10863,7 @@ function selectArena(id) {
     }
   }, 1000);
 }
+
 
 function joinSelectedArena() {
   if (!selectedArenaId || !onlineSocket) return;
