@@ -2840,7 +2840,7 @@ padding:10px;
 
     <div id="opponent-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#262421;padding:8px 12px;border-radius:8px;margin-bottom:8px;">
       <div style="display:flex;align-items:flex-start;gap:12px;text-align:left;">
-        <img id="opponent-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover;background:#3c3a37;flex-shrink:0;">
+        <img id="opponent-clock-avatar"src="https://dicebear.com" alt="Avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover;background:#3c3a37;flex-shrink:0;">
         <div style="display:flex;flex-direction:column;justify-content:center;padding-top:2px;">
           <span id="opponent-clock-name" style="font-weight:bold;font-size:16px;color:white;">Adversaire</span>
           <span id="opponent-clock-kilo" style="font-size:13px;color:#9ca3af;margin-top:2px;"></span>
@@ -2856,7 +2856,7 @@ padding:10px;
 
     <div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#262421;padding:8px 12px;border-radius:8px;margin-top:8px;">
       <div style="display:flex;align-items:flex-start;gap:12px;text-align:left;">
-        <img id="player-clock-avatar" src="https://dicebear.com" alt="Avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover;background:#3c3a37;flex-shrink:0;">
+        <img id="player-clock-avatar"src="https://dicebear.com" alt="Avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover;background:#3c3a37;flex-shrink:0;">
         <div style="display:flex;flex-direction:column;justify-content:center;padding-top:2px;">
           <span id="player-clock-name" style="font-weight:bold;font-size:16px;color:white;">Toi</span>
           <span id="player-clock-kilo" style="font-size:13px;color:#9ca3af;margin-top:2px;"></span>
@@ -5782,7 +5782,7 @@ async function loadMyKiloCharts(){
   const validAvatar =
     user.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(user.avatar)
       ? user.avatar
-      :"https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
+      :"https://" + "https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
 
   avatarImg.src = validAvatar;
   nameSpan.textContent = user.username || "Invité";
@@ -6125,7 +6125,7 @@ function launchGameWithTimeControl() {
     const myAvatar =
       currentUser?.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(currentUser.avatar)
         ? currentUser.avatar
-        : (topLeftImg && topLeftImg.src ? topLeftImg.src : "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS"));
+        : (topLeftImg && topLeftImg.src ? topLeftImg.src :"https://" + "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS")
 
     document.getElementById("player-clock-avatar").src = myAvatar;
 
