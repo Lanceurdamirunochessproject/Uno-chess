@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNO.CHESS</title>
-<link rel="icon" type="image/png" href="/logo.png.png">
+<link rel="icon" type="image/png" href="/logo.png">
 
 <style>
  @keyframes zoubirCardAppear {
@@ -1293,6 +1293,13 @@ z-index: 2147483647 !important;
 </style>
 <style>
   #player-profile-menu, #ban-page, #friends-menu, #leaderboard-menu, #messages-menu, #settings-menu, #academy-menu, #challenge-friend-modal {
+    display: none;
+  }
+</style>
+ <style>
+  #player-profile-menu, #ban-page, #friends-menu, #leaderboard-menu,
+  #messages-menu, #settings-menu, #rules-coach-panel, #challenge-friend-modal,
+  #play-menu, #time-control-menu {
     display: none;
   }
 </style>
@@ -2645,7 +2652,7 @@ padding:10px;
     backdrop-filter: blur(8px);
   ">
     <div style="display: flex; align-items: center; gap: 12px;">
-      <img src="/logo.png.png" alt="UNO.CHESS" style="width: 46px; height: 46px; object-fit: contain;">
+      <img src="/logo.png" alt="UNO.CHESS" style="width: 46px; height: 46px; object-fit: contain;">
       <span style="font-size: 24px; font-weight: 900; color: #facc15; letter-spacing: 1px;">UNO.CHESS</span>
     </div>
 
@@ -2685,7 +2692,7 @@ padding:10px;
     padding: 25px 16px;
     text-align: center;
   ">
-   <img src="/logo.png.png" alt="Logo UNO.CHESS" style="
+   <img src="/logo.png" alt="Logo UNO.CHESS" style="
       width: 155px;
       height: 155px;
       object-fit: contain;
@@ -7225,6 +7232,8 @@ async function searchPlayer() {
  
 async function updatePlayerAdminActions(player) {
   const adminBox = document.getElementById("player-admin-actions");
+  if (!adminBox) return;
+
   const banButton = document.getElementById("player-ban-button");
   const unbanButton = document.getElementById("player-unban-button");
   const promoteBtn = document.getElementById("btn-promote-admin");
@@ -7232,14 +7241,18 @@ async function updatePlayerAdminActions(player) {
   const roleText = document.getElementById("player-current-role-text");
   const status = document.getElementById("player-ban-status");
 
-  if (!adminBox) return;
-
   const myRole = currentUser?.role || "joueur";
   const isOwner = myRole === "proprietaire";
   const isAdmin = myRole === "admin" || isOwner;
 
-  // Un joueur normal ne voit rien
-  if (!isAdmin || Number(player.id) === Number(currentUser?.id)) {
+  // Supprime complètement le panneau du code HTML si l'utilisateur est un simple joueur
+  if (!isAdmin) {
+    if (currentUser) adminBox.remove();
+    return;
+  }
+
+  // Cache le panneau si tu regardes ton propre profil
+  if (Number(player.id) === Number(currentUser?.id)) {
     adminBox.style.display = "none";
     return;
   }
@@ -7293,6 +7306,7 @@ async function updatePlayerAdminActions(player) {
     console.error("Erreur statut BAN :", error);
   }
 }
+
 
 async function changePlayerRole(newRole) {
   if (!selectedPlayer) return;
@@ -9888,6 +9902,12 @@ updateGameModeButtons();
         "← RETOUR": "← BACK",
     "⚡ JOUER MAINTENANT": "⚡ PLAY NOW",
     "🎓 Découvrir en 30s": "🎓 Learn in 30s",
+       "CHOISIS TON BOT": "CHOOSE YOUR BOT",
+    "AMIS": "FRIENDS",
+    "DEMANDES": "REQUESTS",
+    "Boîte de réception": "Inbox",
+    "+ Nouveau message": "+ New Message",
+    "Retour à la boîte de réception": "Back to Inbox",
   },
   es: {
     "🎓 Académie": "🎓 Academia",
@@ -10016,6 +10036,7 @@ const savedLang = localStorage.getItem("unoChessLang");
 if (savedLang && savedLang !== "fr") {
   setTimeout(() => applyAppLanguage(savedLang), 200);
 }
+
 
 </script>
 <div id="dm-panel" style="
