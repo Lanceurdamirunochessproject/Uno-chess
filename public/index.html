@@ -10386,12 +10386,17 @@ function translatePage(lang) {
 }
 
 const currentLang = localStorage.getItem("unoChessLang") || "fr";
-translatePage(currentLang);
-new MutationObserver(() => translatePage(localStorage.getItem("unoChessLang") || "fr")).observe(document.body, {
-  childList: true,
-  subtree: true,
-  characterData: true
+let translateTimeout = null;
+const observer = new MutationObserver(() => {
+  if (translateTimeout) return;
+  translateTimeout = setTimeout(() => {
+    translateTimeout = null;
+    observer.disconnect();
+    translatePage(localStorage.getItem("unoChessLang") || "fr");
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, 150);
 });
+observer.observe(document.body, { childList: true, subtree: true });
 
 let selectedChallengeBet = 0;
 let currentChallengeCode = "";
