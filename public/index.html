@@ -10706,7 +10706,7 @@ function purgeAdminDomIfNotAuthorized() {
 }
 
 setTimeout(purgeAdminDomIfNotAuthorized, 1500);
- let tournamentsData = [];
+ window.tournamentsData = [];
 let selectedArenaId = null;
 let arenaTimerInterval = null;
 
@@ -10958,5 +10958,50 @@ setInterval(() => {
 
   </div>
 </div>
+ <script>
+window.openTournaments = function() {
+  if (!window.currentUser && typeof currentUser === "undefined") {
+    alert("Connecte-toi avec un compte pour accéder aux tournois !");
+    return;
+  }
+  const user = typeof currentUser !== "undefined" ? currentUser : window.currentUser;
+  if (!user) {
+    alert("Connecte-toi avec un compte pour accéder aux tournois !");
+    return;
+  }
+  if (user.isGuest) {
+    if (typeof showGuestRestriction === "function") showGuestRestriction("Les tournois");
+    else alert("Les tournois sont réservés aux joueurs inscrits.");
+    return;
+  }
+
+  const playMenu = document.getElementById("play-menu");
+  if (playMenu) playMenu.style.display = "none";
+
+  const modal = document.getElementById("tournaments-modal");
+  if (!modal) return;
+
+  document.body.appendChild(modal);
+  modal.style.setProperty("display", "block", "important");
+  modal.style.zIndex = "2147483647";
+
+  if (!tournamentsData || tournamentsData.length === 0) {
+    tournamentsData = [
+      { id: "arena-classical-rapid-24h", title: "UNO.CHESS 10+0 Rapide • Marathon 24h", mode: "classical", startHour: "09:00", timeControlLabel: "10 min", durationLabel: "24 h", endsAt: Date.now() + 16 * 3600000, playerCount: 0, leaderboard: [] },
+      { id: "arena-fatality-bullet-24h", title: "🔥 Fatality Chaos 1+1 Bullet Festival", mode: "fatality", startHour: "10:00", timeControlLabel: "1 + 1", durationLabel: "24 h", endsAt: Date.now() + 17 * 3600000, playerCount: 0, leaderboard: [] },
+      { id: "arena-classical-blitz-3", title: "3 + 0 Blitz Classical Arena", mode: "classical", startHour: "12:00", timeControlLabel: "3 min", durationLabel: "2 h", endsAt: Date.now() + 42 * 60000, playerCount: 0, leaderboard: [] },
+      { id: "arena-fatality-rapid-10", title: "🔥 10 + 0 Fatality Rapid Arena", mode: "fatality", startHour: "14:00", timeControlLabel: "10 min", durationLabel: "2 h", endsAt: Date.now() + 88 * 60000, playerCount: 0, leaderboard: [] },
+      { id: "arena-classical-rapid-10", title: "10 + 0 Classical Rapid Arena", mode: "classical", startHour: "16:00", timeControlLabel: "10 min", durationLabel: "2 h", endsAt: Date.now() + 115 * 60000, playerCount: 0, leaderboard: [] },
+      { id: "arena-fatality-blitz-5", title: "🔥 5 + 0 Fatality Blitz Explosion", mode: "fatality", startHour: "18:00", timeControlLabel: "5 min", durationLabel: "3 h", endsAt: Date.now() + 150 * 60000, playerCount: 0, leaderboard: [] },
+      { id: "arena-classical-beginner", title: "15 + 10 Rapide (≤1199 KILO) Arène Espoirs", mode: "classical", startHour: "20:00", timeControlLabel: "15 + 10", durationLabel: "3 h", endsAt: Date.now() + 175 * 60000, playerCount: 0, leaderboard: [] },
+      { id: "arena-grand-prix-nocturne", title: "👑 Grand Prix Nocturne UNO.CHESS (Doubles KILO)", mode: "classical", startHour: "22:00", timeControlLabel: "5 + 3", durationLabel: "4 h", endsAt: Date.now() + 230 * 60000, playerCount: 0, leaderboard: [] }
+    ];
+  }
+  renderTournamentsUI();
+  if (typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
+    onlineSocket.emit("get-tournaments");
+  }
+};
+</script>
 </body>
 </html>
