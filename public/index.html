@@ -1311,7 +1311,7 @@ z-index: 2147483647 !important;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
 ">
-  <img id="top-left-avatar" src="https://dicebear.com" alt="Avatar" style="
+ <img id="top-left-avatar" src="https://dicebear.com" alt="Avatar" style="
     width: 36px;
     height: 36px;
     border-radius: 50%;
@@ -1319,6 +1319,7 @@ z-index: 2147483647 !important;
     border: 2px solid #facc15;
     background: #111827;
   ">
+
   <span id="top-left-username" style="
     color: white;
     font-weight: bold;
@@ -5781,7 +5782,7 @@ async function loadMyKiloCharts(){
   const validAvatar =
     user.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(user.avatar)
       ? user.avatar
-      : "https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
+      :"https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
 
   avatarImg.src = validAvatar;
   nameSpan.textContent = user.username || "Invité";
@@ -6127,6 +6128,7 @@ function launchGameWithTimeControl() {
         : (topLeftImg && topLeftImg.src ? topLeftImg.src : "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS"));
 
     document.getElementById("player-clock-avatar").src = myAvatar;
+
     document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
 
     const myKiloEl = document.getElementById("player-clock-kilo");
