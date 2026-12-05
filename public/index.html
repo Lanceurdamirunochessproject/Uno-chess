@@ -10417,6 +10417,14 @@ function openChallengeModal() {
   emitCreateChallenge();
 }
 
+// Maintient le défi actif auprès du serveur tant que la fenêtre est ouverte
+setInterval(() => {
+  const modal = document.getElementById("challenge-friend-modal");
+  if (modal && modal.style.display === "flex" && currentChallengeCode) {
+    emitCreateChallenge();
+  }
+}, 2000);
+
 
 function setChallengeKilo(amount) {
   if (amount > 0) {
