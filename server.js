@@ -2923,6 +2923,7 @@ function getTournamentPayload(t) {
   const leaderboard = [...t.players.entries()]
     .map(([id, p]) => ({ id, ...p }))
     .sort((a, b) => b.points - a.points || b.streak - a.streak);
+  const playerNames = leaderboard.map(p => p.username);
   return {
     id: t.id,
     title: t.title,
@@ -2932,9 +2933,11 @@ function getTournamentPayload(t) {
     durationLabel: t.durationLabel,
     endsAt: t.endsAt,
     playerCount: t.players.size,
+    playerNames,
     leaderboard
   };
 }
+
 
 io.on("connection", async socket => {
   let userId = null;
@@ -3176,6 +3179,18 @@ socket.on("get-friends-data", async () => {
     sendStates(room, match);
     io.emit("tournament-updated", getTournamentPayload(t));
   });
+    socket.on("register-tournament", async ({ tournamentId }) => {
+    if (socket.data.isGuest) return;
+    const t = tournaments.get(tournamentId);
+    if (!t) return;
+    const resUser = await pool.query("SELECT username FROM users WHERE id = $1", [userId]);
+    const username = resUser.rows[0]?.username || "Joueur";
+    if (!t.players.has(userId)) {
+      t.players.set(userId, { username, points: 0, streak: 0, games: 0, searching: false });
+    }
+    io.emit("tournament-updated", getTournamentPayload(t));
+  });
+
 
   socket.on("leave-tournament-queue", ({ tournamentId }) => {
     const t = tournaments.get(tournamentId);
