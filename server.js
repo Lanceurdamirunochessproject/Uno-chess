@@ -2906,7 +2906,7 @@ setInterval(() => {
   for (const t of tournaments.values()) {
     if (Date.now() >= t.endsAt) {
       const ranking = [...t.players.entries()].sort((a, b) => b[1].points - a[1].points);
-      const prizes =;
+      const prizes = new Array(100, 50, 25);
       ranking.slice(0, 3).forEach(([uid, p], idx) => {
         if (p.points > 0) {
           pool.query("UPDATE users SET kilo = kilo + $1 WHERE id = $2", [prizes[idx], uid]).catch(console.error);
