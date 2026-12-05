@@ -10731,8 +10731,18 @@ setInterval(() => {
   }
 }, 1000);
 
+// Nettoie définitivement du DOM les outils d'administration pour les joueurs non-admin
+function purgeAdminDomIfNotAuthorized() {
+  const role = typeof currentUser !== "undefined" && currentUser ? currentUser.role : null;
+  if (role && !["admin", "proprietaire"].includes(role)) {
+    const adminBox = document.getElementById("player-admin-actions");
+    const banPage = document.getElementById("ban-page");
+    if (adminBox) adminBox.remove();
+    if (banPage) banPage.remove();
+  }
+}
 
+setTimeout(purgeAdminDomIfNotAuthorized, 1500);
 </script>
 </body>
 </html>
-
