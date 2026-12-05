@@ -1291,7 +1291,11 @@ z-index: 2147483647 !important;
     display: none;
   }
 </style>
-
+<style>
+  #player-profile-menu, #ban-page, #friends-menu, #leaderboard-menu, #messages-menu, #settings-menu, #academy-menu, #challenge-friend-modal {
+    display: none;
+  }
+</style>
 </head>
 
 <body>
@@ -2700,6 +2704,36 @@ padding:10px;
     ">
       UNO.CHESS
     </h1>
+   <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin: 18px 0 10px;">
+  <button onclick="openPlayMenu()" style="
+    padding: 18px 36px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #090d16;
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(250, 204, 21, 0.45);
+    letter-spacing: 0.5px;
+  ">
+    ⚡ JOUER MAINTENANT
+  </button>
+
+  <button onclick="openRulesCoach()" style="
+    padding: 18px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffffff;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid #475569;
+    border-radius: 14px;
+    cursor: pointer;
+  ">
+    🎓 Découvrir en 30s
+  </button>
+</div>
+
 
     <div style="
       background: #0f172a;
@@ -9852,6 +9886,8 @@ updateGameModeButtons();
     "Nulle": "Draw",
     "▶ COMMENCER LA PARTIE": "▶ START GAME",
     "← RETOUR": "← BACK"
+       "⚡ JOUER MAINTENANT": "⚡ PLAY NOW",
+    "🎓 Découvrir en 30s": "🎓 Learn in 30s",
   },
   es: {
     "🎓 Académie": "🎓 Academia",
@@ -9902,6 +9938,8 @@ updateGameModeButtons();
     "Nulle": "Tablas",
     "▶ COMMENCER LA PARTIE": "▶ EMPEZAR PARTIDA",
     "← RETOUR": "← VOLVER"
+      "⚡ JOUER MAINTENANT": "⚡ JUGAR AHORA",
+    "🎓 Découvrir en 30s": "🎓 Aprende en 30s",
   },
   ar: {
     "🎓 Académie": "🎓 الأكاديمية",
@@ -9952,6 +9990,8 @@ updateGameModeButtons();
     "Nulle": "تعادل",
     "▶ COMMENCER LA PARTIE": "▶ ابدأ المباراة",
     "← RETOUR": "← رجوع"
+       "⚡ JOUER MAINTENANT": "⚡ العب الآن",
+    "🎓 Découvrir en 30s": "🎓 تعلم في 30 ثانية",
   }
 };
 
@@ -10162,6 +10202,19 @@ const translations = {
     "Settings for Accessibility will be added here.": "Les paramètres d'accessibilité seront ajoutés ici.",
     "Cancel": "Annuler",
     "Save": "Enregistrer"
+       "CHOOSE YOUR BOT": "CHOISIS TON BOT",
+    "EASY": "FACILE",
+    "MEDIUM": "MOYEN",
+    "HARD": "DIFFICILE",
+    "SAVAGE": "IMPOSSIBLE",
+    "FRIENDS": "AMIS",
+    "REQUESTS": "DEMANDES",
+    "Search Friends...": "Rechercher un ami...",
+    "Unread": "Non lus",
+    "Archived": "Archivés",
+    "+ New Message": "+ Nouveau message",
+    "Inbox": "Boîte de réception",
+    "UNO.CHESS ANALYSIS": "ANALYSE UNO.CHESS",
   },
   en: {
     "🎓 Académie": "🎓 Academy",
@@ -10240,8 +10293,9 @@ const translations = {
     "Mot de passe": "Password",
     "Nouveau mot de passe": "New password",
     "MODIFIER LE MOT DE PASSE": "CHANGE PASSWORD"
+       "CHOOSE YOUR BOT": "CHOISIS TON BOT",
   },
-  es: {
+  es:{
     "🎓 Académie": "🎓 Academia",
     "🏆 Classement": "🏆 Clasificación",
     "👥 Amis": "👥 Amigos",
