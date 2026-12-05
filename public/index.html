@@ -10640,29 +10640,24 @@ function copyChallengeLink() {
   const qrScript = document.createElement("script");
   qrScript.src = "https://" + "cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
   document.body.appendChild(qrScript);
- window.blockFriend = function(targetId, username) {
-  if (!confirm(`Veux-tu vraiment bloquer ${username} ? Il sera retiré de ta liste d'amis.`)) {
-    return;
-  }
+window.blockFriend = function(targetId) {
   if (typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
     onlineSocket.emit("block-user", targetId);
   }
 };
 
-// Écoute de la confirmation de blocage envoyée par le serveur
-setTimeout(() => {
+// Rafraîchit automatiquement la liste d'amis dès que le blocage est terminé (sans popup)
+setInterval(() => {
   if (typeof onlineSocket !== "undefined" && onlineSocket && !onlineSocket._blockListenerAdded) {
     onlineSocket._blockListenerAdded = true;
     onlineSocket.on("user-blocked-success", () => {
-      alert("🚫 Joueur bloqué avec succès.");
       onlineSocket.emit("get-friends-data");
     });
   }
 }, 1000);
 
+
 </script>
 </body>
 </html>
 
-</body>
-</html>
