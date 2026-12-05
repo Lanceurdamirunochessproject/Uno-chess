@@ -5769,6 +5769,14 @@ async function loadMyKiloCharts(){
  window.alert = (msg) => showNotice("UNO.CHESS", msg, String(msg).includes("réservé"));
 
 
+const DEFAULT_SVG_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231f2937'/%3E%3Ctext x='50' y='64' font-size='52' text-anchor='middle' fill='%23facc15'%3E♟%3C/text%3E%3C/svg%3E";
+
+function isValidAvatarUrl(url) {
+  if (!url || typeof url !== "string") return false;
+  if (url.includes("://dicebear.com")) return false;
+  return /^(https?:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml);base64,)/i.test(url);
+}
+
 function updateTopLeftBadge(user) {
   const badge = document.getElementById("top-left-player-badge");
   if (!badge) return;
@@ -5778,11 +5786,7 @@ function updateTopLeftBadge(user) {
   }
   const avatarImg = document.getElementById("top-left-avatar");
   const nameSpan = document.getElementById("top-left-username");
-  const defaultBot = "https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
-  const validAvatar = user.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(user.avatar)
-    ? user.avatar
-    : defaultBot;
-  avatarImg.src = validAvatar;
+  avatarImg.src = isValidAvatarUrl(user.avatar) ? user.avatar : DEFAULT_SVG_AVATAR;
   nameSpan.textContent = user.username || "Invité";
   badge.style.display = "flex";
 }
@@ -6121,13 +6125,9 @@ function launchGameWithTimeControl() {
   const timeText = selectedTimeSeconds > 0 ? formatClock(selectedTimeSeconds) : "♾";
 
   if (oppBar && plyBar) {
-    const topLeftImg = document.getElementById("top-left-avatar");
-    const fallbackAvatar = "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS");
-    const myAvatar =
-      currentUser?.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(currentUser.avatar)
-        ? currentUser.avatar
-        : (topLeftImg && topLeftImg.src ? topLeftImg.src : fallbackAvatar);
+    const myAvatar = isValidAvatarUrl(currentUser?.avatar) ? currentUser.avatar : DEFAULT_SVG_AVATAR;
     document.getElementById("player-clock-avatar").src = myAvatar;
+
 
 
     document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
@@ -9061,13 +9061,9 @@ onlineSocket.on("connect_error",(error)=>{
   const oppNameEl = document.getElementById("opponent-clock-name");
   const oppKiloEl = document.getElementById("opponent-clock-kilo");
 
-  if (data.opponent) {
+   if (data.opponent) {
     if (oppAvatarEl) {
-      const oppFallback = "https://dicebear.com" + encodeURIComponent(data.opponent.username || "ADVERSAIRE");
-      oppAvatarEl.src =
-        data.opponent.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(data.opponent.avatar)
-          ? data.opponent.avatar
-          : oppFallback;
+      oppAvatarEl.src = isValidAvatarUrl(data.opponent.avatar) ? data.opponent.avatar : DEFAULT_SVG_AVATAR;
       oppAvatarEl.style.display = "block";
     }
     if (oppNameEl) oppNameEl.textContent = data.opponent.username || "Adversaire";
@@ -9078,6 +9074,7 @@ onlineSocket.on("connect_error",(error)=>{
       oppKiloEl.textContent = "(" + oppKilo + " KILO)";
     }
   }
+
  
 drawBoard();
   finished=false;
