@@ -2390,6 +2390,33 @@ async function finishOnlineMatch(room, match, winnerId) {
     await pool.query("UPDATE users SET kilo = GREATEST(0, kilo - $1) WHERE id = $2", [match.challengeBet, loserId]);
     await pool.query("UPDATE users SET kilo = kilo + $1 WHERE id = $2", [match.challengeBet, winnerId]);
   }
+        // --- ATTRIBUTION DES POINTS DE TOURNOI ARÈNE ---
+    if (match.tournamentId && tournaments.has(match.tournamentId)) {
+      const t = tournaments.get(match.tournamentId);
+      const wPlayer = t.players.get(match.whiteUser);
+      const bPlayer = t.players.get(match.blackUser);
+
+      if (winnerId === null) {
+        if (wPlayer) { wPlayer.points += 1; wPlayer.streak = 0; wPlayer.games += 1; }
+        if (bPlayer) { bPlayer.points += 1; bPlayer.streak = 0; bPlayer.games += 1; }
+      } else {
+        const isWhiteWin = String(winnerId) === String(match.whiteUser);
+        const winnerStats = isWhiteWin ? wPlayer : bPlayer;
+        const loserStats = isWhiteWin ? bPlayer : wPlayer;
+
+        if (winnerStats) {
+          winnerStats.streak += 1;
+          winnerStats.points += winnerStats.streak >= 2 ? 3 : 2;
+          winnerStats.games += 1;
+        }
+        if (loserStats) {
+          loserStats.streak = 0;
+          loserStats.games += 1;
+        }
+      }
+      io.emit("tournament-updated", getTournamentPayload(t));
+    }
+
 
 
     if (winnerId === null) {
@@ -2779,6 +2806,135 @@ io.engine.use(sessionMiddleware);
 // =====================================================
 
 const pendingChallenges = new Map();
+// =====================================================
+// SYSTÈME DE TOURNOIS ARÈNE (STYLE CHESS.COM)
+// =====================================================
+const tournaments = new Map();
+
+function ensureDefaultTournaments() {
+  const defaultList = [
+    {
+      id: "arena-classical-rapid-24h",
+      title: "UNO.CHESS 10+0 Rapide • Marathon 24h",
+      mode: "classical",
+      startHour: "09:00",
+      timeControlLabel: "10 min",
+      durationLabel: "24 h",
+      durationMs: 24 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-fatality-bullet-24h",
+      title: "🔥 Fatality Chaos 1+1 Bullet Festival",
+      mode: "fatality",
+      startHour: "10:00",
+      timeControlLabel: "1 + 1",
+      durationLabel: "24 h",
+      durationMs: 24 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-classical-blitz-3",
+      title: "3 + 0 Blitz Classical Arena",
+      mode: "classical",
+      startHour: "12:00",
+      timeControlLabel: "3 min",
+      durationLabel: "2 h",
+      durationMs: 2 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-fatality-rapid-10",
+      title: "🔥 10 + 0 Fatality Rapid Arena",
+      mode: "fatality",
+      startHour: "14:00",
+      timeControlLabel: "10 min",
+      durationLabel: "2 h",
+      durationMs: 2 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-classical-rapid-10",
+      title: "10 + 0 Classical Rapid Arena",
+      mode: "classical",
+      startHour: "16:00",
+      timeControlLabel: "10 min",
+      durationLabel: "2 h",
+      durationMs: 2 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-fatality-blitz-5",
+      title: "🔥 5 + 0 Fatality Blitz Explosion",
+      mode: "fatality",
+      startHour: "18:00",
+      timeControlLabel: "5 min",
+      durationLabel: "3 h",
+      durationMs: 3 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-classical-beginner",
+      title: "15 + 10 Rapide (≤1199 KILO) Arène Espoirs",
+      mode: "classical",
+      startHour: "20:00",
+      timeControlLabel: "15 + 10",
+      durationLabel: "3 h",
+      durationMs: 3 * 60 * 60 * 1000
+    },
+    {
+      id: "arena-grand-prix-nocturne",
+      title: "👑 Grand Prix Nocturne UNO.CHESS (Doubles KILO)",
+      mode: "classical",
+      startHour: "22:00",
+      timeControlLabel: "5 + 3",
+      durationLabel: "4 h",
+      durationMs: 4 * 60 * 60 * 1000
+    }
+  ];
+
+  for (const cfg of defaultList) {
+    if (!tournaments.has(cfg.id)) {
+      tournaments.set(cfg.id, {
+        ...cfg,
+        status: "live",
+        endsAt: Date.now() + (cfg.initialRemainingMs || cfg.durationMs),
+        players: new Map(),
+        queue: []
+      });
+    }
+  }
+}
+ensureDefaultTournaments();
+
+// Renouvelle automatiquement les arènes et récompense le Top 3 en KILO
+setInterval(() => {
+  for (const t of tournaments.values()) {
+    if (Date.now() >= t.endsAt) {
+      const ranking = [...t.players.entries()].sort((a, b) => b[1].points - a[1].points);
+      const prizes =;
+      ranking.slice(0, 3).forEach(([uid, p], idx) => {
+        if (p.points > 0) {
+          pool.query("UPDATE users SET kilo = kilo + $1 WHERE id = $2", [prizes[idx], uid]).catch(console.error);
+        }
+      });
+      t.players.clear();
+      t.queue = [];
+      t.endsAt = Date.now() + (t.durationMs || 2 * 60 * 60 * 1000);
+    }
+  }
+}, 15000);
+
+function getTournamentPayload(t) {
+  const leaderboard = [...t.players.entries()]
+    .map(([id, p]) => ({ id, ...p }))
+    .sort((a, b) => b.points - a.points || b.streak - a.streak);
+  return {
+    id: t.id,
+    title: t.title,
+    mode: t.mode,
+    startHour: t.startHour,
+    timeControlLabel: t.timeControlLabel,
+    durationLabel: t.durationLabel,
+    endsAt: t.endsAt,
+    playerCount: t.players.size,
+    leaderboard
+  };
+}
 
 io.on("connection", async socket => {
   let userId = null;
@@ -2954,6 +3110,82 @@ socket.on("get-friends-data", async () => {
       delete global.activeChallenges[code];
     }
   });
+    // --- ÉVÉNEMENTS TOURNOIS ARÈNE ---
+  socket.on("get-tournaments", () => {
+    ensureDefaultTournaments();
+    const list = [...tournaments.values()].map(getTournamentPayload);
+    socket.emit("tournaments-list", list);
+  });
+
+  socket.on("join-tournament", async ({ tournamentId }) => {
+    if (socket.data.isGuest) {
+      socket.emit("tournament-error", "Les tournois sont réservés aux joueurs connectés avec un compte.");
+      return;
+    }
+    const t = tournaments.get(tournamentId);
+    if (!t) return;
+
+    const resUser = await pool.query("SELECT username FROM users WHERE id = $1", [userId]);
+    const username = resUser.rows[0]?.username || "Joueur";
+
+    if (!t.players.has(userId)) {
+      t.players.set(userId, { username, points: 0, streak: 0, games: 0, searching: false });
+    }
+    const playerStats = t.players.get(userId);
+    playerStats.searching = true;
+
+    t.queue = t.queue.filter(q => q.userId !== userId && io.sockets.sockets.get(q.socketId)?.connected);
+
+    const opponentEntry = t.queue.shift();
+    if (!opponentEntry) {
+      t.queue.push({ userId, socketId: socket.id, username });
+      io.emit("tournament-updated", getTournamentPayload(t));
+      socket.emit("tournament-waiting", { tournamentId: t.id });
+      return;
+    }
+
+    const oppSocket = io.sockets.sockets.get(opponentEntry.socketId);
+    if (!oppSocket || !oppSocket.connected) {
+      t.queue.push({ userId, socketId: socket.id, username });
+      return;
+    }
+
+    playerStats.searching = false;
+    const oppStats = t.players.get(opponentEntry.userId);
+    if (oppStats) oppStats.searching = false;
+
+    const result = await pool.query(
+      `INSERT INTO matches (player1, player2, status, mode) VALUES ($1, $2, 'pending', $3) RETURNING id`,
+      [opponentEntry.userId, userId, t.mode]
+    );
+    const matchId = result.rows[0].id;
+    const room = "uno-chess-" + matchId;
+    const match = createMatchState(matchId, opponentEntry.userId, userId, t.mode);
+    match.players = [oppSocket.id, socket.id];
+    match.tournamentId = t.id;
+
+    activeRooms.set(room, match);
+    oppSocket.join(room);
+    socket.join(room);
+
+    oppSocket.emit("tournament-match-start", { tournamentId: t.id });
+    socket.emit("tournament-match-start", { tournamentId: t.id });
+
+    oppSocket.emit("game-found", { room, color: "white", mode: t.mode });
+    socket.emit("game-found", { room, color: "black", mode: t.mode });
+    sendStates(room, match);
+    io.emit("tournament-updated", getTournamentPayload(t));
+  });
+
+  socket.on("leave-tournament-queue", ({ tournamentId }) => {
+    const t = tournaments.get(tournamentId);
+    if (!t) return;
+    t.queue = t.queue.filter(q => q.userId !== userId);
+    const p = t.players.get(userId);
+    if (p) p.searching = false;
+    io.emit("tournament-updated", getTournamentPayload(t));
+  });
+
 
   socket.on("join_challenge", async ({ code }) => {
     try {
