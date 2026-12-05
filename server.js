@@ -3185,6 +3185,51 @@ socket.on("accept-friend-request", async (requestId) => {
     socket.emit("friend-request-error", "Impossible d'accepter la demande.");
   }
 });
+  // BLOQUER UN JOUEUR (SUPPRIME L'AMITIÉ ET ENREGISTRE LE BLOCAGE)
+socket.on("block-user", async (targetId) => {
+  if (socket.data.isGuest) return;
+  try {
+    const myId = Number(userId);
+    targetId = Number(targetId);
+
+    if (!Number.isInteger(targetId) || targetId <= 0 || targetId === myId) {
+      socket.emit("friend-request-error", "Joueur invalide.");
+      return;
+    }
+
+    // Créer la table des joueurs bloqués si elle n'existe pas encore
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS blocked_users (
+        blocker_id INTEGER NOT NULL,
+        blocked_id INTEGER NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        PRIMARY KEY (blocker_id, blocked_id)
+      )
+    `);
+
+    // Supprimer l'amitié ou toute demande en attente entre les deux joueurs
+    await pool.query(
+      `DELETE FROM friend_requests
+       WHERE (sender_id = $1 AND receiver_id = $2)
+          OR (sender_id = $2 AND receiver_id = $1)`,
+      [myId, targetId]
+    );
+
+    // Ajouter dans la liste des bloqués
+    await pool.query(
+      `INSERT INTO blocked_users (blocker_id, blocked_id)
+       VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [myId, targetId]
+    );
+
+    socket.emit("user-blocked-success", { targetId });
+  } catch (error) {
+    console.error("Erreur blocage joueur :", error);
+    socket.emit("friend-request-error", "Impossible de bloquer ce joueur.");
+  }
+});
+
 
 // REFUSER UNE DEMANDE D'AMI
 socket.on("reject-friend-request", async (requestId) => {
