@@ -5769,7 +5769,7 @@ async function loadMyKiloCharts(){
  window.alert = (msg) => showNotice("UNO.CHESS", msg, String(msg).includes("réservé"));
 
 
- function updateTopLeftBadge(user) {
+function updateTopLeftBadge(user) {
   const badge = document.getElementById("top-left-player-badge");
   if (!badge) return;
   if (!user) {
@@ -5778,16 +5778,16 @@ async function loadMyKiloCharts(){
   }
   const avatarImg = document.getElementById("top-left-avatar");
   const nameSpan = document.getElementById("top-left-username");
-
-  const validAvatar =
-    user.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(user.avatar)
-      ? user.avatar
-      :"https://" + "https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
-
+  const defaultBot = "https://dicebear.com" + encodeURIComponent(user.username || "UNOCHESS");
+  const validAvatar = user.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(user.avatar)
+    ? user.avatar
+    : defaultBot;
   avatarImg.src = validAvatar;
   nameSpan.textContent = user.username || "Invité";
   badge.style.display = "flex";
 }
+
+
 
 
  function showNotice(title, message, isGuestBlock = false) {
@@ -6122,12 +6122,13 @@ function launchGameWithTimeControl() {
 
   if (oppBar && plyBar) {
     const topLeftImg = document.getElementById("top-left-avatar");
+    const fallbackAvatar = "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS");
     const myAvatar =
       currentUser?.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(currentUser.avatar)
         ? currentUser.avatar
-        : (topLeftImg && topLeftImg.src ? topLeftImg.src :"https://" + "https://dicebear.com" + encodeURIComponent(currentUser?.username || "UNOCHESS")
-
+        : (topLeftImg && topLeftImg.src ? topLeftImg.src : fallbackAvatar);
     document.getElementById("player-clock-avatar").src = myAvatar;
+
 
     document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
 
@@ -9062,10 +9063,11 @@ onlineSocket.on("connect_error",(error)=>{
 
   if (data.opponent) {
     if (oppAvatarEl) {
+      const oppFallback = "https://dicebear.com" + encodeURIComponent(data.opponent.username || "ADVERSAIRE");
       oppAvatarEl.src =
         data.opponent.avatar && /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(data.opponent.avatar)
           ? data.opponent.avatar
-          : "https://dicebear.com" + encodeURIComponent(data.opponent.username || "ADVERSAIRE");
+          : oppFallback;
       oppAvatarEl.style.display = "block";
     }
     if (oppNameEl) oppNameEl.textContent = data.opponent.username || "Adversaire";
@@ -9076,7 +9078,7 @@ onlineSocket.on("connect_error",(error)=>{
       oppKiloEl.textContent = "(" + oppKilo + " KILO)";
     }
   }
-
+ 
 drawBoard();
   finished=false;
   locked=true;
