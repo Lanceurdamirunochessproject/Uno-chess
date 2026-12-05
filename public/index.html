@@ -9008,16 +9008,38 @@ function showFriendsTab(tab){
         border-radius:12px;
       `;
 
-      const name = document.createElement("strong");
+           const name = document.createElement("strong");
       name.textContent = friend.username;
+
+      const rightSide = document.createElement("div");
+      rightSide.style.display = "flex";
+      rightSide.style.alignItems = "center";
+      rightSide.style.gap = "12px";
 
       const status = document.createElement("span");
       status.textContent = friend.online ? "🟢 En ligne" : "⚫ Hors ligne";
       status.style.color = friend.online ? "#4ade80" : "#9ca3af";
 
-      card.append(name, status);
+      const blockBtn = document.createElement("button");
+      blockBtn.textContent = "🚫 Bloquer";
+      blockBtn.style.padding = "5px 10px";
+      blockBtn.style.background = "rgba(220, 38, 38, 0.2)";
+      blockBtn.style.color = "#f87171";
+      blockBtn.style.border = "1px solid #ef4444";
+      blockBtn.style.borderRadius = "6px";
+      blockBtn.style.fontSize = "12px";
+      blockBtn.style.fontWeight = "bold";
+      blockBtn.style.cursor = "pointer";
+      blockBtn.onclick = (e) => {
+        e.stopPropagation();
+        blockFriend(friend.id, friend.username);
+      };
+
+      rightSide.append(status, blockBtn);
+      card.append(name, rightSide);
       content.appendChild(card);
     });
+
 
   } else {
 
