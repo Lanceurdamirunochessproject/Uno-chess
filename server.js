@@ -412,6 +412,48 @@ async function requireOwner(req, res, next) {
     });
   }
 }
+// PROMOUVOIR OU RÉTROGRADER UN JOUEUR (PROPRIÉTAIRE UNIQUEMENT)
+app.post("/api/owner/set-role/:targetId", requireLogin, requireOwner, async (req, res) => {
+  try {
+    const targetId = Number(req.params.targetId);
+    const { newRole } = req.body;
+
+    if (!Number.isInteger(targetId) || targetId <= 0) {
+      return res.status(400).json({ error: "Joueur invalide." });
+    }
+
+    if (!["admin", "joueur"].includes(newRole)) {
+      return res.status(400).json({ error: "Rôle invalide." });
+    }
+
+    if (targetId === Number(req.userId)) {
+      return res.status(400).json({ error: "Tu ne peux pas modifier ton propre rôle." });
+    }
+
+    const targetResult = await pool.query("SELECT id, username, role FROM users WHERE id = $1", [targetId]);
+    if (!targetResult.rows.length) {
+      return res.status(404).json({ error: "Joueur introuvable." });
+    }
+
+    if (targetResult.rows[0].role === "proprietaire") {
+      return res.status(403).json({ error: "Impossible de modifier le rôle d'un propriétaire." });
+    }
+
+    await pool.query("UPDATE users SET role = $1 WHERE id = $2", [newRole, targetId]);
+
+    res.json({
+      success: true,
+      role: newRole,
+      message: newRole === "admin"
+        ? `⭐ ${targetResult.rows[0].username} a été promu Administrateur !`
+        : `📉 ${targetResult.rows[0].username} a été rétrogradé Joueur.`
+    });
+  } catch (error) {
+    console.error("Erreur changement de rôle :", error);
+    res.status(500).json({ error: "Impossible de modifier le rôle du joueur." });
+  }
+});
+
 // BANNIR UN JOUEUR
 app.post("/api/admin/ban/:userId", requireLogin, requireAdmin, async (req, res) => {
   try {
@@ -525,12 +567,13 @@ app.get("/api/admin/ban-status/:userId", requireLogin, requireAdmin, async (req,
       });
     }
 
-    const result = await pool.query(
-      `SELECT username, is_banned, ban_reason, ban_until
+      const result = await pool.query(
+      `SELECT username, role, is_banned, ban_reason, ban_until
        FROM users
        WHERE id = $1`,
       [userId]
     );
+
 
     if (!result.rows.length) {
       return res.status(404).json({
