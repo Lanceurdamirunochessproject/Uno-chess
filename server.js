@@ -3056,6 +3056,7 @@ socket.on("get-friends-data", async () => {
 
 
 // ENVOYER UNE DEMANDE D'AMI
+// ENVOYER UNE DEMANDE D'AMI (EN LIGNE OU HORS LIGNE)
 socket.on("send-friend-request", async (targetId) => {
   if (socket.data.isGuest) return;
   try {
@@ -3071,21 +3072,18 @@ socket.on("send-friend-request", async (targetId) => {
       return;
     }
 
-    const targetOnline = [...socketUsers.entries()].find(
-      ([, id]) => id === targetId
-    );
-
-    if (!targetOnline) {
-      socket.emit("friend-request-error", "Ce joueur n'est pas connecté.");
-      return;
-    }
-
+    // Vérifier que les deux joueurs existent dans la base de données
     const result = await pool.query(
       `SELECT id, username FROM users WHERE id = $1`,
       [senderId]
     );
 
-    if (!result.rows.length) {
+    const targetUser = await pool.query(
+      `SELECT id FROM users WHERE id = $1`,
+      [targetId]
+    );
+
+    if (!result.rows.length || !targetUser.rows.length) {
       socket.emit("friend-request-error", "Compte introuvable.");
       return;
     }
@@ -3121,14 +3119,20 @@ socket.on("send-friend-request", async (targetId) => {
       [senderId, targetId]
     );
 
-    const targetSocket = io.sockets.sockets.get(targetOnline[0]);
+    // Si le joueur est connecté en direct, lui envoyer la notification immédiatement
+    const targetOnline = [...socketUsers.entries()].find(
+      ([, id]) => Number(id) === targetId
+    );
 
-    if (targetSocket) {
-      targetSocket.emit("friend-request-received", {
-        requestId: inserted.rows[0].id,
-        senderId,
-        username: result.rows[0].username
-      });
+    if (targetOnline) {
+      const targetSocket = io.sockets.sockets.get(targetOnline[0]);
+      if (targetSocket) {
+        targetSocket.emit("friend-request-received", {
+          requestId: inserted.rows[0].id,
+          senderId,
+          username: result.rows[0].username
+        });
+      }
     }
 
     socket.emit("friend-request-sent", {
