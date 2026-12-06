@@ -133,31 +133,23 @@ body[data-interface-theme="blue"] h2 {
   display: flex !important;
 }
 
-#game-layout.chesscom-mode #board-area {
-  grid-area: board;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+#game-layout.chesscom-mode #opponent-clock-bar,
+#game-layout.chesscom-mode #player-clock-bar {
+  display: flex !important;
+  width: 100% !important;
+  max-width: calc(min(calc((100vh - 320px) / 8), 75px) * 8) !important;
 }
 
-#game-layout.chesscom-mode #board-area h2 {
-  display: none;
-}
- #game-layout.chesscom-mode #board {
-  --sq-size: min(calc((100vh - 235px) / 8), 82px);
+#game-layout.chesscom-mode #board {
+  --sq-size: min(calc((100vh - 320px) / 8), 75px);
   grid-template-columns: repeat(8, var(--sq-size)) !important;
   grid-template-rows: repeat(8, var(--sq-size)) !important;
 }
-
-#game-layout.chesscom-mode .square {
+ #game-layout.chesscom-mode .square {
   font-size: calc(var(--sq-size) * 0.72) !important;
 }
 
-#game-layout.chesscom-mode #opponent-clock-bar,
-#game-layout.chesscom-mode #player-clock-bar {
-  max-width: calc(min(calc((100vh - 235px) / 8), 82px) * 8) !important;
-}
+
 
 
 #game-layout.chesscom-mode #hand-area {
@@ -10894,15 +10886,30 @@ setInterval(() => {
       else tournamentsData.push(updated);
       renderTournamentsUI();
     });
-    onlineSocket.on("tournament-match-start", () => {
+       onlineSocket.on("tournament-match-start", () => {
       document.getElementById("tournaments-modal").style.display = "none";
       document.getElementById("arena-join-btn").style.display = "inline-block";
       document.getElementById("arena-leave-btn").style.display = "none";
+
       enterFullscreenGame("🏆 MATCH DE TOURNOI");
+
+      // Afficher les barres de noms et le KILO des deux joueurs
+      const oppBar = document.getElementById("opponent-clock-bar");
+      const plyBar = document.getElementById("player-clock-bar");
+      if (oppBar) oppBar.style.display = "flex";
+      if (plyBar) {
+        plyBar.style.display = "flex";
+        const myNameEl = document.getElementById("player-clock-name");
+        const myKiloEl = document.getElementById("player-clock-kilo");
+        if (myNameEl) myNameEl.textContent = currentUser?.username || "Toi";
+        if (myKiloEl) myKiloEl.textContent = "(" + (currentUser?.classical_kilo ?? 1000) + " KILO)";
+      }
+
       const chatBox = document.getElementById("game-chat");
       if (chatBox) chatBox.style.display = "flex";
       updateGameActionButtons(true);
     });
+
     onlineSocket.on("tournament-error", msg => alert(msg));
   }
 }, 1000);
