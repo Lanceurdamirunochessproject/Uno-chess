@@ -11241,5 +11241,210 @@ window.openTournaments = function() {
 };
 
 </script>
+ <!-- PAGE PLEIN ÉCRAN DES CLUBS (STYLE CHESS.COM) -->
+<div id="clubs-modal" style="display:none; position:fixed; inset:0; width:100vw; height:100vh; z-index:2147483647; background:#1e1d1a; color:#e5e5e5; overflow-y:auto; font-family:'Segoe UI', Arial, sans-serif; text-align:left;">
+  <div style="background:#161512; border-bottom:1px solid #302e2b; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span style="font-size:26px;">🛡</span>
+      <h1 style="margin:0; font-size:22px; color:#ffffff; font-weight:800;">Clubs UNO.CHESS</h1>
+    </div>
+    <button onclick="closeClubsModal()" style="background:#302e2b; color:#e5e5e5; border:1px solid #4a4744; padding:9px 18px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px;">
+      ← RETOUR À L'ACCUEIL
+    </button>
+  </div>
+  <div id="clubs-modal-body" style="max-width:1220px; margin:26px auto; padding:0 20px; display:grid; grid-template-columns:minmax(0, 2.2fr) minmax(270px, 0.95fr); gap:24px; align-items:start;"></div>
+</div>
+
+<script>
+let allClubsCache = [];
+
+function openClubsMenu() {
+  if (!currentUser) { alert("Connecte-toi pour accéder aux clubs !"); return; }
+  if (currentUser.isGuest) {
+    if (typeof showGuestRestriction === "function") showGuestRestriction("Les clubs");
+    else alert("Les clubs sont réservés aux comptes UNO.CHESS.");
+    return;
+  }
+  const modal = document.getElementById("clubs-modal");
+  document.body.appendChild(modal);
+  modal.style.display = "block";
+  renderClubsChessComLayout(false);
+}
+
+function closeClubsModal() {
+  document.getElementById("clubs-modal").style.display = "none";
+}
+
+function makeEl(tag, css, text) {
+  const el = document.createElement(tag);
+  if (css) el.style.cssText = css;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+async function renderClubsChessComLayout(filterOnlyMine) {
+  const body = document.getElementById("clubs-modal-body");
+  body.replaceChildren();
+  body.style.display = window.innerWidth <= 860 ? "block" : "grid";
+
+  const leftCol = makeEl("div", "display:flex; flex-direction:column; gap:24px;");
+  const myCard = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px;");
+  myCard.appendChild(makeEl("h2", "margin:0 0 18px; color:#ffffff; font-size:20px;", "Tes Clubs"));
+  const myGrid = makeEl("div", "display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:16px;");
+  myGrid.appendChild(makeEl("p", "color:#9ca3af;", "Chargement de tes clubs..."));
+  myCard.appendChild(myGrid);
+  leftCol.appendChild(myCard);
+
+  const discoverCard = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px; display:" + (filterOnlyMine ? "none" : "block") + ";");
+  discoverCard.appendChild(makeEl("h2", "margin:0 0 16px; color:#ffffff; font-size:20px;", "Découvrir les clubs"));
+  const searchInput = makeEl("input", "width:100%; padding:13px 16px; border-radius:8px; border:1px solid #44423e; background:#1b1917; color:white; font-size:15px; margin-bottom:18px; box-sizing:border-box;");
+  searchInput.placeholder = "🔎 Rechercher un club par nom ou description...";
+  const discoverList = makeEl("div", "display:flex; flex-direction:column; gap:12px;");
+  discoverCard.append(searchInput, discoverList);
+  leftCol.appendChild(discoverCard);
+
+  const createBox = makeEl("div", "display:none; background:#262421; border:2px solid #81b64c; border-radius:12px; padding:22px;");
+  createBox.appendChild(makeEl("h2", "margin:0 0 14px; color:#81b64c;", "➕ Créer un nouveau club"));
+  const nameIn = makeEl("input", "width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #4b5563; background:#1b1917; color:white; box-sizing:border-box;");
+  nameIn.placeholder = "Nom du club";
+  const descIn = makeEl("textarea", "width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #4b5563; background:#1b1917; color:white; min-height:80px; box-sizing:border-box;");
+  descIn.placeholder = "Description du club...";
+  const embIn = makeEl("input", "width:100%; padding:12px; margin-bottom:14px; border-radius:8px; border:1px solid #4b5563; background:#1b1917; color:white; box-sizing:border-box;");
+  embIn.value = "♟";
+  const btnRow = makeEl("div", "display:flex; gap:10px;");
+  const submitBtn = makeEl("button", "background:#81b64c; color:white; padding:12px 24px; border-radius:8px; font-weight:bold;", "Créer le club");
+  const cancelBtn = makeEl("button", "background:#374151; color:white; padding:12px 20px; border-radius:8px;", "Annuler");
+  btnRow.append(submitBtn, cancelBtn);
+  createBox.append(nameIn, descIn, embIn, btnRow);
+  leftCol.appendChild(createBox);
+
+  const rightCol = makeEl("div", "display:flex; flex-direction:column; gap:18px;");
+  const navBox = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; overflow:hidden;");
+  const itemCss = "width:100%; background:transparent; color:#e5e5e5; border:none; border-bottom:1px solid #302e2b; padding:14px 16px; margin:0; border-radius:0; display:flex; justify-content:space-between; align-items:center; font-size:15px; font-weight:600; cursor:pointer; text-align:left;";
+  const btnMine = makeEl("button", itemCss, "👥 Tes Clubs ›");
+  btnMine.onclick = function() { renderClubsChessComLayout(true); };
+  const btnDisc = makeEl("button", itemCss, "🧭 Découvrir les clubs ›");
+  btnDisc.onclick = function() { renderClubsChessComLayout(false); };
+  navBox.append(btnMine, btnDisc);
+  const openCreateBtn = makeEl("button", "width:100%; margin:0; padding:16px; background:#3c3a37; color:#ffffff; border:1px solid #524f4b; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer;", "+ Créer un club");
+  openCreateBtn.onclick = function() { createBox.style.display = "block"; createBox.scrollIntoView({ behavior: "smooth" }); };
+  cancelBtn.onclick = function() { createBox.style.display = "none"; };
+  submitBtn.onclick = async function() {
+    if (!nameIn.value.trim()) return alert("Entre un nom pour ton club !");
+    try {
+      await apiRequest("/api/clubs", { name: nameIn.value.trim(), description: descIn.value.trim(), emblem: embIn.value.trim() || "♟" });
+      renderClubsChessComLayout(false);
+    } catch (err) { alert(err.message); }
+  };
+
+  const mainWidgetBox = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:18px;");
+  mainWidgetBox.appendChild(makeEl("div", "font-size:15px; font-weight:bold; color:#ffffff; margin-bottom:12px;", "Ton Club Principal"));
+  const mainWidget = makeEl("div", "display:flex; align-items:center; gap:12px; color:#9ca3af; font-size:14px;", "Aucun club rejoint");
+  mainWidgetBox.appendChild(mainWidget);
+  rightCol.append(navBox, openCreateBtn, mainWidgetBox);
+  body.append(leftCol, rightCol);
+
+  try {
+    const data = await apiRequest("/api/clubs");
+    allClubsCache = data.clubs || [];
+    const myClubs = allClubsCache.filter(function(c) { return c.is_member; });
+    myGrid.replaceChildren();
+    if (!myClubs.length) {
+      myGrid.appendChild(makeEl("p", "color:#9ca3af; grid-column:1/-1;", "Tu n'as pas encore rejoint de club."));
+    } else {
+      const grads = ["linear-gradient(135deg,#1e3a8a,#3b82f6)", "linear-gradient(135deg,#065f46,#10b981)", "linear-gradient(135deg,#7f1d1d,#ef4444)", "linear-gradient(135deg,#581c87,#a855f7)"];
+      myClubs.forEach(function(club, idx) {
+        const card = makeEl("div", "background:#1e1d1a; border:1px solid #383531; border-radius:10px; overflow:hidden; cursor:pointer;");
+        card.onclick = function() { openClubRoom(club); };
+        const banner = makeEl("div", "height:150px; background:" + grads[idx % grads.length] + "; display:flex; align-items:center; justify-content:center; font-size:68px;", club.emblem || "♟");
+        const info = makeEl("div", "padding:14px;");
+        info.appendChild(makeEl("div", "font-weight:bold; color:#ffffff; font-size:15px; margin-bottom:6px;", "✔ " + club.name));
+        info.appendChild(makeEl("div", "color:#9ca3af; font-size:13px;", "👥 " + club.member_count + " Membre(s)"));
+        card.append(banner, info);
+        myGrid.appendChild(card);
+      });
+      const first = myClubs[0];
+      mainWidget.replaceChildren();
+      mainWidget.appendChild(makeEl("div", "width:46px; height:46px; border-radius:10px; background:#302e2b; display:flex; align-items:center; justify-content:center; font-size:26px;", first.emblem || "♟"));
+      const mwText = makeEl("div");
+      mwText.appendChild(makeEl("div", "color:white; font-weight:bold;", first.name));
+      mwText.appendChild(makeEl("div", "color:#9ca3af; font-size:12px;", first.member_count + " membres"));
+      mainWidget.appendChild(mwText);
+    }
+    function renderDiscover(q) {
+      discoverList.replaceChildren();
+      const list = allClubsCache.filter(function(c) {
+        return c.name.toLowerCase().includes(q.toLowerCase()) || (c.description || "").toLowerCase().includes(q.toLowerCase());
+      });
+      if (!list.length) { discoverList.appendChild(makeEl("p", "color:#9ca3af;", "Aucun club trouvé.")); return; }
+      list.forEach(function(club) {
+        const row = makeEl("div", "display:flex; justify-content:space-between; align-items:center; gap:14px; background:#1e1d1a; border:1px solid #33312e; border-radius:10px; padding:14px;");
+        const left = makeEl("div", "display:flex; align-items:center; gap:14px;");
+        left.appendChild(makeEl("div", "width:58px; height:58px; border-radius:10px; background:#302e2b; display:flex; align-items:center; justify-content:center; font-size:32px;", club.emblem || "♟"));
+        const meta = makeEl("div");
+        meta.appendChild(makeEl("div", "color:#ffffff; font-weight:bold; font-size:16px;", "✔ " + club.name));
+        meta.appendChild(makeEl("div", "color:#9ca3af; font-size:13px; margin:3px 0;", "👥 " + club.member_count + " Membres · Créateur : " + (club.owner_username || "Inconnu")));
+        meta.appendChild(makeEl("div", "color:#cbd5e1; font-size:13px;", club.description || "Aucune description."));
+        left.appendChild(meta);
+        const btn = makeEl("button", "background:" + (club.is_member ? "#374151" : "#81b64c") + "; color:white; padding:10px 18px; border-radius:8px; font-weight:bold;", club.is_member ? "Entrer →" : "+ Rejoindre");
+        btn.onclick = async function() {
+          if (club.is_member) return openClubRoom(club);
+          try { await apiRequest("/api/clubs/" + club.id + "/join", {}); renderClubsChessComLayout(filterOnlyMine); }
+          catch (err) { alert(err.message); }
+        };
+        row.append(left, btn);
+        discoverList.appendChild(row);
+      });
+    }
+    renderDiscover("");
+    searchInput.oninput = function() { renderDiscover(searchInput.value); };
+  } catch (err) {
+    myGrid.replaceChildren();
+    myGrid.appendChild(makeEl("p", "color:#ef4444;", "Erreur : " + err.message));
+  }
+}
+
+function openClubRoom(club) {
+  const body = document.getElementById("clubs-modal-body");
+  body.replaceChildren();
+  body.style.display = "block";
+  const back = makeEl("button", "background:#374151; color:white; padding:10px 16px; border-radius:8px; margin-bottom:16px;", "← Retour aux clubs");
+  back.onclick = function() { renderClubsChessComLayout(false); };
+  const card = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px;");
+  const head = makeEl("div", "display:flex; align-items:center; gap:16px; margin-bottom:14px;");
+  head.appendChild(makeEl("div", "width:68px; height:68px; border-radius:12px; background:#302e2b; display:flex; align-items:center; justify-content:center; font-size:40px;", club.emblem || "♟"));
+  const info = makeEl("div");
+  info.appendChild(makeEl("h2", "margin:0; color:#ffffff; font-size:24px;", club.name));
+  info.appendChild(makeEl("p", "margin:4px 0 0; color:#9ca3af;", "👥 " + club.member_count + " membres · Créateur : " + (club.owner_username || "Inconnu")));
+  head.appendChild(info);
+  const chatBox = makeEl("div", "background:#161512; border:1px solid #302e2b; padding:15px; border-radius:10px; height:320px; overflow-y:auto; margin-bottom:12px;", "Chargement des messages...");
+  const row = makeEl("div", "display:flex; gap:8px;");
+  const input = makeEl("input", "flex:1; padding:12px; border-radius:8px; border:1px solid #4b5563; background:#161512; color:white;");
+  input.placeholder = "Écris un message au club...";
+  const send = makeEl("button", "background:#81b64c; color:white; padding:12px 22px; border-radius:8px; font-weight:bold;", "Envoyer");
+  row.append(input, send);
+  card.append(head, makeEl("p", "color:#cbd5e1; margin-bottom:20px;", club.description || ""), makeEl("h3", "color:#facc15; margin-bottom:10px;", "💬 Discussion du club"), chatBox, row);
+  body.append(back, card);
+
+  async function loadMsgs() {
+    try {
+      const data = await apiRequest("/api/clubs/" + club.id + "/messages");
+      chatBox.replaceChildren();
+      data.messages.forEach(function(m) {
+        const p = makeEl("p", "margin:8px 0;");
+        const b = makeEl("strong", "color:#facc15;", m.username + " : ");
+        p.append(b, document.createTextNode(m.content));
+        chatBox.appendChild(p);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (err) { chatBox.textContent = "Erreur : " + err.message; }
+  }
+  send.onclick = async function() {
+    if (!input.value.trim()) return;
+    try { await apiRequest("/api/clubs/" + club.id + "/messages", { content: input.value.trim() }); input.value = ""; loadMsgs(); }
+    catch (err) { alert(err.message); }
+  };
+  loadMsgs();
+}
+</script>
 </body>
 </html>
