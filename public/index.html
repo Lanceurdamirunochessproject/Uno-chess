@@ -10943,9 +10943,7 @@ setInterval(() => {
         if (myNameEl) myNameEl.textContent = currentUser?.username || "Toi";
         if (myKiloEl) myKiloEl.textContent = "(" + (currentUser?.classical_kilo ?? 1000) + " KILO)";
         if (myAvatarEl) {
-         myAvatarEl.src = getSafeAvatar(currentUser?.avatar, currentUser?.username);
-            ? currentUser.avatar
-            : DEFAULT_SVG_AVATAR;
+          myAvatarEl.src = getSafeAvatar(currentUser?.avatar, currentUser?.username);
         }
       }
 
@@ -11065,6 +11063,34 @@ window.openTournaments = function() {
     onlineSocket.emit("get-tournaments");
   }
 };
+  window.getSafeAvatar = function(avatarUrl, username) {
+  if (avatarUrl && typeof avatarUrl === "string" && avatarUrl.startsWith("data:image/")) {
+    return avatarUrl;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#2563eb";
+  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText((username || "J").charAt(0).toUpperCase(), 32, 34);
+  return canvas.toDataURL("image/png");
+};
+
+// S'assure que le tableau des 8 tournois est toujours rempli dès l'ouverture
+const origOpenTournaments = window.openTournaments;
+window.openTournaments = function() {
+  if (typeof origOpenTournaments === "function") origOpenTournaments();
+  const tbody = document.getElementById("tournaments-table-body");
+  if (tbody && tbody.children.length === 0 && typeof renderTournamentsUI === "function") {
+    renderTournamentsUI();
+  }
+};
+
 </script>
 </body>
 </html>
