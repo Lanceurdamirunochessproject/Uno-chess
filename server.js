@@ -3174,8 +3174,12 @@ socket.on("get-friends-data", async () => {
     oppSocket.emit("tournament-match-start", { tournamentId: t.id });
     socket.emit("tournament-match-start", { tournamentId: t.id });
 
-    oppSocket.emit("game-found", { room, color: "white", mode: t.mode });
-    socket.emit("game-found", { room, color: "black", mode: t.mode });
+       const oppRes = await pool.query("SELECT username, avatar, classical_kilo, fatality_kilo FROM users WHERE id = $1", [opponentEntry.userId]);
+    const myRes = await pool.query("SELECT username, avatar, classical_kilo, fatality_kilo FROM users WHERE id = $1", [userId]);
+
+    oppSocket.emit("game-found", { room, color: "white", mode: t.mode, opponent: myRes.rows[0] });
+    socket.emit("game-found", { room, color: "black", mode: t.mode, opponent: oppRes.rows[0] });
+
     sendStates(room, match);
     io.emit("tournament-updated", getTournamentPayload(t));
   });
