@@ -2881,9 +2881,9 @@ padding:10px;
   <main id="board-area">
     <h2>Échiquier</h2>
 
-   <div id="opponent-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-bottom:6px; border:1px solid #3c3a37;">
-  <div style="display:flex; align-items:center; gap:8px;">
-    <img id="opponent-clock-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:28px; height:28px; border-radius:6px; background:#374151; object-fit:cover;">
+  <div id="opponent-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-bottom:6px; border:1px solid #3c3a37;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img id="opponent-clock-avatar" src="" style="width:32px; height:32px; border-radius:6px; background:#374151; object-fit:cover;">
     <strong id="opponent-clock-name" style="color:white; font-size:14px;">Adversaire</strong>
     <span id="opponent-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
   </div>
@@ -2895,8 +2895,8 @@ padding:10px;
 <div id="board"></div>
 
 <div id="player-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-top:6px; border:1px solid #3c3a37;">
-  <div style="display:flex; align-items:center; gap:8px;">
-    <img id="player-clock-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:28px; height:28px; border-radius:6px; background:#374151; object-fit:cover;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img id="player-clock-avatar" src="" style="width:32px; height:32px; border-radius:6px; background:#374151; object-fit:cover;">
     <strong id="player-clock-name" style="color:white; font-size:14px;">Toi</strong>
     <span id="player-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
   </div>
@@ -2904,6 +2904,7 @@ padding:10px;
     10:00
   </div>
 </div>
+
 
       <div style="display:flex;align-items:center;gap:10px;background:#1b1a18;padding:10px 18px;border-radius:6px;min-width:125px;justify-content:space-between;">
         <span style="font-size:18px;color:#9ca3af;">🕒</span>
@@ -10015,7 +10016,31 @@ if (savedLang && savedLang !== "fr") {
   setTimeout(() => applyAppLanguage(savedLang), 200);
 }
 
+function getSafeAvatar(avatarUrl, username) {
+  const cleanName = encodeURIComponent(username || "Player");
+  const fallback = "https://" + "https://dicebear.com" + cleanName;
+  if (!avatarUrl || typeof avatarUrl !== "string") return fallback;
+  if (avatarUrl.includes("://dicebear.com")) return fallback;
+  if (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("http")) return avatarUrl;
+  return fallback;
+}
 
+// Met à jour automatiquement les deux photos dès que les noms changent
+setInterval(() => {
+  const oppImg = document.getElementById("opponent-clock-avatar");
+  const oppName = document.getElementById("opponent-clock-name")?.textContent;
+  if (oppImg && oppName && !oppImg.dataset.loadedFor) {
+    oppImg.src = getSafeAvatar(window.lastOpponentAvatar, oppName);
+    if (oppName !== "Adversaire") oppImg.dataset.loadedFor = oppName;
+  }
+
+  const plyImg = document.getElementById("player-clock-avatar");
+  const user = typeof currentUser !== "undefined" ? currentUser : window.currentUser;
+  if (plyImg && user && plyImg.dataset.loadedFor !== user.username) {
+    plyImg.src = getSafeAvatar(user.avatar, user.username);
+    plyImg.dataset.loadedFor = user.username;
+  }
+}, 500);
 </script>
 <div id="dm-panel" style="
   display:none;
