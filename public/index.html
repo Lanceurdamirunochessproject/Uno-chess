@@ -10016,7 +10016,13 @@ if (savedLang && savedLang !== "fr") {
 
 function getSafeAvatar(avatarUrl, username) {
   const cleanName = encodeURIComponent(username || "Player");
-  const fallback = "https://dicebear.com" + cleanName;
+  const fallback = "https://" + "https://dicebear.com" + cleanName;
+  if (!avatarUrl || typeof avatarUrl !== "string") return fallback;
+  if (avatarUrl.includes("dicebear.com") && !avatarUrl.includes("/9.x/")) return fallback;
+  if (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("http")) return avatarUrl;
+  return fallback;
+}
+
   if (!avatarUrl || typeof avatarUrl !== "string") return fallback;
   if (avatarUrl.includes("://dicebear.com") && !avatarUrl.includes("https://dicebear.com")) return fallback;
   if (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("http")) return avatarUrl;
