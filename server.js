@@ -2930,9 +2930,7 @@ function getTournamentPayload(t) {
   };
 }
 
-
-io.on("connection", async socket => {
-  // =====================================================
+ // =====================================================
 // PUBLICATIONS DE CLUBS (STYLE CHESS.COM)
 // =====================================================
 const clubPostsReady = pool.query(`
@@ -3066,9 +3064,17 @@ const reportsReady = pool.query(`
 // 1. Liste des utilisateurs bloqués
 app.get("/api/blocked-users", requireLogin, async (req, res) => {
   try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS blocked_users (
+        blocker_id INTEGER NOT NULL,
+        blocked_id INTEGER NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        PRIMARY KEY (blocker_id, blocked_id)
+      )
+    `);
     const result = await pool.query(
       `SELECT u.id, u.username, u.avatar
-       FROM user_blocks ub
+       FROM blocked_users ub
        JOIN users u ON u.id = ub.blocked_id
        WHERE ub.blocker_id = $1
        ORDER BY u.username ASC`,
@@ -3087,7 +3093,7 @@ app.post("/api/unblock-user", requireLogin, async (req, res) => {
     const targetId = Number(req.body.targetId);
     if (!targetId) return res.status(400).json({ error: "Joueur invalide." });
     await pool.query(
-      `DELETE FROM user_blocks WHERE blocker_id = $1 AND blocked_id = $2`,
+      `DELETE FROM blocked_users WHERE blocker_id = $1 AND blocked_id = $2`,
       [req.userId, targetId]
     );
     res.json({ success: true, message: "Utilisateur débloqué." });
@@ -3096,6 +3102,7 @@ app.post("/api/unblock-user", requireLogin, async (req, res) => {
     res.status(500).json({ error: "Impossible de débloquer cet utilisateur." });
   }
 });
+
 
 // 3. Signaler un club ou un joueur
 app.post("/api/social-report", requireLogin, async (req, res) => {
@@ -3130,6 +3137,8 @@ app.post("/api/social-report", requireLogin, async (req, res) => {
   }
 });
 
+io.on("connection", async socket => {
+ 
   // =====================================================
 // TOURNOIS INTER-CLUBS (LIEN & QR CODE)
 // =====================================================
