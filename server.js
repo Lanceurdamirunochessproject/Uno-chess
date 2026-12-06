@@ -2079,14 +2079,24 @@ function drawCard(match) {
 }
 
 function cardMatches(card, match) {
-  return !!card && (
+  if (!card || !match || !match.discard) return false;
+  // En mode FATALITY, les cartes +4 et +10 peuvent toujours être jouées
+  if (match.mode === "fatality" && (card.value === "+4" || card.value === "+10")) {
+    return true;
+  }
+  return (
     card.color === "joker" ||
     card.color === match.activeColor ||
     card.value === match.discard.value
   );
 }
 
-function allowedPiece(card, piece) {
+function allowedPiece(card, piece, mode = "classical") {
+  if (!card) return false;
+  // En mode FATALITY, les cartes +4 et +10 autorisent toutes les pièces
+  if (mode === "fatality" && (card.value === "+4" || card.value === "+10")) {
+    return true;
+  }
   if (card.color === "joker") return true;
   if (card.color === "rouge") return piece === "r" || piece === "q";
   if (card.color === "bleu") return piece === "n";
@@ -2094,6 +2104,7 @@ function allowedPiece(card, piece) {
   if (card.color === "jaune") return piece === "p";
   return false;
 }
+
 
 function bestColorFor(cards) {
   const counts = {
@@ -2392,6 +2403,42 @@ async function finishOnlineMatch(room, match, winnerId) {
     });
   }
 }
+    // --- ATTRIBUTION DES POINTS DE TOURNOI INTER-CLUBS ---
+    if (match.clubTournamentId && clubTournaments.has(match.clubTournamentId)) {
+      const ct = clubTournaments.get(match.clubTournamentId);
+      const wPlayer = ct.players.get(Number(match.whiteUser));
+      const bPlayer = ct.players.get(Number(match.blackUser));
+
+      if (winnerId === null) {
+        if (wPlayer) {
+          wPlayer.points += 1; wPlayer.streak = 0; wPlayer.games += 1;
+          const c = ct.clubs.get(String(wPlayer.clubId));
+          if (c) c.points += 1;
+        }
+        if (bPlayer) {
+          bPlayer.points += 1; bPlayer.streak = 0; bPlayer.games += 1;
+          const c = ct.clubs.get(String(bPlayer.clubId));
+          if (c) c.points += 1;
+        }
+      } else {
+        const isWhiteWin = Number(winnerId) === Number(match.whiteUser);
+        const winnerStats = isWhiteWin ? wPlayer : bPlayer;
+        const loserStats = isWhiteWin ? bPlayer : wPlayer;
+        if (winnerStats) {
+          winnerStats.streak += 1;
+          const pts = winnerStats.streak >= 2 ? 3 : 2;
+          winnerStats.points += pts;
+          winnerStats.games += 1;
+          const c = ct.clubs.get(String(winnerStats.clubId));
+          if (c) c.points += pts;
+        }
+        if (loserStats) {
+          loserStats.streak = 0;
+          loserStats.games += 1;
+        }
+      }
+      io.to(ct.id).emit("club-tournament-updated", serializeClubTournament(ct));
+    }
 
 /* =====================================================
    ACTIONS DE PARTIE VALIDÉES
@@ -2884,6 +2931,38 @@ function getTournamentPayload(t) {
 
 
 io.on("connection", async socket => {
+  // =====================================================
+// TOURNOIS INTER-CLUBS (LIEN & QR CODE)
+// =====================================================
+const clubTournaments = new Map();
+
+function serializeClubTournament(t) {
+  const clubStandings = Array.from(t.clubs.values()).sort((a, b) => b.points - a.points);
+  const playerStandings = Array.from(t.players.values()).sort((a, b) => b.points - a.points);
+  return {
+    id: t.id,
+    title: t.title,
+    mode: t.mode,
+    endsAt: t.endsAt,
+    clubStandings,
+    playerStandings
+  };
+}
+  // Stockage des tournois inter-clubs en mémoire
+const clubTournaments = new Map();
+
+function serializeClubTournament(t) {
+  const clubStandings = Array.from(t.clubs.values()).sort((a, b) => b.points - a.points);
+  const playerStandings = Array.from(t.players.values()).sort((a, b) => b.points - a.points);
+  return {
+    id: t.id,
+    title: t.title,
+    mode: t.mode,
+    endsAt: t.endsAt,
+    clubStandings,
+    playerStandings
+  };
+}
   let userId = null;
   let isGuest = false;
   let guestUsername = null;
@@ -3155,7 +3234,152 @@ socket.on("get-friends-data", async () => {
   });
 
 
-  socket.on("leave-tournament-queue", ({ tournamentId }) => {
+  socket.on("leave-tournament-queue",({ tournamentId }) => {
+      // --- ÉVÉNEMENTS TOURNOIS INTER-CLUBS (LIEN & QR CODE) ---
+  socket.on("create-club-tournament", async ({ title, clubId, mode, durationMinutes }) => {
+    try {
+      if (socket.data.isGuest) return socket.emit("tournament-error", "Compte requis.");
+
+      const clubRes = await pool.query(
+        `SELECT c.id, c.name, c.emblem FROM clubs c
+         JOIN club_members cm ON c.id = cm.club_id
+         WHERE c.id = $1 AND cm.user_id = $2`,
+        [Number(clubId), Number(userId)]
+      );
+      if (!clubRes.rows.length) {
+        return socket.emit("tournament-error", "Tu dois être membre de ce club.");
+      }
+
+      const club = clubRes.rows[0];
+      const code = "club-" + crypto.randomBytes(4).toString("hex");
+      const durationMs = (Number(durationMinutes) || 60) * 60 * 1000;
+
+      const tournament = {
+        id: code,
+        title: (title || `Duel Inter-Clubs : ${club.name}`).slice(0, 60),
+        mode: mode === "fatality" ? "fatality" : "classical",
+        endsAt: Date.now() + durationMs,
+        clubs: new Map([[String(club.id), { id: club.id, name: club.name, emblem: club.emblem, points: 0 }]]),
+        players: new Map()
+      };
+
+      clubTournaments.set(code, tournament);
+      socket.emit("club-tournament-created", serializeClubTournament(tournament));
+    } catch (err) {
+      console.error("Erreur create-club-tournament:", err);
+      socket.emit("tournament-error", "Impossible de créer le tournoi inter-clubs.");
+    }
+  });
+
+  socket.on("join-club-tournament-link", async ({ code, clubId }) => {
+    try {
+      if (socket.data.isGuest) return socket.emit("tournament-error", "Connecte-toi pour rejoindre.");
+
+      const t = clubTournaments.get(code);
+      if (!t || Date.now() >= t.endsAt) {
+        return socket.emit("tournament-error", "Ce tournoi inter-clubs est introuvable ou terminé.");
+      }
+
+      const clubRes = await pool.query(
+        `SELECT c.id, c.name, c.emblem FROM clubs c
+         JOIN club_members cm ON c.id = cm.club_id
+         WHERE cm.user_id = $1 ${clubId ? "AND c.id = $2" : ""} LIMIT 1`,
+        clubId ? [Number(userId), Number(clubId)] : [Number(userId)]
+      );
+      if (!clubRes.rows.length) {
+        return socket.emit("tournament-error", "Rejoins d'abord un club dans Paramètres > Social !");
+      }
+
+      const resUser = await pool.query("SELECT username FROM users WHERE id = $1", [Number(userId)]);
+      const username = resUser.rows[0]?.username || "Joueur";
+      const club = clubRes.rows[0];
+
+      if (!t.clubs.has(String(club.id))) {
+        t.clubs.set(String(club.id), { id: club.id, name: club.name, emblem: club.emblem, points: 0 });
+      }
+
+      if (!t.players.has(Number(userId))) {
+        t.players.set(Number(userId), {
+          userId: Number(userId),
+          username,
+          clubId: club.id,
+          clubName: club.name,
+          points: 0,
+          streak: 0,
+          games: 0,
+          searching: false,
+          socketId: socket.id
+        });
+      } else {
+        t.players.get(Number(userId)).socketId = socket.id;
+      }
+
+      socket.join(code);
+      io.to(code).emit("club-tournament-updated", serializeClubTournament(t));
+      socket.emit("club-tournament-joined", serializeClubTournament(t));
+    } catch (err) {
+      console.error("Erreur join-club-tournament-link:", err);
+    }
+  });
+
+  socket.on("search-club-tournament-match", async ({ code }) => {
+    try {
+      const t = clubTournaments.get(code);
+      if (!t || Date.now() >= t.endsAt) return;
+
+      const me = t.players.get(Number(userId));
+      if (!me) return;
+      me.socketId = socket.id;
+      me.searching = true;
+
+      let opponent = null;
+      for (const p of t.players.values()) {
+        const oppSock = io.sockets.sockets.get(p.socketId);
+        if (p.userId !== me.userId && p.searching && String(p.clubId) !== String(me.clubId) && oppSock?.connected) {
+          opponent = p;
+          break;
+        }
+      }
+
+      if (!opponent) {
+        io.to(code).emit("club-tournament-updated", serializeClubTournament(t));
+        return;
+      }
+
+      me.searching = false;
+      opponent.searching = false;
+      const oppSocket = io.sockets.sockets.get(opponent.socketId);
+
+      const result = await pool.query(
+        `INSERT INTO matches (player1, player2, status, mode) VALUES ($1, $2, 'pending', $3) RETURNING id`,
+        [opponent.userId, me.userId, t.mode]
+      );
+      const matchId = result.rows[0].id;
+      const room = "uno-chess-" + matchId;
+      const match = createMatchState(matchId, opponent.userId, me.userId, t.mode);
+      match.players = [oppSocket.id, socket.id];
+      match.clubTournamentId = t.id;
+      activeRooms.set(room, match);
+
+      oppSocket.join(room);
+      socket.join(room);
+
+      oppSocket.emit("tournament-match-start", { tournamentId: t.id, endsAt: t.endsAt });
+      socket.emit("tournament-match-start", { tournamentId: t.id, endsAt: t.endsAt });
+
+      const oppRes = await pool.query("SELECT username, avatar, classical_kilo, fatality_kilo FROM users WHERE id = $1", [opponent.userId]);
+      const myRes = await pool.query("SELECT username, avatar, classical_kilo, fatality_kilo FROM users WHERE id = $1", [me.userId]);
+
+      oppSocket.emit("game-found", { room, color: "white", mode: t.mode, opponent: myRes.rows[0] });
+      socket.emit("game-found", { room, color: "black", mode: t.mode, opponent: oppRes.rows[0] });
+      sendStates(room, match);
+
+      io.to(code).emit("club-tournament-updated", serializeClubTournament(t));
+    } catch (err) {
+      console.error("Erreur search-club-tournament-match:", err);
+    }
+  });
+
     const t = tournaments.get(tournamentId);
     if (!t) return;
     t.queue = t.queue.filter(q => q.userId !== userId);
