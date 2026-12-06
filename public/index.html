@@ -1305,6 +1305,19 @@ z-index: 2147483647 !important;
     display: none;
   }
 </style>
+ <style>
+  .onboarding-locked {
+    opacity: 0.38 !important;
+    filter: grayscale(85%) !important;
+    cursor: not-allowed !important;
+    position: relative;
+  }
+  .onboarding-highlight {
+    box-shadow: 0 0 0 4px #facc15, 0 0 25px rgba(250, 204, 21, 0.75) !important;
+    transform: scale(1.03);
+    transition: all 0.25s ease;
+  }
+</style>
 </head>
 
 <body>
@@ -11496,6 +11509,102 @@ async function renderClubMembersTab(club, container) {
   });
 }
 
+</script>
+ <script>
+function getOnboardingKey() {
+  return currentUser && currentUser.id
+    ? "unoChessOnboarded_" + currentUser.id
+    : "unoChessOnboarded_guest";
+}
+
+function isUserOnboarded() {
+  return localStorage.getItem(getOnboardingKey()) === "true";
+}
+
+function unlockAllHomeButtons(showBanner = false) {
+  if (localStorage.getItem(getOnboardingKey()) === "true") return;
+  localStorage.setItem(getOnboardingKey(), "true");
+  applyOnboardingLockState();
+  if (showBanner && typeof showNotice === "function") {
+    showNotice(
+      "🎉 TOUT EST DÉBLOQUÉ !",
+      "Bravo ! Tu as débloqué l'accès complet à UNO.CHESS : Classement, Clubs, Amis, Bots, Tournois et Paramètres !"
+    );
+  }
+}
+
+function applyOnboardingLockState() {
+  const home = document.getElementById("main-home-screen");
+  const sidebar = document.getElementById("social-sidebar");
+  if (!home) return;
+
+  const unlocked = !currentUser || isUserOnboarded();
+
+  // Sélectionne tous les boutons de l'accueil et de la barre latérale
+  const allButtons = [
+    ...home.querySelectorAll("button"),
+    ...(sidebar ? sidebar.querySelectorAll("button") : [])
+  ];
+
+  allButtons.forEach(btn => {
+    const fn = btn.getAttribute("onclick") || "";
+    const isAllowed =
+      fn.includes("openPlayMenu") ||
+      fn.includes("openRulesCoach") ||
+      fn.includes("toggleSocialSidebar");
+
+    if (!unlocked && !isAllowed) {
+      btn.classList.add("onboarding-locked");
+      if (!btn.dataset.origOnclick) {
+        btn.dataset.origOnclick = fn;
+      }
+      btn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof showNotice === "function") {
+          showNotice(
+            "🔒 MODE DÉCOUVERTE",
+            "Joue ta première partie avec <strong>⚡ JOUER MAINTENANT</strong> ou clique sur <strong>🎓 Découvrir en 30s</strong> pour débloquer toutes les fonctionnalités !"
+          );
+        }
+      };
+    } else {
+      btn.classList.remove("onboarding-locked");
+      if (btn.dataset.origOnclick) {
+        btn.setAttribute("onclick", btn.dataset.origOnclick);
+        btn.onclick = new Function(btn.dataset.origOnclick);
+        delete btn.dataset.origOnclick;
+      }
+    }
+
+    // Met en valeur les 2 boutons principaux pendant la première visite
+    if (!unlocked && (fn.includes("openPlayMenu") || fn.includes("openRulesCoach"))) {
+      btn.classList.add("onboarding-highlight");
+    } else {
+      btn.classList.remove("onboarding-highlight");
+    }
+  });
+}
+
+// Débloque automatiquement dès qu'il clique sur "Découvrir en 30s" ou "Jouer maintenant"
+const origOpenRulesCoach = window.openRulesCoach;
+window.openRulesCoach = function() {
+  unlockAllHomeButtons(false);
+  if (typeof origOpenRulesCoach === "function") origOpenRulesCoach();
+};
+
+const origOpenPlayMenu = window.openPlayMenu;
+window.openPlayMenu = function() {
+  unlockAllHomeButtons(false);
+  if (typeof origOpenPlayMenu === "function") origOpenPlayMenu();
+};
+
+// Vérifie l'état dès que le joueur se connecte
+setInterval(() => {
+  if (typeof currentUser !== "undefined" && currentUser) {
+    applyOnboardingLockState();
+  }
+}, 1000);
 </script>
 </body>
 </html>
