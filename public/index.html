@@ -1318,6 +1318,11 @@ z-index: 2147483647 !important;
     transition: all 0.25s ease;
   }
 </style>
+ <style>
+  #social-sidebar, #inbox-widget {
+    display: none !important;
+  }
+</style>
 </head>
 
 <body>
@@ -2638,36 +2643,48 @@ padding:10px;
  
 <!-- NOUVEL ÉCRAN D'ACCUEIL UNO.CHESS -->
 <div id="main-home-screen" style=" min-height: 100vh; background: linear-gradient(180deg, rgba(10, 14, 24, 0.35) 0%, rgba(10, 14, 24, 0.65) 100%), url('/fond-accueil.png') center/cover no-repeat fixed, radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
-   <!-- BARRE DU HAUT (BOUTONS AGRANDIS) -->
+   <!-- BARRE DU HAUT (AVEC NOTIFICATIONS, JOUER, RECHERCHE, PARAMÈTRES) -->
   <header style="
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
-    padding: 16px 32px 16px 195px;
-    background: rgba(11, 17, 32, 0.88);
+    gap: 14px;
+    padding: 14px 28px 14px 195px;
+    background: rgba(11, 17, 32, 0.72);
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(8px);
   ">
     <div style="display: flex; align-items: center; gap: 12px;">
-      <img src="/logo.png" alt="UNO.CHESS" style="width: 46px; height: 46px; object-fit: contain;">
+      <img src="/logo.png" alt="UNO.CHESS" style="width: 44px; height: 44px; object-fit: contain;">
       <span style="font-size: 24px; font-weight: 900; color: #facc15; letter-spacing: 1px;">UNO.CHESS</span>
     </div>
 
-    <nav style="display: flex; gap: 14px; flex-wrap: wrap;">
-      <button onclick="openRulesCoach()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
+    <nav style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+      <button onclick="openRulesCoach()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
         🎓 Académie
       </button>
-      <button onclick="openLeaderboard()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
+      <button onclick="openLeaderboard()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
         🏆 Classement
       </button>
-      <button onclick="openFriends()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
+      <button onclick="openFriends()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
         👥 Amis
       </button>
-     <button onclick="openClubsMenu()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
-  🛡 Clubs
-</button>
+      <button onclick="openClubsMenu()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
+        🛡 Clubs
+      </button>
+      <button onclick="openPlayMenu()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
+        ▶ Jouer
+      </button>
+      <button onclick="openSearchMenu()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
+        🔎 Recherche
+      </button>
+      <button onclick="openNotifications()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
+        🔔 Notifications
+      </button>
+      <button onclick="openSettings()" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin: 0;">
+        ⚙ Paramètres
+      </button>
     </nav>
 
     <button onclick="openMyProfile()" style="
@@ -2678,10 +2695,12 @@ padding:10px;
       font-size: 16px;
       font-weight: 800;
       box-shadow: 0 4px 15px rgba(250, 204, 21, 0.4);
+      margin: 0;
     ">
       👤 Profil
     </button>
   </header>
+
 
 
   <!-- CENTRE : LOGO, TITRE ET 3 BOUTONS D'ACTION -->
