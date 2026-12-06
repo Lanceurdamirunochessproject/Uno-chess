@@ -2933,6 +2933,88 @@ function getTournamentPayload(t) {
 
 io.on("connection", async socket => {
   // =====================================================
+// PARAMÈTRES SOCIAUX : BLOCAGES & SIGNALEMENTS
+// =====================================================
+const reportsReady = pool.query(`
+  CREATE TABLE IF NOT EXISTS social_reports (
+    id SERIAL PRIMARY KEY,
+    reporter_id INTEGER NOT NULL,
+    target_type TEXT NOT NULL,
+    target_name TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    details TEXT DEFAULT '',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )
+`);
+
+// 1. Liste des utilisateurs bloqués
+app.get("/api/blocked-users", requireLogin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT u.id, u.username, u.avatar
+       FROM user_blocks ub
+       JOIN users u ON u.id = ub.blocked_id
+       WHERE ub.blocker_id = $1
+       ORDER BY u.username ASC`,
+      [req.userId]
+    );
+    res.json({ blocked: result.rows });
+  } catch (err) {
+    console.error("Erreur GET /api/blocked-users:", err);
+    res.status(500).json({ error: "Impossible de charger les utilisateurs bloqués." });
+  }
+});
+
+// 2. Débloquer un utilisateur
+app.post("/api/unblock-user", requireLogin, async (req, res) => {
+  try {
+    const targetId = Number(req.body.targetId);
+    if (!targetId) return res.status(400).json({ error: "Joueur invalide." });
+    await pool.query(
+      `DELETE FROM user_blocks WHERE blocker_id = $1 AND blocked_id = $2`,
+      [req.userId, targetId]
+    );
+    res.json({ success: true, message: "Utilisateur débloqué." });
+  } catch (err) {
+    console.error("Erreur POST /api/unblock-user:", err);
+    res.status(500).json({ error: "Impossible de débloquer cet utilisateur." });
+  }
+});
+
+// 3. Signaler un club ou un joueur
+app.post("/api/social-report", requireLogin, async (req, res) => {
+  try {
+    await reportsReady;
+    const { targetType, targetName, reason, details } = req.body;
+    if (!["club", "player"].includes(targetType)) {
+      return res.status(400).json({ error: "Type de signalement invalide." });
+    }
+    if (!targetName || !String(targetName).trim()) {
+      return res.status(400).json({ error: "Indique le nom concerné." });
+    }
+    if (!reason || !String(reason).trim()) {
+      return res.status(400).json({ error: "Choisis un motif de signalement." });
+    }
+
+    await pool.query(
+      `INSERT INTO social_reports (reporter_id, target_type, target_name, reason, details)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        req.userId,
+        targetType,
+        String(targetName).trim().slice(0, 60),
+        String(reason).trim().slice(0, 80),
+        String(details || "").trim().slice(0, 500)
+      ]
+    );
+    res.json({ success: true, message: "✅ Signalement envoyé à l'équipe de modération UNO.CHESS." });
+  } catch (err) {
+    console.error("Erreur POST /api/social-report:", err);
+    res.status(500).json({ error: "Erreur lors de l'envoi du signalement." });
+  }
+});
+
+  // =====================================================
 // TOURNOIS INTER-CLUBS (LIEN & QR CODE)
 // =====================================================
 const clubTournaments = new Map();
