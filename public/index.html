@@ -11346,44 +11346,156 @@ function openClubRoom(club) {
   const body = document.getElementById("clubs-modal-body");
   body.replaceChildren();
   body.style.display = "block";
+
   const back = makeEl("button", "background:#374151; color:white; padding:10px 16px; border-radius:8px; margin-bottom:16px;", "← Retour aux clubs");
   back.onclick = function() { renderClubsChessComLayout(false); };
-  const card = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px;");
-  const head = makeEl("div", "display:flex; align-items:center; gap:16px; margin-bottom:14px;");
-  head.appendChild(makeEl("div", "width:68px; height:68px; border-radius:12px; background:#302e2b; display:flex; align-items:center; justify-content:center; font-size:40px;", club.emblem || "♟"));
+
+  const headerCard = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px; margin-bottom:18px;");
+  const head = makeEl("div", "display:flex; align-items:center; gap:16px; margin-bottom:12px;");
+  head.appendChild(makeEl("div", "width:72px; height:72px; border-radius:12px; background:#302e2b; display:flex; align-items:center; justify-content:center; font-size:42px;", club.emblem || "♟"));
   const info = makeEl("div");
-  info.appendChild(makeEl("h2", "margin:0; color:#ffffff; font-size:24px;", club.name));
+  info.appendChild(makeEl("h2", "margin:0; color:#ffffff; font-size:26px;", club.name));
   info.appendChild(makeEl("p", "margin:4px 0 0; color:#9ca3af;", "👥 " + club.member_count + " membres · Créateur : " + (club.owner_username || "Inconnu")));
   head.appendChild(info);
+  headerCard.append(head, makeEl("p", "color:#cbd5e1; margin:0 0 16px;", club.description || ""));
+
+  const tabBar = makeEl("div", "display:flex; gap:10px; border-top:1px solid #33312e; padding-top:14px;");
+  const tabPosts = makeEl("button", "background:#81b64c; color:white; padding:10px 18px; border-radius:8px; font-weight:bold; margin:0;", "📰 Publications");
+  const tabChat = makeEl("button", "background:#374151; color:white; padding:10px 18px; border-radius:8px; font-weight:bold; margin:0;", "💬 Chat en direct");
+  const tabMembers = makeEl("button", "background:#374151; color:white; padding:10px 18px; border-radius:8px; font-weight:bold; margin:0;", "👥 Membres");
+  tabBar.append(tabPosts, tabChat, tabMembers);
+  headerCard.appendChild(tabBar);
+
+  const tabContent = makeEl("div");
+  body.append(back, headerCard, tabContent);
+
+  function setTab(which) {
+    tabPosts.style.background = which === "posts" ? "#81b64c" : "#374151";
+    tabChat.style.background = which === "chat" ? "#81b64c" : "#374151";
+    tabMembers.style.background = which === "members" ? "#81b64c" : "#374151";
+    if (which === "posts") renderClubPostsTab(club, tabContent);
+    else if (which === "chat") renderClubChatTab(club, tabContent);
+    else renderClubMembersTab(club, tabContent);
+  }
+
+  tabPosts.onclick = function() { setTab("posts"); };
+  tabChat.onclick = function() { setTab("chat"); };
+  tabMembers.onclick = function() { setTab("members"); };
+  setTab("posts");
+}
+async function renderClubPostsTab(club, container) {
+  container.replaceChildren();
+  const formCard = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:18px; margin-bottom:18px;");
+  formCard.appendChild(makeEl("h3", "margin:0 0 12px; color:#facc15;", "✍️ Créer une publication"));
+  const titleIn = makeEl("input", "width:100%; padding:11px; margin-bottom:10px; border-radius:8px; border:1px solid #4b5563; background:#161512; color:white; box-sizing:border-box;");
+  titleIn.placeholder = "Titre de la publication (ex: Tournoi ce soir à 20h !)";
+  const bodyIn = makeEl("textarea", "width:100%; min-height:75px; padding:11px; margin-bottom:10px; border-radius:8px; border:1px solid #4b5563; background:#161512; color:white; box-sizing:border-box;");
+  bodyIn.placeholder = "Écris ton annonce, partage une partie ou lance une discussion...";
+  const pubBtn = makeEl("button", "background:#81b64c; color:white; padding:11px 22px; border-radius:8px; font-weight:bold; margin:0;", "Publier");
+  formCard.append(titleIn, bodyIn, pubBtn);
+
+  const feed = makeEl("div", "display:flex; flex-direction:column; gap:14px;", "Chargement des publications...");
+  container.append(formCard, feed);
+
+  async function loadPosts() {
+    try {
+      const data = await apiRequest("/api/clubs/" + club.id + "/posts");
+      feed.replaceChildren();
+      if (!data.posts.length) {
+        feed.appendChild(makeEl("p", "color:#9ca3af; background:#262421; padding:18px; border-radius:10px;", "Aucune publication pour l'instant. Sois le premier à publier !"));
+        return;
+      }
+      data.posts.forEach(function(post) {
+        const pCard = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:20px;");
+        pCard.appendChild(makeEl("div", "color:#9ca3af; font-size:13px; margin-bottom:6px;", "👤 " + post.author_username + " · " + new Date(post.created_at).toLocaleDateString("fr-FR")));
+        pCard.appendChild(makeEl("h3", "margin:0 0 8px; color:#ffffff; font-size:19px;", post.title));
+        pCard.appendChild(makeEl("p", "color:#e5e7eb; line-height:1.5; margin:0 0 14px; white-space:pre-wrap;", post.content));
+
+        const actions = makeEl("div", "display:flex; gap:12px; align-items:center; border-top:1px solid #33312e; padding-top:10px; margin-bottom:12px;");
+        const likeBtn = makeEl("button", "background:#302e2b; color:#facc15; padding:6px 14px; border-radius:6px; font-weight:bold; margin:0;", "👍 J'aime (" + post.likes + ")");
+        likeBtn.onclick = async function() {
+          await apiRequest("/api/clubs/posts/" + post.id + "/like", {});
+          loadPosts();
+        };
+        actions.append(likeBtn, makeEl("span", "color:#9ca3af; font-size:13px;", "💬 " + post.comments.length + " commentaire(s)"));
+        pCard.appendChild(actions);
+
+        post.comments.forEach(function(c) {
+          const cLine = makeEl("div", "background:#161512; padding:8px 12px; border-radius:8px; margin-bottom:6px; font-size:13px;");
+          cLine.append(makeEl("strong", "color:#93c5fd;", c.author_username + " : "), document.createTextNode(c.content));
+          pCard.appendChild(cLine);
+        });
+
+        const cRow = makeEl("div", "display:flex; gap:8px; margin-top:8px;");
+        const cIn = makeEl("input", "flex:1; padding:9px 12px; border-radius:8px; border:1px solid #4b5563; background:#161512; color:white; font-size:13px;");
+        cIn.placeholder = "Ajouter un commentaire...";
+        const cSend = makeEl("button", "background:#374151; color:white; padding:9px 16px; border-radius:8px; font-weight:bold; margin:0;", "Commenter");
+        cSend.onclick = async function() {
+          if (!cIn.value.trim()) return;
+          await apiRequest("/api/clubs/posts/" + post.id + "/comments", { content: cIn.value.trim() });
+          loadPosts();
+        };
+        cRow.append(cIn, cSend);
+        pCard.appendChild(cRow);
+        feed.appendChild(pCard);
+      });
+    } catch (err) { feed.textContent = "Erreur : " + err.message; }
+  }
+
+  pubBtn.onclick = async function() {
+    if (!titleIn.value.trim() || !bodyIn.value.trim()) return alert("Remplis le titre et le message !");
+    try {
+      await apiRequest("/api/clubs/" + club.id + "/posts", { title: titleIn.value.trim(), content: bodyIn.value.trim() });
+      titleIn.value = ""; bodyIn.value = "";
+      loadPosts();
+    } catch (err) { alert(err.message); }
+  };
+  loadPosts();
+}
+
+function renderClubChatTab(club, container) {
+  container.replaceChildren();
+  const card = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px;");
   const chatBox = makeEl("div", "background:#161512; border:1px solid #302e2b; padding:15px; border-radius:10px; height:320px; overflow-y:auto; margin-bottom:12px;", "Chargement des messages...");
   const row = makeEl("div", "display:flex; gap:8px;");
   const input = makeEl("input", "flex:1; padding:12px; border-radius:8px; border:1px solid #4b5563; background:#161512; color:white;");
-  input.placeholder = "Écris un message au club...";
+  input.placeholder = "Écris un message en direct au club...";
   const send = makeEl("button", "background:#81b64c; color:white; padding:12px 22px; border-radius:8px; font-weight:bold;", "Envoyer");
   row.append(input, send);
-  card.append(head, makeEl("p", "color:#cbd5e1; margin-bottom:20px;", club.description || ""), makeEl("h3", "color:#facc15; margin-bottom:10px;", "💬 Discussion du club"), chatBox, row);
-  body.append(back, card);
+  card.append(chatBox, row);
+  container.appendChild(card);
 
   async function loadMsgs() {
-    try {
-      const data = await apiRequest("/api/clubs/" + club.id + "/messages");
-      chatBox.replaceChildren();
-      data.messages.forEach(function(m) {
-        const p = makeEl("p", "margin:8px 0;");
-        const b = makeEl("strong", "color:#facc15;", m.username + " : ");
-        p.append(b, document.createTextNode(m.content));
-        chatBox.appendChild(p);
-      });
-      chatBox.scrollTop = chatBox.scrollHeight;
-    } catch (err) { chatBox.textContent = "Erreur : " + err.message; }
+    const data = await apiRequest("/api/clubs/" + club.id + "/messages");
+    chatBox.replaceChildren();
+    data.messages.forEach(function(m) {
+      const p = makeEl("p", "margin:8px 0;");
+      p.append(makeEl("strong", "color:#facc15;", m.username + " : "), document.createTextNode(m.content));
+      chatBox.appendChild(p);
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
   }
   send.onclick = async function() {
     if (!input.value.trim()) return;
-    try { await apiRequest("/api/clubs/" + club.id + "/messages", { content: input.value.trim() }); input.value = ""; loadMsgs(); }
-    catch (err) { alert(err.message); }
+    await apiRequest("/api/clubs/" + club.id + "/messages", { content: input.value.trim() });
+    input.value = ""; loadMsgs();
   };
   loadMsgs();
 }
+
+async function renderClubMembersTab(club, container) {
+  container.replaceChildren();
+  const card = makeEl("div", "background:#262421; border:1px solid #33312e; border-radius:12px; padding:22px;", "Chargement des membres...");
+  container.appendChild(card);
+  const res = await apiRequest("/api/clubs/" + club.id + "/members");
+  card.replaceChildren();
+  (res.members || []).forEach(function(m) {
+    const row = makeEl("div", "display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #302e2b;");
+    row.append(makeEl("strong", "color:white;", "♟ " + m.username), makeEl("span", "color:#facc15;", m.role));
+    card.appendChild(row);
+  });
+}
+
 </script>
 </body>
 </html>
