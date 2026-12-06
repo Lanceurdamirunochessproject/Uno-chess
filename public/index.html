@@ -10886,23 +10886,45 @@ setInterval(() => {
       else tournamentsData.push(updated);
       renderTournamentsUI();
     });
-       onlineSocket.on("tournament-match-start", () => {
+          onlineSocket.on("tournament-match-start", (data) => {
       document.getElementById("tournaments-modal").style.display = "none";
       document.getElementById("arena-join-btn").style.display = "inline-block";
       document.getElementById("arena-leave-btn").style.display = "none";
 
       enterFullscreenGame("🏆 MATCH DE TOURNOI");
 
-      // Afficher les barres de noms et le KILO des deux joueurs
+      // 1. Barre du HAUT = Adversaire
       const oppBar = document.getElementById("opponent-clock-bar");
+      if (oppBar) {
+        oppBar.style.display = "flex";
+        if (data && data.opponent) {
+          const oppNameEl = document.getElementById("opponent-clock-name");
+          const oppKiloEl = document.getElementById("opponent-clock-kilo");
+          const oppAvatarEl = document.getElementById("opponent-clock-avatar");
+          if (oppNameEl) oppNameEl.textContent = data.opponent.username || "Adversaire";
+          if (oppKiloEl) oppKiloEl.textContent = "(" + (data.opponent.classical_kilo ?? 1000) + " KILO)";
+          if (oppAvatarEl) {
+            oppAvatarEl.src = typeof isValidAvatarUrl === "function" && isValidAvatarUrl(data.opponent.avatar)
+              ? data.opponent.avatar
+              : DEFAULT_SVG_AVATAR;
+          }
+        }
+      }
+
+      // 2. Barre du BAS = Toi (joueur connecté)
       const plyBar = document.getElementById("player-clock-bar");
-      if (oppBar) oppBar.style.display = "flex";
       if (plyBar) {
         plyBar.style.display = "flex";
         const myNameEl = document.getElementById("player-clock-name");
         const myKiloEl = document.getElementById("player-clock-kilo");
+        const myAvatarEl = document.getElementById("player-clock-avatar");
         if (myNameEl) myNameEl.textContent = currentUser?.username || "Toi";
         if (myKiloEl) myKiloEl.textContent = "(" + (currentUser?.classical_kilo ?? 1000) + " KILO)";
+        if (myAvatarEl) {
+          myAvatarEl.src = typeof isValidAvatarUrl === "function" && isValidAvatarUrl(currentUser?.avatar)
+            ? currentUser.avatar
+            : DEFAULT_SVG_AVATAR;
+        }
       }
 
       const chatBox = document.getElementById("game-chat");
