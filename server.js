@@ -2355,6 +2355,42 @@ async function finishOnlineMatch(room, match, winnerId) {
       }
       io.emit("tournament-updated", getTournamentPayload(t));
     }
+     // --- ATTRIBUTION DES POINTS DE TOURNOI INTER-CLUBS ---
+    if (match.clubTournamentId && clubTournaments.has(match.clubTournamentId)) {
+      const ct = clubTournaments.get(match.clubTournamentId);
+      const wPlayer = ct.players.get(Number(match.whiteUser));
+      const bPlayer = ct.players.get(Number(match.blackUser));
+
+      if (winnerId === null) {
+        if (wPlayer) {
+          wPlayer.points += 1; wPlayer.streak = 0; wPlayer.games += 1;
+          const c = ct.clubs.get(String(wPlayer.clubId));
+          if (c) c.points += 1;
+        }
+        if (bPlayer) {
+          bPlayer.points += 1; bPlayer.streak = 0; bPlayer.games += 1;
+          const c = ct.clubs.get(String(bPlayer.clubId));
+          if (c) c.points += 1;
+        }
+      } else {
+        const isWhiteWin = Number(winnerId) === Number(match.whiteUser);
+        const winnerStats = isWhiteWin ? wPlayer : bPlayer;
+        const loserStats = isWhiteWin ? bPlayer : wPlayer;
+        if (winnerStats) {
+          winnerStats.streak += 1;
+          const pts = winnerStats.streak >= 2 ? 3 : 2;
+          winnerStats.points += pts;
+          winnerStats.games += 1;
+          const c = ct.clubs.get(String(winnerStats.clubId));
+          if (c) c.points += pts;
+        }
+        if (loserStats) {
+          loserStats.streak = 0;
+          loserStats.games += 1;
+        }
+      }
+      io.to(ct.id).emit("club-tournament-updated", serializeClubTournament(ct));
+    }
 
 
 
@@ -2403,42 +2439,7 @@ async function finishOnlineMatch(room, match, winnerId) {
     });
   }
 }
-    // --- ATTRIBUTION DES POINTS DE TOURNOI INTER-CLUBS ---
-    if (match.clubTournamentId && clubTournaments.has(match.clubTournamentId)) {
-      const ct = clubTournaments.get(match.clubTournamentId);
-      const wPlayer = ct.players.get(Number(match.whiteUser));
-      const bPlayer = ct.players.get(Number(match.blackUser));
-
-      if (winnerId === null) {
-        if (wPlayer) {
-          wPlayer.points += 1; wPlayer.streak = 0; wPlayer.games += 1;
-          const c = ct.clubs.get(String(wPlayer.clubId));
-          if (c) c.points += 1;
-        }
-        if (bPlayer) {
-          bPlayer.points += 1; bPlayer.streak = 0; bPlayer.games += 1;
-          const c = ct.clubs.get(String(bPlayer.clubId));
-          if (c) c.points += 1;
-        }
-      } else {
-        const isWhiteWin = Number(winnerId) === Number(match.whiteUser);
-        const winnerStats = isWhiteWin ? wPlayer : bPlayer;
-        const loserStats = isWhiteWin ? bPlayer : wPlayer;
-        if (winnerStats) {
-          winnerStats.streak += 1;
-          const pts = winnerStats.streak >= 2 ? 3 : 2;
-          winnerStats.points += pts;
-          winnerStats.games += 1;
-          const c = ct.clubs.get(String(winnerStats.clubId));
-          if (c) c.points += pts;
-        }
-        if (loserStats) {
-          loserStats.streak = 0;
-          loserStats.games += 1;
-        }
-      }
-      io.to(ct.id).emit("club-tournament-updated", serializeClubTournament(ct));
-    }
+   
 
 /* =====================================================
    ACTIONS DE PARTIE VALIDÉES
