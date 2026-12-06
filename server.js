@@ -2933,6 +2933,122 @@ function getTournamentPayload(t) {
 
 io.on("connection", async socket => {
   // =====================================================
+// PUBLICATIONS DE CLUBS (STYLE CHESS.COM)
+// =====================================================
+const clubPostsReady = pool.query(`
+  CREATE TABLE IF NOT EXISTS club_posts (
+    id SERIAL PRIMARY KEY,
+    club_id INTEGER NOT NULL,
+    author_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    likes INTEGER DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
+  CREATE TABLE IF NOT EXISTS club_post_comments (
+    id SERIAL PRIMARY KEY,
+    post_id INTEGER NOT NULL,
+    author_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
+`);
+
+// 1. Lire toutes les publications d'un club (avec leurs commentaires)
+app.get("/api/clubs/:clubId/posts", requireLogin, async (req, res) => {
+  try {
+    await clubPostsReady;
+    const clubId = Number(req.params.clubId);
+    const postsRes = await pool.query(
+      `SELECT p.id, p.title, p.content, p.likes, p.created_at, u.username AS author_username
+       FROM club_posts p
+       JOIN users u ON u.id = p.author_id
+       WHERE p.club_id = $1
+       ORDER BY p.created_at DESC
+       LIMIT 30`,
+      [clubId]
+    );
+    const postIds = postsRes.rows.map(p => p.id);
+    let commentsByPost = {};
+    if (postIds.length > 0) {
+      const commRes = await pool.query(
+        `SELECT c.id, c.post_id, c.content, c.created_at, u.username AS author_username
+         FROM club_post_comments c
+         JOIN users u ON u.id = c.author_id
+         WHERE c.post_id = ANY($1::int[])
+         ORDER BY c.created_at ASC`,
+        [postIds]
+      );
+      commRes.rows.forEach(c => {
+        if (!commentsByPost[c.post_id]) commentsByPost[c.post_id] = [];
+        commentsByPost[c.post_id].push(c);
+      });
+    }
+    const posts = postsRes.rows.map(p => ({ ...p, comments: commentsByPost[p.id] || [] }));
+    res.json({ posts });
+  } catch (err) {
+    console.error("Erreur GET /api/clubs/:clubId/posts:", err);
+    res.status(500).json({ error: "Impossible de charger les publications." });
+  }
+});
+
+// 2. Créer une nouvelle publication dans un club
+app.post("/api/clubs/:clubId/posts", requireLogin, async (req, res) => {
+  try {
+    await clubPostsReady;
+    const clubId = Number(req.params.clubId);
+    const title = String(req.body.title || "").trim().slice(0, 100);
+    const content = String(req.body.content || "").trim().slice(0, 1500);
+    if (!title || !content) return res.status(400).json({ error: "Titre et contenu requis." });
+
+    const mem = await pool.query(
+      "SELECT 1 FROM club_members WHERE club_id = $1 AND user_id = $2",
+      [clubId, req.userId]
+    );
+    if (!mem.rows.length) return res.status(403).json({ error: "Rejoins le club pour publier." });
+
+    await pool.query(
+      "INSERT INTO club_posts (club_id, author_id, title, content) VALUES ($1, $2, $3, $4)",
+      [clubId, req.userId, title, content]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erreur POST /api/clubs/:clubId/posts:", err);
+    res.status(500).json({ error: "Impossible de publier." });
+  }
+});
+
+// 3. Liker une publication
+app.post("/api/clubs/posts/:postId/like", requireLogin, async (req, res) => {
+  try {
+    await clubPostsReady;
+    const postId = Number(req.params.postId);
+    await pool.query("UPDATE club_posts SET likes = likes + 1 WHERE id = $1", [postId]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Erreur like." });
+  }
+});
+
+// 4. Commenter une publication
+app.post("/api/clubs/posts/:postId/comments", requireLogin, async (req, res) => {
+  try {
+    await clubPostsReady;
+    const postId = Number(req.params.postId);
+    const content = String(req.body.content || "").trim().slice(0, 400);
+    if (!content) return res.status(400).json({ error: "Commentaire vide." });
+
+    await pool.query(
+      "INSERT INTO club_post_comments (post_id, author_id, content) VALUES ($1, $2, $3)",
+      [postId, req.userId, content]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Impossible d'ajouter le commentaire." });
+  }
+});
+
+  // =====================================================
 // PARAMÈTRES SOCIAUX : BLOCAGES & SIGNALEMENTS
 // =====================================================
 const reportsReady = pool.query(`
