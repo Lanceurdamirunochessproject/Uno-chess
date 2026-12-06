@@ -2948,21 +2948,6 @@ function serializeClubTournament(t) {
     playerStandings
   };
 }
-  // Stockage des tournois inter-clubs en mémoire
-const clubTournaments = new Map();
-
-function serializeClubTournament(t) {
-  const clubStandings = Array.from(t.clubs.values()).sort((a, b) => b.points - a.points);
-  const playerStandings = Array.from(t.players.values()).sort((a, b) => b.points - a.points);
-  return {
-    id: t.id,
-    title: t.title,
-    mode: t.mode,
-    endsAt: t.endsAt,
-    clubStandings,
-    playerStandings
-  };
-}
   let userId = null;
   let isGuest = false;
   let guestUsername = null;
