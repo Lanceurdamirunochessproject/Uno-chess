@@ -10015,30 +10015,23 @@ if (savedLang && savedLang !== "fr") {
 }
 
 function getSafeAvatar(avatarUrl, username) {
-  if (avatarUrl && typeof avatarUrl === "string" && (avatarUrl.startsWith("data:image/") || (avatarUrl.startsWith("http") && avatarUrl.includes("/9.x/")))) {
+  if (avatarUrl && typeof avatarUrl === "string" && avatarUrl.startsWith("data:image/")) {
     return avatarUrl;
   }
-  const initial = encodeURIComponent((username || "J").charAt(0).toUpperCase());
-  return "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232563eb'/%3E%3Ctext x='50' y='66' font-size='52' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3E" + initial + "%3C/text%3E%3C/svg%3E";
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#2563eb";
+  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText((username || "J").charAt(0).toUpperCase(), 32, 34);
+  return canvas.toDataURL("image/png");
 }
 
-setInterval(() => {
-  const oppImg = document.getElementById("opponent-clock-avatar");
-  const oppName = document.getElementById("opponent-clock-name")?.textContent;
-  if (oppImg && oppName && oppName !== "Adversaire" && oppImg.dataset.loadedFor !== oppName) {
-    oppImg.src = getSafeAvatar(window.lastOpponentAvatar, oppName);
-    oppImg.style.display = "block";
-    oppImg.dataset.loadedFor = oppName;
-  }
-
-  const plyImg = document.getElementById("player-clock-avatar");
-  const user = typeof currentUser !== "undefined" ? currentUser : window.currentUser;
-  if (plyImg && user && plyImg.dataset.loadedFor !== user.username) {
-    plyImg.src = getSafeAvatar(user.avatar, user.username);
-    plyImg.style.display = "block";
-    plyImg.dataset.loadedFor = user.username;
-  }
-}, 500);
 
 
 </script>
