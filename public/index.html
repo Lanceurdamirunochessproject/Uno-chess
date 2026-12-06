@@ -2653,6 +2653,9 @@ padding:10px;
       <button onclick="openFriends()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
         👥 Amis
       </button>
+     <button onclick="openClubsMenu()" style="background: rgba(255,255,255,0.09); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 13px 24px; border-radius: 12px; font-size: 16px; font-weight: bold;">
+  🛡 Clubs
+</button>
     </nav>
 
     <button onclick="openMyProfile()" style="
@@ -6541,6 +6544,141 @@ function openNotifications() {
   openInbox();
 }
 
+ function renderSocialSettingsHub(container) {
+  container.replaceChildren();
+
+  const tabsBar = makeEl("div", "display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; border-bottom:1px solid #374151; padding-bottom:12px;");
+  const subBody = makeEl("div");
+  container.append(tabsBar, subBody);
+
+  const subTabs = [
+    { id: "blocked", label: "🚫 Utilisateurs bloqués" },
+    { id: "clubs", label: "🛡 Clubs" },
+    { id: "safety", label: "🚨 Sécurité" }
+  ];
+
+  function activateSubTab(activeId) {
+    Array.from(tabsBar.children).forEach(btn => {
+      const isAct = btn.dataset.sub === activeId;
+      btn.style.background = isAct ? "#2563eb" : "#374151";
+      btn.style.border = isAct ? "1px solid #60a5fa" : "1px solid transparent";
+    });
+    if (activeId === "blocked") renderBlockedTab(subBody);
+    else if (activeId === "clubs") renderReportFormTab(subBody, "club");
+    else renderReportFormTab(subBody, "player");
+  }
+
+  subTabs.forEach(t => {
+    const b = makeEl("button", "padding:10px 14px; border-radius:8px; color:white; font-weight:bold; cursor:pointer; margin:0;", t.label);
+    b.dataset.sub = t.id;
+    b.onclick = () => activateSubTab(t.id);
+    tabsBar.appendChild(b);
+  });
+
+  activateSubTab("blocked");
+}
+
+async function renderBlockedTab(box) {
+  box.replaceChildren();
+  box.appendChild(makeEl("h3", "margin-top:0; color:#facc15;", "🚫 Utilisateurs bloqués"));
+  box.appendChild(makeEl("p", "color:#9ca3af; font-size:13px;", "Les joueurs bloqués ne peuvent plus t'envoyer de messages ni de demandes d'amis."));
+  const list = makeEl("div", "margin-top:12px;", "Chargement...");
+  box.appendChild(list);
+
+  try {
+    const data = await apiRequest("/api/blocked-users");
+    const blocked = data.blocked || [];
+    list.replaceChildren();
+
+    if (!blocked.length) {
+      list.appendChild(makeEl("p", "color:#cbd5e1; background:#111827; padding:14px; border-radius:8px;", "Tu n'as bloqué aucun utilisateur."));
+      return;
+    }
+
+    blocked.forEach(u => {
+      const row = makeEl("div", "display:flex; align-items:center; gap:14px; background:#111827; border:1px solid #374151; padding:12px 14px; border-radius:10px; margin-bottom:10px;");
+      // Bouton Débloquer tout à gauche (style Roblox)
+      const unblockBtn = makeEl("button", "background:#dc2626; color:white; padding:8px 14px; border-radius:8px; font-weight:bold; margin:0; flex-shrink:0;", "Débloquer");
+      unblockBtn.onclick = async () => {
+        try {
+          await apiRequest("/api/unblock-user", { targetId: u.id });
+          renderBlockedTab(box);
+          if (onlineSocket && onlineSocket.connected) onlineSocket.emit("get-friends-data");
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      const nameEl = makeEl("strong", "color:white; font-size:16px;", u.username);
+      row.append(unblockBtn, nameEl);
+      list.appendChild(row);
+    });
+  } catch (err) {
+    list.textContent = "Erreur : " + err.message;
+  }
+}
+
+function renderReportFormTab(box, type) {
+  box.replaceChildren();
+  const isClub = type === "club";
+
+  box.appendChild(makeEl("h3", "margin-top:0; color:#facc15;", isClub ? "🛡 Signaler un club" : "🚨 Signaler un joueur"));
+  box.appendChild(makeEl("p", "color:#cbd5e1; font-size:13px; margin-bottom:14px;",
+    isClub
+      ? "Signale un club qui ne respecte pas les règles de la communauté UNO.CHESS."
+      : "Signale tout comportement abusif, triche, insultes ou harcèlement d'un joueur."
+  ));
+
+  const nameInput = makeEl("input", "width:100%; padding:12px; margin-bottom:12px; border-radius:8px; border:1px solid #4b5563; background:#111827; color:white; box-sizing:border-box;");
+  nameInput.placeholder = isClub ? "Nom exact du club à signaler..." : "Pseudo exact du joueur à signaler...";
+
+  const reasonSelect = makeEl("select", "width:100%; padding:12px; margin-bottom:12px; border-radius:8px; border:1px solid #4b5563; background:#111827; color:white; box-sizing:border-box;");
+  const reasons = isClub
+    ? ["Nom ou description inapproprié(e)", "Contenu haineux ou harcèlement dans le chat du club", "Spam ou publicité interdite", "Autre violation des règles"]
+    : ["Insultes / Langage offensant", "Triche / Exploitation de bug", "Harcèlement ou menaces", "Pseudo ou avatar inapproprié", "Autre comportement abusif"];
+
+  reasons.forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r;
+    opt.textContent = r;
+    reasonSelect.appendChild(opt);
+  });
+
+  const detailsInput = makeEl("textarea", "width:100%; min-height:95px; padding:12px; margin-bottom:14px; border-radius:8px; border:1px solid #4b5563; background:#111827; color:white; box-sizing:border-box;");
+  detailsInput.placeholder = "Explique précisément ce qu'il s'est passé (date, message, contexte)...";
+
+  const statusP = makeEl("p", "font-weight:bold; margin:8px 0;");
+  const submitBtn = makeEl("button", "width:100%; padding:14px; background:#dc2626; color:white; font-weight:bold; border-radius:8px; margin:0;",
+    isClub ? "🚨 ENVOYER LE SIGNALEMENT DU CLUB" : "🚨 ENVOYER LE SIGNALEMENT DU JOUEUR"
+  );
+
+  submitBtn.onclick = async () => {
+    if (!nameInput.value.trim()) {
+      statusP.style.color = "#f87171";
+      statusP.textContent = isClub ? "Entre le nom du club." : "Entre le pseudo du joueur.";
+      return;
+    }
+    try {
+      const res = await apiRequest("/api/social-report", {
+        targetType: type,
+        targetName: nameInput.value.trim(),
+        reason: reasonSelect.value,
+        details: detailsInput.value.trim()
+      });
+      statusP.style.color = "#4ade80";
+      statusP.textContent = res.message;
+      nameInput.value = "";
+      detailsInput.value = "";
+    } catch (err) {
+      statusP.style.color = "#f87171";
+      statusP.textContent = err.message;
+    }
+  };
+
+  box.append(nameInput, reasonSelect, detailsInput, submitBtn, statusP);
+}
+
+
 function openSettings() {
   const old = document.getElementById("settings-window");
   if (old) old.remove();
@@ -6869,215 +7007,16 @@ descriptionInput.addEventListener("input", () => {
 
 descriptionInput.dispatchEvent(new Event("input"));
    
-} else if (tab === "Social") {
-  description.textContent = "Rejoins une communauté UNO.CHESS ou crée ton propre club.";
-
-  content.innerHTML = `
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
-      <button id="clubs-discover">🔎 Découvrir les clubs</button>
-      <button id="clubs-create">➕ Créer un club</button>
-      <button id="clubs-mine">♟️ Mes clubs</button>
-    </div>
-
-    <div id="clubs-message" style="color:#cbd5e1;margin-bottom:12px"></div>
-    <div id="clubs-list">Chargement des clubs...</div>
-    <div id="club-create-form" style="display:none;margin-top:20px">
-      <h3>Créer un club</h3>
-      <input id="club-name" maxlength="30" placeholder="Nom du club"
-        style="width:100%;padding:10px;margin-bottom:10px;box-sizing:border-box">
-      <textarea id="club-description" maxlength="300"
-        placeholder="Description du club"
-        style="width:100%;padding:10px;margin-bottom:10px;box-sizing:border-box"></textarea>
-      <input id="club-emblem" maxlength="4" value="♟️"
-        placeholder="Emblème"
-        style="width:100%;padding:10px;margin-bottom:10px;box-sizing:border-box">
-      <button id="club-submit">Créer</button>
-      <button id="club-create-cancel">Annuler</button>
-    </div>
-  `;
-
-  const list = content.querySelector("#clubs-list");
-  const message = content.querySelector("#clubs-message");
-  const form = content.querySelector("#club-create-form");
-
- async function loadClubs(mineOnly = false) {
-    list.textContent = "Chargement...";
-    try {
-     const data = await apiRequest("/api/clubs");
-      const clubs = mineOnly
-        ? data.clubs.filter(club => club.is_member)
-        : data.clubs;
-
-      if (!clubs.length) {
-        list.textContent = mineOnly
-          ? "Tu n'as encore rejoint aucun club."
-          : "Aucun club pour le moment. Crée le premier !";
-        return;
-      }
-
-      list.innerHTML = clubs.map(club => `
-        <div style="background:#374151;padding:15px;border-radius:10px;margin-bottom:12px">
-          <h3>
-  <button data-open-club="${club.id}"
-    style="background:none;border:none;color:white;font-size:20px;font-weight:bold;cursor:pointer">
-    ${club.emblem || "♟️"} ${club.name} →
-  </button>
-</h3>
-          <p>${club.description || "Aucune description."}</p>
-          <p style="color:#cbd5e1">
-            Créateur : ${club.owner_username || "Inconnu"} ·
-            ${club.member_count} membres
-          </p>
-          <button data-join="${club.id}">
-            ${club.is_member ? "Déjà membre" : "Rejoindre"}
-          </button>
-          <button data-members="${club.id}">Voir les membres</button>
-        </div>
-      `).join("");
-
-      list.querySelectorAll("[data-join]").forEach(button => {
-        button.onclick = async () => {
-          if (button.textContent === "Déjà membre") return;
-          try {
-           const result = await apiRequest(
-  `/api/clubs/${button.dataset.join}/join`,
-  {}
-);
-            message.textContent = "Tu as rejoint le club !";
-            loadClubs(mineOnly);
-          } catch (error) {
-            message.textContent = error.message;
-          }
-        };
-      });
-
-      list.querySelectorAll("[data-members]").forEach(button => {
-        button.onclick = async () => {
-          try {
-           const result = await apiRequest(
-  `/api/clubs/${button.dataset.members}/members`
-);
-            message.textContent = "Membres : " +
-              result.members.map(member => member.username + " (" + member.role + ")").join(", ");
-          } catch (error) {
-            message.textContent = error.message;
-          }
-        };
-      });
-     list.querySelectorAll("[data-open-club]").forEach(button => {
-  button.onclick = async () => {
-    const clubId = button.dataset.openClub;
-    const club = clubs.find(c => String(c.id) === String(clubId));
-
-    content.innerHTML = `
-      <button id="club-back">← Retour aux clubs</button>
-      <h2>${club.emblem || "♟️"} ${club.name}</h2>
-      <p>${club.description || ""}</p>
-
-      <div id="club-chat-messages"
-        style="background:#1f2937;padding:15px;border-radius:10px;height:300px;overflow-y:auto">
-        Chargement des messages...
-      </div>
-
-      <input id="club-chat-input" placeholder="Écris un message..."
-        style="width:75%;padding:12px">
-      <button id="club-chat-send">Envoyer</button>
-    `;
-
-    content.querySelector("#club-back").onclick = () => {
-  overlay.querySelector('[data-tab="Social"]').click();
-};
-
-
-    async function loadClubMessages() {
-      try {
-        const data = await apiRequest(`/api/clubs/${clubId}/messages`);
-        const box = content.querySelector("#club-chat-messages");
-
-        box.innerHTML = "";
-
-        data.messages.forEach(msg => {
-          const line = document.createElement("p");
-          line.textContent = `${msg.username}: ${msg.content}`;
-          box.appendChild(line);
-        });
-
-        box.scrollTop = box.scrollHeight;
-      } catch (error) {
-        content.querySelector("#club-chat-messages").textContent =
-          "Erreur : " + error.message;
-      }
-    }
-
-    content.querySelector("#club-chat-send").onclick = async () => {
-      const input = content.querySelector("#club-chat-input");
-      const message = input.value.trim();
-
-      if (!message) return;
-
-      try {
-     await apiRequest(`/api/clubs/${clubId}/messages`, { content: message });
-        input.value = "";
-        loadClubMessages();
-      } catch (error) {
-        alert(error.message);
-      }
-    };
-
-    loadClubMessages();
-  };
-});
-    } catch (error) {
-      list.textContent = "Impossible de charger les clubs : " + error.message;
-    }
-  }
-
-  content.querySelector("#clubs-discover").onclick = () => {
-    form.style.display = "none";
-    loadClubs(false);
-  };
-
-  content.querySelector("#clubs-mine").onclick = () => {
-    form.style.display = "none";
-    loadClubs(true);
-  };
-
-  content.querySelector("#clubs-create").onclick = () => {
-    form.style.display = "block";
-  };
-
-  content.querySelector("#club-create-cancel").onclick = () => {
-    form.style.display = "none";
-  };
-
-  content.querySelector("#club-submit").onclick = async () => {
-    const name = content.querySelector("#club-name").value.trim();
-    const description = content.querySelector("#club-description").value.trim();
-    const emblem = content.querySelector("#club-emblem").value.trim() || "♟️";
-
-    try {
-    const result = await apiRequest("/api/clubs", {
-  name,
-  description,
-  emblem
-});
-      message.textContent = "Club créé avec succès !";
-      form.style.display = "none";
-      loadClubs(true);
-    } catch (error) {
-      message.textContent = error.message;
-    }
-  };
-
-  loadClubs(false);
-
- } else if (tab === "Social" && currentUser?.isGuest) {
-  description.textContent = "Les fonctionnalités sociales sont réservées aux comptes.";
-  content.innerHTML = `
-    <p style="color:#facc15">
-      🔒 Les clubs, les amis et les messages sont réservés aux comptes.
-    </p>
-  `;
+      } else if (tab === "Social") {
+        if (currentUser?.isGuest) {
+          description.textContent = "Les paramètres sociaux sont réservés aux comptes.";
+          content.style.display = "block";
+          content.replaceChildren(makeEl("p", "color:#facc15;", "🔒 Connecte-toi avec un compte pour gérer tes blocages et signalements."));
+          return;
+        }
+        description.textContent = "Gère tes utilisateurs bloqués et envoie des signalements à la modération.";
+        content.style.display = "block";
+        renderSocialSettingsHub(content);
 
 } else if (tab === "Coach") {
   description.textContent = "Choisis ton entraîneur pour tes parties contre l'IA.";
