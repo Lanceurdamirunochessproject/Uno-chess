@@ -913,40 +913,28 @@ app.get("/", (req, res) => {
 app.post("/api/register", async (req, res) => {
   try {
     const { email, username, password } = req.body;
-
     if (
       typeof email !== "string" ||
       typeof username !== "string" ||
       typeof password !== "string"
     ) {
-      return res.status(400).json({
-        error: "Informations invalides."
-      });
+      return res.status(400).json({ error: "Informations invalides." });
     }
 
     const cleanEmail = email.trim().toLowerCase();
     const cleanUsername = username.trim();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return res.status(400).json({
-        error: "Adresse email invalide."
-      });
+      return res.status(400).json({ error: "Adresse email invalide." });
     }
-
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) {
-      return res.status(400).json({
-        error: "Pseudo : 3 à 20 caractères, lettres, chiffres ou _."
-      });
+      return res.status(400).json({ error: "Pseudo : 3 à 20 caractères, lettres, chiffres ou _." });
     }
-
     if (password.length < 8 || password.length > 100) {
-      return res.status(400).json({
-        error: "Mot de passe : 8 à 100 caractères."
-      });
+      return res.status(400).json({ error: "Mot de passe : 8 à 100 caractères." });
     }
 
     const hash = await bcrypt.hash(password, 12);
-
     const result = await pool.query(
       `INSERT INTO users (email, username, password_hash)
        VALUES ($1, $2, $3)
@@ -954,166 +942,106 @@ app.post("/api/register", async (req, res) => {
       [cleanEmail, cleanUsername, hash]
     );
 
-   req.session.userId = result.rows[0].id;
+    const token = crypto.randomBytes(32).toString("hex");
+    await tokenTableReady;
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
-const token = crypto.randomBytes(32).toString("hex");
+    await pool.query(
+      `INSERT INTO auth_tokens (token_hash, user_id, expires_at)
+       VALUES ($1, $2, NOW() + (7 * INTERVAL '1 day'))`,
+      [tokenHash, result.rows[0].id]
+    );
 
-await tokenTableReady;
-
-const tokenHash = crypto
-  .createHash("sha256")
-  .update(token)
-  .digest("hex");
-
-await pool.query(
-  `INSERT INTO auth_tokens (token_hash, user_id, expires_at)
-   VALUES ($1, $2, NOW() + (7 * INTERVAL '1 day'))`,
-  [tokenHash, result.rows[0].id]
-);
-
-req.session.save(error => {
-  if (error) {
-    console.error("Erreur sauvegarde session :", error);
-    return res.status(500).json({
-      error: "Impossible de finaliser l'inscription."
-    });
-  }
-
-  res.status(201).json({
-    token: token,
-    user: result.rows[0]
-  });
-});
-    
-  } catch (error) {
-    if (error.code === "23505") {
-      return res.status(409).json({
-        error: "Cet email ou ce pseudo est déjà utilisé."
-      });
+    if (req.session) {
+      req.session.userId = result.rows[0].id;
     }
 
-    console.error(error);
-    res.status(500).json({ error: "Erreur du serveur." });
+    return res.status(201).json({
+      token: token,
+      user: result.rows[0]
+    });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({ error: "Cet email ou ce pseudo est déjà utilisé." });
+    }
+    console.error("Erreur register :", error);
+    return res.status(500).json({ error: "Erreur du serveur." });
   }
 });
 
-const activeTokens = new Map();
-// IDENTITÉS TEMPORAIRES DES INVITÉS
-const guestTokens = new Map();
+
 app.post("/api/login", async (req, res) => {
   try {
     const { email, password, rememberMe } = req.body;
-
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string"
-    ) {
-      return res.status(400).json({
-        error: "Informations invalides."
-      });
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ error: "Informations invalides." });
     }
 
     const result = await pool.query(
-     `SELECT id, username, kilo, password_hash,
-        is_banned, ban_reason, ban_until
- FROM users
- WHERE email = $1`,
+      `SELECT id, username, kilo, password_hash, is_banned, ban_reason, ban_until
+       FROM users WHERE email = $1`,
       [email.trim().toLowerCase()]
     );
 
     if (!result.rows.length) {
-      return res.status(401).json({
-        error: "Email ou mot de passe incorrect."
-      });
+      return res.status(401).json({ error: "Email ou mot de passe incorrect." });
     }
 
     const user = result.rows[0];
-
     if (!(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({
-        error: "Email ou mot de passe incorrect."
-      });
+      return res.status(401).json({ error: "Email ou mot de passe incorrect." });
     }
-    // VÉRIFICATION DU BAN AVANT LA CONNEXION
-if (user.is_banned) {
-  const banExpired =
-    user.ban_until &&
-    new Date(user.ban_until) <= new Date();
 
-  if (banExpired) {
-    await pool.query(
-      `UPDATE users
-       SET is_banned = FALSE,
-           ban_reason = '',
-           ban_until = NULL
-       WHERE id = $1`,
-      [user.id]
-    );
-  } else {
-    return res.status(403).json({
-      error: "Ton compte est banni.",
-      reason: user.ban_reason || "Aucune raison indiquée.",
-      until: user.ban_until
-    });
-  }
-}
+    // VÉRIFICATION DU BAN
+    if (user.is_banned) {
+      const banExpired = user.ban_until && new Date(user.ban_until) <= new Date();
+      if (banExpired) {
+        await pool.query(
+          `UPDATE users SET is_banned = FALSE, ban_reason = '', ban_until = NULL WHERE id = $1`,
+          [user.id]
+        );
+      } else {
+        return res.status(403).json({
+          error: "Ton compte est banni.",
+          reason: user.ban_reason || "Aucune raison indiquée.",
+          until: user.ban_until
+        });
+      }
+    }
 
-    await new Promise((resolve, reject) => {
-      req.session.regenerate(error => {
-        if (error) reject(error);
-        else resolve();
-      });
-    });
+    // CRÉATION DU TOKEN DIRECTE (SANS ATTENDRE req.session.save)
+    const token = crypto.randomBytes(32).toString("hex");
+    await tokenTableReady;
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
-    req.session.userId = user.id;
-const token = crypto.randomBytes(32).toString("hex");
-await tokenTableReady;
-
-const tokenHash = crypto
-  .createHash("sha256")
-  .update(token)
-  .digest("hex");
-
-const tokenDuration = rememberMe === true
-  ? 30 * 24 * 60 * 60 * 1000
-  : 7 * 24 * 60 * 60 * 1000;
-
-await pool.query(
-  `INSERT INTO auth_tokens (token_hash, user_id, expires_at)
-   VALUES ($1, $2, NOW() + ($3 * INTERVAL '1 millisecond'))
-   ON CONFLICT (token_hash)
-   DO UPDATE SET user_id = EXCLUDED.user_id,
-                 expires_at = EXCLUDED.expires_at`,
-  [tokenHash, user.id, tokenDuration]
-);
-    req.session.cookie.maxAge = rememberMe === true
+    const tokenDuration = rememberMe === true
       ? 30 * 24 * 60 * 60 * 1000
       : 7 * 24 * 60 * 60 * 1000;
 
-    req.session.save(error => {
-      if (error) {
-        console.error("Erreur sauvegarde session :", error);
+    await pool.query(
+      `INSERT INTO auth_tokens (token_hash, user_id, expires_at)
+       VALUES ($1, $2, NOW() + ($3 * INTERVAL '1 millisecond'))
+       ON CONFLICT (token_hash) DO UPDATE
+       SET user_id = EXCLUDED.user_id, expires_at = EXCLUDED.expires_at`,
+      [tokenHash, user.id, tokenDuration]
+    );
 
-        return res.status(500).json({
-          error: "Impossible de finaliser la connexion."
-        });
+    // Sauvegarde de session en arrière-plan (non bloquante)
+    if (req.session) {
+      req.session.userId = user.id;
+    }
+
+    return res.json({
+      token: token,
+      user: {
+        id: user.id,
+        username: user.username,
+        kilo: user.kilo
       }
-
-     res.json({
-  token: token,
-  user: {
-    id: user.id,
-    username: user.username,
-    kilo: user.kilo
-  }
-});
     });
-
   } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: "Erreur du serveur."
-    });
+    console.error("Erreur login :", error);
+    return res.status(500).json({ error: "Erreur du serveur." });
   }
 });
 
