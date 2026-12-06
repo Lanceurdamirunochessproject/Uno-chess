@@ -2832,30 +2832,51 @@ padding:10px;
 
 <!-- PLATEAU DE JEU COMPLET (CACHÉ SUR L'ACCUEIL, OUVERT EN PLEIN ÉCRAN EN PARTIE) -->
 <div id="game-layout" style="display:none;">
-  <div id="fullscreen-game-topbar" style="
-    display: none;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    align-items: center;
-    background: #1f2937;
-    padding: 8px 14px;
-    border-radius: 10px;
-    border: 1px solid #374151;
-    margin-bottom: 4px;
-  ">
-    <button onclick="exitFullscreenGame()" style="
-      background: #dc2626;
-      color: white;
+     <div id="fullscreen-game-topbar" style="
+      display: none;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+      align-items: center;
+      background: #1f2937;
       padding: 8px 14px;
-      border-radius: 8px;
-      margin: 0;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      margin-bottom: 4px;
     ">
-      ← QUITTER LA PARTIE
-    </button>
-    <span id="fullscreen-mode-title" style="color: #facc15; font-weight: bold; font-size: 15px;">
-      UNO.CHESS
-    </span>
-  </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+        <button onclick="exitFullscreenGame()" style="
+          background: #dc2626;
+          color: white;
+          padding: 8px 14px;
+          border-radius: 8px;
+          margin: 0;
+        ">
+          ← QUITTER LA PARTIE
+        </button>
+        <div id="ingame-tournament-timer" style="
+          display: none;
+          background: #111827;
+          color: #facc15;
+          border: 1px solid #4b5563;
+          padding: 3px 10px;
+          border-radius: 6px;
+          font-family: monospace;
+          font-size: 14px;
+          font-weight: bold;
+          letter-spacing: 1px;
+        ">
+          ⏱ 00:00:00
+        </div>
+      </div>
+
+      <span id="fullscreen-mode-title" style="
+        color: #facc15;
+        font-weight: bold;
+        font-size: 15px;
+      ">
+        UNO.CHESS
+      </span>
+    </div>
 
   <aside class="game-side">
     <div id="game-chat">
@@ -3207,9 +3228,9 @@ function makeDeck(){
    d.push({value:String(n),color});
   }
 
-const specialCards = fatality
-  ? ["+2","+4","+6","+10","↔","PASSE"]
-  : ["+2","↔","PASSE"];
+    const specialCards = fatality
+      ? ["+2", "+6", "↔", "PASSE"]
+      : ["+2", "↔", "PASSE"];
 
 for(const value of specialCards){
    d.push({value,color});
@@ -4300,106 +4321,114 @@ function evaluateMove(move){
  return score;
 }
 
+/* ÉVALUATION DES ÉCHECS + UNO */
 function evaluatePosition(){
- if(game.in_checkmate()){
-  return game.turn()==="b"?-100000:100000;
- }
-
- if(game.in_draw()||game.in_stalemate())return 0;
-
- let score=0;
-
- const values={
-  p:100,n:320,b:330,r:500,q:900,k:0
- };
-
- const position=game.board();
-
- for(let r=0;r<8;r++){
-  for(let c=0;c<8;c++){
-   const p=position[r][c];
-
-   if(!p)continue;
-
-   const value=values[p.type]||0;
-
-   score+=(p.color==="b"?value:-value);
-
-   const centerBonus=
-    (3.5-Math.abs(3.5-r))+
-    (3.5-Math.abs(3.5-c));
-
-   score+=(p.color==="b"?centerBonus*3:-centerBonus*3);
+  // 1. Victoire ou défaite immédiate (Échecs OU manque de carte UNO pour parer un échec)
+  if(game.in_checkmate() || (game.in_check() && !hasUnoLegalDefense(game.turn()))){
+    return game.turn()==="b" ? -100000 : 100000;
   }
- }
+  // 2. Victoire immédiate par main vide (UNO !)
+  if(botHand.length === 0) return 100000;
+  if(hand.length === 0) return -100000;
 
-// Valeur des cartes restantes
-score+=(hand.length-botHand.length)*65;
+  if(game.in_draw()||game.in_stalemate()) return 0;
 
-// Les Jokers sont précieux
-score+=botHand.filter(c=>c.color==="joker").length*25;
-score-=hand.filter(c=>c.color==="joker").length*25;
+  let score=0;
+  const values={ p:100, n:320, b:330, r:500, q:900, k:0 };
+  const position=game.board();
 
-// Bonus stratégique pour la diversité des couleurs
-const botColors = new Set(
- botHand.filter(c=>c.color!=="joker").map(c=>c.color)
-).size;
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const p=position[r][c];
+      if(!p) continue;
+      const value=values[p.type]||0;
+      score+=(p.color==="b"?value:-value);
 
-const playerColors = new Set(
- hand.filter(c=>c.color!=="joker").map(c=>c.color)
-).size;
+      const centerBonus=
+        (3.5-Math.abs(3.5-r))+
+        (3.5-Math.abs(3.5-c));
+      score+=(p.color==="b"?centerBonus*3:-centerBonus*3);
+    }
+  }
 
-score+=(botColors-playerColors)*12;
+  // Bonus de pression si le roi adverse est en échec
+  if(game.in_check()){
+    score += (game.turn() === "w" ? 120 : -120);
+  }
 
-// David préfère conserver des cartes spéciales utiles
-const botSpecials = botHand.filter(c=>
- ["+2","+4","+6","+10","PASSE","↔"].includes(c.value)
-).length;
+  // Valeur stratégique des cartes restantes (plus fort quand il reste peu de cartes)
+  const botCardBonus = botHand.length <= 2 ? 140 : 75;
+  const playerCardBonus = hand.length <= 2 ? 140 : 75;
+  score += (hand.length * playerCardBonus) - (botHand.length * botCardBonus);
 
-const playerSpecials = hand.filter(c=>
- ["+2","+4","+6","+10","PASSE","↔"].includes(c.value)
-).length;
+  // Les Jokers sont précieux pour débloquer une défense
+  score += botHand.filter(c=>c.color==="joker").length * 35;
+  score -= hand.filter(c=>c.color==="joker").length * 35;
 
-score+=(botSpecials-playerSpecials)*8;
+  // Diversité des couleurs pour ne jamais être bloqué
+  const botColors = new Set(
+    botHand.filter(c=>c.color!=="joker").map(c=>c.color)
+  ).size;
+  const playerColors = new Set(
+    hand.filter(c=>c.color!=="joker").map(c=>c.color)
+  ).size;
+  score += (botColors - playerColors) * 18;
 
- return score;
+  // Conservation des cartes d'attaque (+2, +4, +6, +10, PASSE, ↔)
+  const botSpecials = botHand.filter(c=>
+    ["+2","+4","+6","+10","PASSE","↔"].includes(c.value)
+  ).length;
+  const playerSpecials = hand.filter(c=>
+    ["+2","+4","+6","+10","PASSE","↔"].includes(c.value)
+  ).length;
+  score += (botSpecials - playerSpecials) * 15;
+
+  return score;
 }
 
-/* CRÉATION DES COUPS POSSIBLES */
-
+/* CRÉATION ET TRI INTELLIGENT DES COUPS POSSIBLES */
 function getActions(side){
- const cards=side==="b"?botHand:hand;
- const actions=[];
+  const cards=side==="b"?botHand:hand;
+  const actions=[];
+  if(game.turn()!==side) return actions;
 
- if(game.turn()!==side)return actions;
+  const moves=game.moves({verbose:true});
 
- const moves=game.moves({verbose:true});
+  cards.forEach((card,index)=>{
+    if(!cardMatches(card)) return;
+    moves.forEach(move=>{
+      if(!allowedPiece(card,move.piece)) return;
 
- cards.forEach((card,index)=>{
-  if(!cardMatches(card))return;
+      let score=evaluateMove(move);
 
-  moves.forEach(move=>{
-   if(!allowedPiece(card,move.piece))return;
+      // Priorité aux grosses cartes d'attaque (y compris +6 et +10 en Fatality)
+      if(card.value==="+10") score+=90;
+      else if(card.value==="+6") score+=60;
+      else if(card.value==="+4") score+=45;
+      else if(card.value==="+2") score+=25;
+      else if(card.value==="PASSE") score+=20;
 
-   let score=evaluateMove(move);
+      // Économiser le Joker si une carte de couleur peut faire le même coup (sauf si c'est la dernière carte)
+      if(card.color==="joker" && cards.length > 1){
+        score -= 15;
+      }
 
-   if(card.value==="+4")score+=35;
-   if(card.value==="+2")score+=20;
-   if(card.value==="PASSE")score+=15;
-   if(card.color==="joker")score+=5;
+      // Bonus énorme si jouer cette carte vide la main !
+      if(cards.length === 1){
+        score += 50000;
+      }
 
-   if(side==="w")score=-score;
-
-   actions.push({index,card,move,score});
+      if(side==="w") score=-score;
+      actions.push({index,card,move,score});
+    });
   });
- });
 
- actions.sort((a,b)=>side==="b"?
-  b.score-a.score:
-  a.score-b.score
- );
+  actions.sort((a,b)=>side==="b"?
+    b.score-a.score:
+    a.score-b.score
+  );
 
- return actions.slice(0,levels[selectedLevel].width);
+  return actions.slice(0,levels[selectedLevel].width);
 }
 
 /* SIMULATION D'UN COUP */
@@ -6116,6 +6145,18 @@ function enterFullscreenGame(modeTitle) {
 
 function exitFullscreenGame() {
   if (clockInterval) clearInterval(clockInterval);
+ function exitFullscreenGame() {
+  if (clockInterval) clearInterval(clockInterval);
+  if (ingameTournamentInterval) {
+    clearInterval(ingameTournamentInterval);
+    ingameTournamentInterval = null;
+  }
+  const tourneyTimer = document.getElementById("ingame-tournament-timer");
+  if (tourneyTimer) tourneyTimer.style.display = "none";
+
+  if (typeof onlineSearching !== "undefined" && onlineSearching) {
+    cancelOnlineSearch();
+  }
   if (typeof onlineSearching !== "undefined" && onlineSearching) {
     cancelOnlineSearch();
   }
@@ -10734,6 +10775,44 @@ setTimeout(purgeAdminDomIfNotAuthorized, 1500);
 let selectedArenaId = null;
 let arenaTimerInterval = null;
 
+ let ingameTournamentInterval = null;
+
+function startIngameTournamentTimer(endsAt) {
+  const timerEl = document.getElementById("ingame-tournament-timer");
+  if (!timerEl) return;
+  if (ingameTournamentInterval) clearInterval(ingameTournamentInterval);
+
+  if (!endsAt) {
+    timerEl.style.display = "none";
+    return;
+  }
+
+  timerEl.style.display = "inline-block";
+
+  function updateDisplay() {
+    const rem = Math.max(0, Math.floor((endsAt - Date.now()) / 1000));
+    const hours = Math.floor(rem / 3600);
+    const minutes = Math.floor((rem % 3600) / 60);
+    const seconds = rem % 60;
+
+    timerEl.textContent =
+      "⏱ " +
+      String(hours).padStart(2, "0") + ":" +
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+
+    if (rem <= 0) {
+      timerEl.textContent = "🏁 TOURNOI TERMINÉ";
+      clearInterval(ingameTournamentInterval);
+      ingameTournamentInterval = null;
+    }
+  }
+
+  updateDisplay();
+  ingameTournamentInterval = setInterval(updateDisplay, 1000);
+}
+
+
 function openTournaments() {
   try {
     // 1. Vérification de l'authentification
@@ -10980,6 +11059,10 @@ setInterval(() => {
       document.getElementById("arena-leave-btn").style.display = "none";
 
       enterFullscreenGame("🏆 MATCH DE TOURNOI");
+           const activeArena = tournamentsData.find(t => t.id === (data.tournamentId || selectedArenaId));
+const endsAt = data.endsAt || activeArena?.endsAt;
+startIngameTournamentTimer(endsAt);
+
                  const piochePanel = document.getElementById("pioche-left-panel");
       const handArea = document.getElementById("hand-area");
       if (piochePanel) piochePanel.style.setProperty("display", "flex", "important");
