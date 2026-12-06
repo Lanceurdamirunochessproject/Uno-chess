@@ -2228,43 +2228,22 @@ padding:10px;
   overflow-y: auto;
 ">
   <div style="display: flex; flex-direction: column; gap: 6px;">
-    <!-- Logo en haut de la barre latérale -->
     <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px;">
       <img src="/logo.png" alt="UNO.CHESS" style="width: 34px; height: 34px; object-fit: contain;">
-      <span style="font-size: 18px; font-weight: 900; color: #facc15; letter-spacing: 0.5px;">UNO.CHESS</span>
+      <span style="font-size: 18px; font-weight: 900; color: #facc15;">UNO.CHESS</span>
     </div>
-
-    <button onclick="openPlayMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      ▶ Jouer
-    </button>
-    <button onclick="openRulesCoach()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      🎓 Académie
-    </button>
-    <button onclick="openLeaderboard()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      🏆 Classement
-    </button>
-    <button onclick="openFriends()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      👥 Amis
-    </button>
-    <button onclick="openClubsMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      🛡 Clubs
-    </button>
-    <button onclick="openSearchMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      🔎 Recherche
-    </button>
-    <button onclick="openNotifications()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      🔔 Notifications
-    </button>
-    <button onclick="openSettings()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">
-      ⚙ Paramètres
-    </button>
+    <button onclick="openPlayMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">▶ Jouer</button>
+    <button onclick="openRulesCoach()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🎓 Académie</button>
+    <button onclick="openLeaderboard()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🏆 Classement</button>
+    <button onclick="openFriends()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">👥 Amis</button>
+    <button onclick="openClubsMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🛡 Clubs</button>
+    <button onclick="openSearchMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🔎 Recherche</button>
+    <button onclick="openNotifications()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🔔 Notifications</button>
+    <button onclick="openSettings()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">⚙ Paramètres</button>
   </div>
-
-  <!-- Bouton Profil en bas de la barre latérale -->
-  <button onclick="openMyProfile()" style="width:100%; margin:12px 0 0; background:#facc15; color:#111827; padding:12px 14px; border-radius:10px; font-size:15px; font-weight:800;">
-    👤 Profil
-  </button>
+  <button onclick="openMyProfile()" style="width:100%; margin:12px 0 0; background:#facc15; color:#111827; padding:12px 14px; border-radius:10px; font-size:15px; font-weight:800;">👤 Profil</button>
 </div>
+
 
 
 
@@ -2653,39 +2632,8 @@ padding:10px;
  
  
 <!-- NOUVEL ÉCRAN D'ACCUEIL UNO.CHESS -->
-<div id="main-home-screen" style=" min-height: 100vh; background: linear-gradient(180deg, rgba(10, 14, 24, 0.35) 0%, rgba(10, 14, 24, 0.65) 100%), url('/fond-accueil.png') center/cover no-repeat fixed, radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
-   <!-- BARRE DU HAUT (AVEC NOTIFICATIONS, JOUER, RECHERCHE, PARAMÈTRES) -->
-  <header style="
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    padding: 14px 28px 14px 195px;
-    background: rgba(11, 17, 32, 0.72);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(8px);
-  ">
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <img src="/logo.png" alt="UNO.CHESS" style="width: 44px; height: 44px; object-fit: contain;">
-      <span style="font-size: 24px; font-weight: 900; color: #facc15; letter-spacing: 1px;">UNO.CHESS</span>
-    </div>
+<div id="main-home-screen" style="min-height: 100vh; padding-left: 195px; background: linear-gradient(180deg, rgba(10, 14, 24, 0.35) 0%, rgba(10, 14, 24, 0.65) 100%), url('/fond-accueil.png') center/cover no-repeat fixed, radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%); display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
 
-   
-
-    <button onclick="openMyProfile()" style="
-      background: #facc15;
-      color: #111827;
-      padding: 13px 26px;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 800;
-      box-shadow: 0 4px 15px rgba(250, 204, 21, 0.4);
-      margin: 0;
-    ">
-      👤 Profil
-    </button>
-  </header>
 
 
 
