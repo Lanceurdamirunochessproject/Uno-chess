@@ -10015,18 +10015,11 @@ if (savedLang && savedLang !== "fr") {
 }
 
 function getSafeAvatar(avatarUrl, username) {
-  const cleanName = encodeURIComponent(username || "Player");
-  const fallback = "https://" + "https://dicebear.com" + cleanName;
-  if (!avatarUrl || typeof avatarUrl !== "string") return fallback;
-  if (avatarUrl.includes("dicebear.com") && !avatarUrl.includes("/9.x/")) return fallback;
-  if (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("http")) return avatarUrl;
-  return fallback;
-}
-
-  if (!avatarUrl || typeof avatarUrl !== "string") return fallback;
-  if (avatarUrl.includes("://dicebear.com") && !avatarUrl.includes("https://dicebear.com")) return fallback;
-  if (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("http")) return avatarUrl;
-  return fallback;
+  if (avatarUrl && typeof avatarUrl === "string" && (avatarUrl.startsWith("data:image/") || (avatarUrl.startsWith("http") && avatarUrl.includes("/9.x/")))) {
+    return avatarUrl;
+  }
+  const initial = encodeURIComponent((username || "J").charAt(0).toUpperCase());
+  return "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232563eb'/%3E%3Ctext x='50' y='66' font-size='52' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3E" + initial + "%3C/text%3E%3C/svg%3E";
 }
 
 setInterval(() => {
@@ -10046,6 +10039,7 @@ setInterval(() => {
     plyImg.dataset.loadedFor = user.username;
   }
 }, 500);
+
 
 </script>
 <div id="dm-panel" style="
