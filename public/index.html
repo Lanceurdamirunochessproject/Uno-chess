@@ -6145,8 +6145,6 @@ function enterFullscreenGame(modeTitle) {
 
 function exitFullscreenGame() {
   if (clockInterval) clearInterval(clockInterval);
- function exitFullscreenGame() {
-  if (clockInterval) clearInterval(clockInterval);
   if (ingameTournamentInterval) {
     clearInterval(ingameTournamentInterval);
     ingameTournamentInterval = null;
@@ -6154,9 +6152,6 @@ function exitFullscreenGame() {
   const tourneyTimer = document.getElementById("ingame-tournament-timer");
   if (tourneyTimer) tourneyTimer.style.display = "none";
 
-  if (typeof onlineSearching !== "undefined" && onlineSearching) {
-    cancelOnlineSearch();
-  }
   if (typeof onlineSearching !== "undefined" && onlineSearching) {
     cancelOnlineSearch();
   }
@@ -6177,6 +6172,7 @@ function exitFullscreenGame() {
   layout.style.display = "none";
   if (topbar) topbar.style.display = "none";
 }
+
 
 
 
