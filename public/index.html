@@ -2877,28 +2877,30 @@ padding:10px;
   <main id="board-area">
     <h2>Échiquier</h2>
 
-    <div id="opponent-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#262421;padding:8px 12px;border-radius:8px;margin-bottom:8px;">
-      <div style="display:flex;align-items:flex-start;gap:12px;text-align:left;">
-        <img id="opponent-clock-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null;this.style.background='#1f2937';this.alt='♟';"
-          <span id="opponent-clock-name" style="font-weight:bold;font-size:16px;color:white;">Adversaire</span>
-          <span id="opponent-clock-kilo" style="font-size:13px;color:#9ca3af;margin-top:2px;"></span>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;background:#1b1a18;padding:10px 18px;border-radius:6px;min-width:125px;justify-content:space-between;">
-        <span style="font-size:18px;color:#9ca3af;">🕒</span>
-        <span id="opponent-clock" style="font-family:monospace;font-size:24px;font-weight:bold;color:white;">10:00</span>
-      </div>
-    </div>
+   <div id="opponent-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-bottom:6px; border:1px solid #3c3a37;">
+  <div style="display:flex; align-items:center; gap:8px;">
+    <img id="opponent-clock-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:28px; height:28px; border-radius:6px; background:#374151; object-fit:cover;">
+    <strong id="opponent-clock-name" style="color:white; font-size:14px;">Adversaire</strong>
+    <span id="opponent-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
+  </div>
+  <div id="opponent-clock-time" style="background:#1b1917; color:#e5e5e5; font-family:monospace; font-size:18px; font-weight:bold; padding:4px 10px; border-radius:6px;">
+    10:00
+  </div>
+</div>
 
-    <div id="board"></div>
+<div id="board"></div>
 
-    <div id="player-clock-bar" style="display:none;justify-content:space-between;align-items:center;width:100%;max-width:480px;background:#262421;padding:8px 12px;border-radius:8px;margin-top:8px;">
-      <div style="display:flex;align-items:flex-start;gap:12px;text-align:left;">
-        <img id="player-clock-avatar"src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null;this.style.background='#1f2937';this.alt='♟';"
-          <span id="player-clock-name" style="font-weight:bold;font-size:16px;color:white;">Toi</span>
-          <span id="player-clock-kilo" style="font-size:13px;color:#9ca3af;margin-top:2px;"></span>
-        </div>
-      </div>
+<div id="player-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-top:6px; border:1px solid #3c3a37;">
+  <div style="display:flex; align-items:center; gap:8px;">
+    <img id="player-clock-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:28px; height:28px; border-radius:6px; background:#374151; object-fit:cover;">
+    <strong id="player-clock-name" style="color:white; font-size:14px;">Toi</strong>
+    <span id="player-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
+  </div>
+  <div id="player-clock-time" style="background:#1b1917; color:#ffffff; font-family:monospace; font-size:18px; font-weight:bold; padding:4px 10px; border-radius:6px;">
+    10:00
+  </div>
+</div>
+
       <div style="display:flex;align-items:center;gap:10px;background:#1b1a18;padding:10px 18px;border-radius:6px;min-width:125px;justify-content:space-between;">
         <span style="font-size:18px;color:#9ca3af;">🕒</span>
         <span id="player-clock" style="font-family:monospace;font-size:24px;font-weight:bold;color:white;">10:00</span>
