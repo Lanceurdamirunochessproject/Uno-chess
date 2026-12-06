@@ -1318,9 +1318,22 @@ z-index: 2147483647 !important;
     transition: all 0.25s ease;
   }
 </style>
- <style>
-  #social-sidebar, #inbox-widget {
-    display: none !important;
+<style>
+  #social-sidebar {
+    position: fixed;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(17, 24, 39, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 12px 10px;
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
   }
 </style>
 </head>
