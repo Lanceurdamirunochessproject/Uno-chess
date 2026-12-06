@@ -21,10 +21,7 @@
 }
 
 *{box-sizing:border-box}
- #opponent-clock-avatar,
-#player-clock-avatar {
-  display: none !important;
-}
+
 body{
  margin:0;padding:18px 8px;background:#111827;color:white;
  font-family:Arial,sans-serif;text-align:center
@@ -9155,6 +9152,7 @@ onlineSocket.on("connect_error",(error)=>{
   const oppKiloEl = document.getElementById("opponent-clock-kilo");
 
    if (data.opponent) {
+    window.lastOpponentAvatar = data.opponent?.avatar || "";
     if (oppAvatarEl) {
       oppAvatarEl.src = isValidAvatarUrl(data.opponent.avatar) ? data.opponent.avatar : DEFAULT_SVG_AVATAR;
       oppAvatarEl.style.display = "block";
@@ -10018,29 +10016,31 @@ if (savedLang && savedLang !== "fr") {
 
 function getSafeAvatar(avatarUrl, username) {
   const cleanName = encodeURIComponent(username || "Player");
-  const fallback = "https://" + "https://dicebear.com" + cleanName;
+  const fallback = "https://dicebear.com" + cleanName;
   if (!avatarUrl || typeof avatarUrl !== "string") return fallback;
-  if (avatarUrl.includes("://dicebear.com")) return fallback;
+  if (avatarUrl.includes("://dicebear.com") && !avatarUrl.includes("https://dicebear.com")) return fallback;
   if (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("http")) return avatarUrl;
   return fallback;
 }
 
-// Met à jour automatiquement les deux photos dès que les noms changent
 setInterval(() => {
   const oppImg = document.getElementById("opponent-clock-avatar");
   const oppName = document.getElementById("opponent-clock-name")?.textContent;
-  if (oppImg && oppName && !oppImg.dataset.loadedFor) {
+  if (oppImg && oppName && oppName !== "Adversaire" && oppImg.dataset.loadedFor !== oppName) {
     oppImg.src = getSafeAvatar(window.lastOpponentAvatar, oppName);
-    if (oppName !== "Adversaire") oppImg.dataset.loadedFor = oppName;
+    oppImg.style.display = "block";
+    oppImg.dataset.loadedFor = oppName;
   }
 
   const plyImg = document.getElementById("player-clock-avatar");
   const user = typeof currentUser !== "undefined" ? currentUser : window.currentUser;
   if (plyImg && user && plyImg.dataset.loadedFor !== user.username) {
     plyImg.src = getSafeAvatar(user.avatar, user.username);
+    plyImg.style.display = "block";
     plyImg.dataset.loadedFor = user.username;
   }
 }, 500);
+
 </script>
 <div id="dm-panel" style="
   display:none;
