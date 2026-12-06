@@ -2902,32 +2902,48 @@ function ensureDefaultTournaments() {
 ensureDefaultTournaments();
 
 // Renouvelle automatiquement les arènes et récompense le Top 3 en KILO
+// TERMINE AUTOMATIQUEMENT LES TOURNOIS
 setInterval(() => {
   for (const t of tournaments.values()) {
-    if (Date.now() >= t.endsAt) {
-      const ranking = [...t.players.entries()].sort((a, b) => b[1].points - a[1].points);
-      const prizes = new Array(100, 50, 25);
-      ranking.slice(0, 3).forEach(([uid, p], idx) => {
-        if (p.points > 0) {
-          pool.query("UPDATE users SET kilo = kilo + $1 WHERE id = $2", [prizes[idx], uid]).catch(console.error);
-        }
-      });
-      t.players.clear();
-      t.queue = [];
-      t.endsAt = Date.now() + (t.durationMs || 2 * 60 * 60 * 1000);
+    if (t.status === "ended" || Date.now() < t.endsAt) {
+      continue;
     }
+
+    // Le tournoi est définitivement terminé
+    t.status = "ended";
+
+    // Vider la file d'attente, mais conserver le classement
+    t.queue = [];
+
+    // Récompenser le Top 3 une seule fois
+    const ranking = [...t.players.entries()]
+      .sort((a, b) => b[1].points - a[1].points);
+
+    const prizes = [100, 50, 25];
+
+    ranking.slice(0, 3).forEach(([uid, player], index) => {
+      if (player.points > 0) {
+        pool.query(
+          "UPDATE users SET kilo = kilo + $1 WHERE id = $2",
+          [prizes[index], uid]
+        ).catch(console.error);
+      }
+    });
+
+    io.emit("tournament-updated", getTournamentPayload(t));
   }
-}, 15000);
+}, 1000);
 
 function getTournamentPayload(t) {
   const leaderboard = [...t.players.entries()]
     .map(([id, p]) => ({ id, ...p }))
     .sort((a, b) => b.points - a.points || b.streak - a.streak);
   const playerNames = leaderboard.map(p => p.username);
-  return {
-    id: t.id,
-    title: t.title,
-    mode: t.mode,
+ return {
+  id: t.id,
+  title: t.title,
+  mode: t.mode,
+  status: t.status,
     startHour: t.startHour,
     timeControlLabel: t.timeControlLabel,
     durationLabel: t.durationLabel,
@@ -3128,6 +3144,14 @@ socket.on("get-friends-data", async () => {
     const t = tournaments.get(tournamentId);
     if (!t) return;
 
+    if (t.status === "ended" || Date.now() >= t.endsAt) {
+  t.status = "ended";
+  t.queue = [];
+  socket.emit("tournament-error", "Ce tournoi est terminé. Tu ne peux plus rejoindre la file.");
+  io.emit("tournament-updated", getTournamentPayload(t));
+  return;
+}
+
     const resUser = await pool.query("SELECT username FROM users WHERE id = $1", [userId]);
     const username = resUser.rows[0]?.username || "Joueur";
 
@@ -3187,6 +3211,13 @@ socket.on("get-friends-data", async () => {
     if (socket.data.isGuest) return;
     const t = tournaments.get(tournamentId);
     if (!t) return;
+      if (t.status === "ended" || Date.now() >= t.endsAt) {
+  t.status = "ended";
+  t.queue = [];
+  socket.emit("tournament-error", "Ce tournoi est terminé.");
+  io.emit("tournament-updated", getTournamentPayload(t));
+  return;
+}
     const resUser = await pool.query("SELECT username FROM users WHERE id = $1", [userId]);
     const username = resUser.rows[0]?.username || "Joueur";
     if (!t.players.has(userId)) {
