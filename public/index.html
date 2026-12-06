@@ -161,6 +161,15 @@ body[data-interface-theme="blue"] h2 {
   border: 1px solid #3c3a37;
 }
 
+ #game-layout.chesscom-mode #pioche-left-panel {
+  display: flex !important;
+}
+
+#game-layout.chesscom-mode #hand-area {
+  display: block !important;
+}
+
+
 #game-layout.chesscom-mode #right-game-panel {
   grid-area: sidebar;
   height: calc(100vh - 85px);
@@ -6016,10 +6025,16 @@ function selectTimeControl(seconds, label, btn) {
 }
 
 function formatClock(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const hours = Math.floor(s / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = s % 60;
+
+  return (
+    String(hours).padStart(2, "0") + ":" +
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0")
+  );
 }
 
 function startChessClocks(opponentName) {
@@ -10809,8 +10824,15 @@ function renderTournamentsUI() {
   if (!tbody) return;
 
   tbody.innerHTML = tournamentsData.map((t, index) => {
-    const remMins = Math.max(1, Math.floor((t.endsAt - Date.now()) / 60000));
-    const statusText = remMins >= 60 ? `${Math.floor(remMins / 60)} h restantes` : `${remMins} min restantes`;
+   const remainingMs = t.endsAt - Date.now();
+const isEnded = remainingMs <= 0;
+const remMins = Math.max(0, Math.floor(remainingMs / 60000));
+
+const statusText = isEnded
+  ? "🏁 TERMINÉ"
+  : remMins >= 60
+    ? `${Math.floor(remMins / 60)} h restantes`
+    : `${remMins} min restantes`;
     const icon = t.mode === "fatality" ? "🔥" : "⏱";
     const rowBg = selectedArenaId === t.id ? "#302d29" : (index % 2 === 0 ? "#262421" : "#211f1c");
     const namesList = Array.isArray(t.playerNames) && t.playerNames.length > 0
@@ -10834,7 +10856,19 @@ function renderTournamentsUI() {
           </div>
         </td>
         <td style="padding:16px; text-align:right;">
-          <button onclick="selectArena('${t.id}')" style="background:#3c3a37; color:white; padding:10px 22px; border-radius:6px; font-weight:bold; font-size:14px; cursor:pointer; border:1px solid #524f4b;">
+         <button
+  onclick="selectArena('${t.id}')"
+  ${isEnded ? "disabled" : ""}
+  style="background:${isEnded ? '#555' : '#3c3a37'};
+  color:${isEnded ? '#aaa' : 'white'};
+  padding:10px 22px;
+  border-radius:6px;
+  font-weight:bold;
+  font-size:14px;
+  cursor:${isEnded ? 'not-allowed' : 'pointer'};
+  border:1px solid #524f4b;">
+  ${isEnded ? "🏁 Terminé" : "Rejoindre"}
+</button>
             Rejoindre
           </button>
         </td>
@@ -10863,18 +10897,55 @@ function renderTournamentsUI() {
 
 function selectArena(id) {
   selectedArenaId = id;
+
   if (typeof onlineSocket !== "undefined" && onlineSocket && onlineSocket.connected) {
     onlineSocket.emit("register-tournament", { tournamentId: id });
   }
+
   renderTournamentsUI();
+
   if (arenaTimerInterval) clearInterval(arenaTimerInterval);
+
   arenaTimerInterval = setInterval(() => {
     const active = tournamentsData.find(t => t.id === selectedArenaId);
     const timerEl = document.getElementById("arena-view-timer");
-    if (active && timerEl) {
-      const rem = Math.max(0, Math.floor((active.endsAt - Date.now()) / 1000));
-      timerEl.textContent = `⏱ Temps restant : ${Math.floor(rem / 60)} min ${String(rem % 60).padStart(2, "0")} s`;
+
+    if (!active || !timerEl) return;
+
+    const rem = Math.max(0, Math.floor((active.endsAt - Date.now()) / 1000));
+
+    if (rem <= 0) {
+      timerEl.textContent = "🏁 TOURNOI TERMINÉ";
+
+      const joinBtn = document.getElementById("arena-join-btn");
+      const leaveBtn = document.getElementById("arena-leave-btn");
+      const statusMsg = document.getElementById("arena-status-msg");
+
+      if (joinBtn) joinBtn.style.display = "none";
+      if (leaveBtn) leaveBtn.style.display = "none";
+
+      if (statusMsg) {
+        statusMsg.textContent = "🏆 Le tournoi est terminé !";
+      }
+
+      active.ended = true;
+
+      renderTournamentsUI();
+      clearInterval(arenaTimerInterval);
+      arenaTimerInterval = null;
+      return;
     }
+
+    const hours = Math.floor(rem / 3600);
+    const minutes = Math.floor((rem % 3600) / 60);
+    const seconds = rem % 60;
+
+    timerEl.textContent =
+      "⏱ Temps restant : " +
+      String(hours).padStart(2, "0") + ":" +
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+
   }, 1000);
 }
 
@@ -10914,6 +10985,10 @@ setInterval(() => {
       document.getElementById("arena-leave-btn").style.display = "none";
 
       enterFullscreenGame("🏆 MATCH DE TOURNOI");
+                 const piochePanel = document.getElementById("pioche-left-panel");
+      const handArea = document.getElementById("hand-area");
+      if (piochePanel) piochePanel.style.setProperty("display", "flex", "important");
+      if (handArea) handArea.style.setProperty("display", "block", "important");
 
       // 1. Barre du HAUT = Adversaire
       const oppBar = document.getElementById("opponent-clock-bar");
