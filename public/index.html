@@ -2900,28 +2900,18 @@ padding:10px;
 
 <div id="board"></div>
 
-<div id="player-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-top:6px; border:1px solid #3c3a37;">
-  <div style="display:flex; align-items:center; gap:10px;">
-    <img id="player-clock-avatar" src="" style="width:32px; height:32px; border-radius:6px; background:#374151; object-fit:cover;">
-    <strong id="player-clock-name" style="color:white; font-size:14px;">Toi</strong>
-    <span id="player-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
-  </div>
-  <div id="player-clock-time" style="background:#1b1917; color:#ffffff; font-family:monospace; font-size:18px; font-weight:bold; padding:4px 10px; border-radius:6px;">
-    10:00
-  </div>
-</div>
-
-
-      <div style="display:flex;align-items:center;gap:10px;background:#1b1a18;padding:10px 18px;border-radius:6px;min-width:125px;justify-content:space-between;">
-        <span style="font-size:18px;color:#9ca3af;">🕒</span>
-        <span id="player-clock" style="font-family:monospace;font-size:24px;font-weight:bold;color:white;">10:00</span>
+    <div id="player-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-top:6px; border:1px solid #3c3a37;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img id="player-clock-avatar" src="" style="width:32px; height:32px; border-radius:6px; background:#374151; object-fit:cover;">
+        <strong id="player-clock-name" style="color:white; font-size:14px;">Toi</strong>
+        <span id="player-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
+      </div>
+      <div id="player-clock-time" style="background:#1b1917; color:#ffffff; font-family:monospace; font-size:18px; font-weight:bold; padding:4px 10px; border-radius:6px;">
+        10:00
       </div>
     </div>
-
-    <p class="small">
-      Rouge : tour ou dame · Bleu : cavalier · Vert : fou · Jaune : pion · Joker : toutes les pièces
-    </p>
   </main>
+
 
  <aside id="bot-selector-panel" class="game-side" style="display:none;background:#1f2937;padding:14px;border-radius:12px;border:1px solid #374151;margin-bottom:10px;">
   <h3 style="color:#facc15;margin-top:0;">⚡ CHOISIS TON BOT</h3>
@@ -6084,16 +6074,16 @@ function enterFullscreenGame(modeTitle) {
   const topbar = document.getElementById("fullscreen-game-topbar");
   const sidebar = document.getElementById("social-sidebar");
   const badge = document.getElementById("top-left-player-badge");
+  const handArea = document.getElementById("hand-area");
   if (!layout) return;
- layout.style.display = "grid";
 
-
+  layout.style.display = "grid";
   document.body.style.overflow = "hidden";
   if (sidebar) sidebar.style.display = "none";
   if (badge) badge.style.display = "none";
 
-  // Regroupe le chat et la pile UNO dans le panneau de droite style Chess.com
-   let rightPanel = document.getElementById("right-game-panel");
+  // Regroupe UNIQUEMENT le chat (et pas la main de cartes) dans le panneau de droite
+  let rightPanel = document.getElementById("right-game-panel");
   if (!rightPanel) {
     rightPanel = document.createElement("aside");
     rightPanel.id = "right-game-panel";
@@ -6101,7 +6091,7 @@ function enterFullscreenGame(modeTitle) {
     asides.forEach(aside => {
       if (aside.querySelector("#discard")) {
         aside.id = "pioche-left-panel";
-      } else {
+      } else if (aside.id !== "bot-selector-panel") {
         aside.style.width = "100%";
         aside.style.marginBottom = "12px";
         rightPanel.appendChild(aside);
@@ -6110,9 +6100,14 @@ function enterFullscreenGame(modeTitle) {
     layout.appendChild(rightPanel);
   }
 
+  // S'assurer que #hand-area reste un enfant direct de #game-layout et visible
+  if (handArea) {
+    layout.appendChild(handArea);
+    handArea.style.display = "block";
+    handArea.style.zIndex = "10";
+  }
 
   layout.classList.add("chesscom-mode");
-
   if (topbar) {
     topbar.style.display = "flex";
     document.getElementById("fullscreen-mode-title").textContent = modeTitle || "UNO.CHESS";
