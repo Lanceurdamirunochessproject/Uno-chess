@@ -464,7 +464,7 @@ app.post("/api/forgot-password", async (req, res) => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          from: process.env.MAIL_FROM || "UNO.CHESS <onboarding@resend.dev>",
+         from: "UNO.CHESS <noreply@votredomaine.com>",
           to: [user.email],
           subject: "Ton code de récupération UNO.CHESS",
           html: `<p>Bonjour <b>${user.username}</b>,</p>
