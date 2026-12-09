@@ -2835,7 +2835,7 @@ padding:10px;
  
  
 <!-- NOUVEL ÉCRAN D'ACCUEIL UNO.CHESS -->
-<div <div id="main-home-screen" style="min-height: 100vh; padding-left: 210px; background: linear-gradient(180deg, rgba(10, 14, 24, 0.72) 0%, rgba(10, 14, 24, 0.85) 100%), url('/fond-accueil.png') center 20%/cover no-repeat fixed, radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%); display: flex; flex-direction: column; justify-content: space-between; text-align: center;"> style="min-height: 100vh; padding-left: 195px; background: linear-gradient(180deg, rgba(10, 14, 24, 0.35) 0%, rgba(10, 14, 24, 0.65) 100%), url('/fond-accueil.png') center/cover no-repeat fixed, radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%); display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
+<div id="main-home-screen" style="min-height: 100vh; padding-left: 210px; background: linear-gradient(180deg, rgba(10, 14, 24, 0.72), rgba(10, 14, 24, 0.85)), url('/fond-accueil.png') center 20%/cover no-repeat fixed; display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
 
 
 
@@ -11740,32 +11740,17 @@ if (localStorage.getItem("unoChessSidebarCollapsed") === "true") {
     btn.textContent = "▶";
   }
 }
- let currentDemoStep = 0;
+let currentDemoStep = 0;
 const demoSteps = [
-  {
-    badge: "ÉTAPE 1 / 3",
-    title: "1. Ta carte dicte ta pièce",
-    desc: "Clique sur une carte de couleur ci-dessous : seule la pièce assortie peut bouger sur l'échiquier !"
-  },
-  {
-    badge: "ÉTAPE 2 / 3",
-    title: "2. Cartes Spéciales & Joker",
-    desc: "Les cartes +2 forcent l'adversaire à piocher, Inversion change le sens, et le Joker permet de jouer n'importe quelle pièce (dont le Roi) !"
-  },
-  {
-    badge: "ÉTAPE 3 / 3",
-    title: "3. Objectif : Échec et Mat",
-    desc: "Gère ta main de cartes pour protéger ton Roi et mater l'adversaire. En mode Fatality, les pièges sont encore plus explosifs !"
-  }
+  { badge: "ÉTAPE 1 / 3", title: "1. Ta carte dicte ta pièce", desc: "Clique sur une carte de couleur ci-dessous :" },
+  { badge: "ÉTAPE 2 / 3", title: "2. Cartes Spéciales & Joker", desc: "Teste l'effet des cartes spéciales ci-dessous :" },
+  { badge: "ÉTAPE 3 / 3", title: "3. Objectif : Échec et Mat", desc: "Clique sur la Dame (♕) ou la case cible (•) :" }
 ];
 
 window.openInteractiveDemo30s = function() {
   if (typeof unlockAllHomeButtons === "function") unlockAllHomeButtons(false);
   const modal = document.getElementById("demo-30s-modal");
-  if (!modal) {
-    alert("La fenêtre demo-30s-modal est introuvable dans le HTML.");
-    return;
-  }
+  if (!modal) return;
   document.body.appendChild(modal);
   currentDemoStep = 0;
   renderDemoStep();
@@ -11773,28 +11758,49 @@ window.openInteractiveDemo30s = function() {
   modal.style.setProperty("z-index", "2147483647", "important");
 };
 
-
 window.closeInteractiveDemo30s = function() {
   const modal = document.getElementById("demo-30s-modal");
   if (modal) modal.style.display = "none";
 };
 
 window.selectDemoCard = function(color) {
-  const colors = {
-    red: { label: "Carte Rouge → Tu peux jouer la Tour (ou la Dame) !", hex: "#ef4444" },
-    blue: { label: "Carte Bleue → Tu peux jouer le Cavalier !", hex: "#3b82f6" },
-    green: { label: "Carte Verte → Tu peux jouer le Fou !", hex: "#22c55e" },
-    yellow: { label: "Carte Jaune → Tu peux jouer un Pion !", hex: "#eab308" }
+  const map = {
+    red: ["Carte Rouge → Tour ou Dame autorisée !", "#ef4444"],
+    blue: ["Carte Bleue → Cavalier autorisé !", "#3b82f6"],
+    green: ["Carte Verte → Fou autorisé !", "#22c55e"],
+    yellow: ["Carte Jaune → Pion autorisé !", "#eab308"]
   };
   ["red", "blue", "green", "yellow"].forEach(c => {
     const sq = document.getElementById("demo-sq-" + c);
     if (sq) {
-      sq.style.boxShadow = c === color ? `0 0 0 3px ${colors[c].hex}, 0 0 20px ${colors[c].hex}` : "none";
+      sq.style.boxShadow = c === color ? `0 0 0 3px ${map[c][1]}` : "none";
       sq.style.transform = c === color ? "scale(1.1)" : "scale(1)";
     }
   });
   const fb = document.getElementById("demo-feedback");
-  if (fb) fb.textContent = colors[color].label;
+  if (fb) fb.textContent = map[color][0];
+};
+
+window.triggerSpecialDemo = function(type) {
+  const box = document.getElementById("demo-special-visual");
+  const fb = document.getElementById("demo-feedback");
+  if (!box || !fb) return;
+  const info = {
+    plus2: ["Adversaire : 5 cartes ➔ 7 cartes (+2 !)", "La carte +2 force l'adversaire à piocher."],
+    reverse: ["Couleur active basculée !", "Inversion change la couleur active."],
+    joker: ["♔ ♕ ♖ ♗ ♘ ♙ — Tout débloqué !", "Le Joker autorise n'importe quelle pièce."]
+  };
+  box.innerHTML = `<b style="color:#facc15;">${info[type][0]}</b>`;
+  fb.textContent = info[type][1];
+};
+
+window.triggerMateDemo = function() {
+  const q = document.getElementById("demo-mate-queen");
+  const t = document.getElementById("demo-mate-target");
+  const k = document.getElementById("demo-mate-king");
+  const fb = document.getElementById("demo-feedback");
+  if (q && t && k) { q.textContent = ""; t.textContent = "♕"; k.style.background = "#dc2626"; }
+  if (fb) fb.textContent = "ÉCHEC ET MAT ! Partie gagnée !";
 };
 
 window.nextDemoStep = function(dir) {
@@ -11813,15 +11819,26 @@ function renderDemoStep() {
   document.getElementById("demo-title").textContent = s.title;
   document.getElementById("demo-desc").textContent = s.desc;
   document.getElementById("demo-prev-btn").style.display = currentDemoStep > 0 ? "inline-block" : "none";
-  document.getElementById("demo-next-btn").textContent = currentDemoStep === demoSteps.length - 1 ? "⚡ Jouer maintenant !" : "Suivant →";
+  document.getElementById("demo-next-btn").textContent = currentDemoStep === 2 ? "⚡ Jouer !" : "Suivant →";
+
+  const stage = document.getElementById("demo-stage-container");
+  if (!stage) return;
+  if (currentDemoStep === 0) {
+    stage.innerHTML = `<div style="display:flex;justify-content:center;gap:8px;margin-bottom:14px;"><button onclick="selectDemoCard('red')" style="background:#ef4444;color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;">♖ Tour</button><button onclick="selectDemoCard('blue')" style="background:#3b82f6;color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;">♘ Cavalier</button><button onclick="selectDemoCard('green')" style="background:#22c55e;color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;">♗ Fou</button><button onclick="selectDemoCard('yellow')" style="background:#eab308;color:#111;padding:8px 12px;border-radius:8px;font-weight:800;">♙ Pion</button></div><div style="display:grid;grid-template-columns:repeat(4,56px);justify-content:center;gap:6px;"><div id="demo-sq-red" style="height:56px;background:#334155;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;">♖</div><div id="demo-sq-blue" style="height:56px;background:#475569;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;">♘</div><div id="demo-sq-green" style="height:56px;background:#334155;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;">♗</div><div id="demo-sq-yellow" style="height:56px;background:#475569;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;">♙</div></div><div id="demo-feedback" style="margin-top:10px;font-size:13px;font-weight:700;color:#facc15;">Clique sur une carte !</div>`;
+  } else if (currentDemoStep === 1) {
+    stage.innerHTML = `<div style="display:flex;justify-content:center;gap:10px;margin-bottom:14px;"><button onclick="triggerSpecialDemo('plus2')" style="background:#dc2626;color:#fff;padding:10px 16px;border-radius:8px;font-weight:900;">+2</button><button onclick="triggerSpecialDemo('reverse')" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:8px;font-weight:900;">↔ Inversion</button><button onclick="triggerSpecialDemo('joker')" style="background:#7c3aed;color:#fff;padding:10px 16px;border-radius:8px;font-weight:900;">★ Joker</button></div><div id="demo-special-visual" style="background:#1e293b;border-radius:8px;padding:12px;">Clique sur une carte spéciale</div><div id="demo-feedback" style="margin-top:10px;font-size:13px;font-weight:700;color:#facc15;">Teste chaque carte !</div>`;
+  } else {
+    stage.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,54px);justify-content:center;gap:4px;"><div style="height:54px;background:#b58863;border-radius:6px;"></div><div id="demo-mate-king" style="height:54px;background:#f0d9b5;color:#111;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;">♚</div><div style="height:54px;background:#b58863;border-radius:6px;"></div><div style="height:54px;background:#f0d9b5;border-radius:6px;"></div><div id="demo-mate-target" onclick="triggerMateDemo()" style="height:54px;background:#b58863;color:#111;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;outline:2px solid #facc15;">•</div><div style="height:54px;background:#f0d9b5;border-radius:6px;"></div><div style="height:54px;background:#b58863;border-radius:6px;"></div><div id="demo-mate-queen" onclick="triggerMateDemo()" style="height:54px;background:#b58863;color:#111;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;">♕</div><div style="height:54px;background:#f0d9b5;border-radius:6px;"></div></div><div id="demo-feedback" style="margin-top:10px;font-size:13px;font-weight:700;color:#facc15;">Clique sur ♕ ou • pour faire Mat !</div>`;
+  }
 }
+
 const DEMO_PLAYERS_FALLBACK = [
   { username: "Zoubir_GM", kilo: 2450, fatalityKilo: 2390, role: "coach", isBot: true },
   { username: "Ayman_Chaos", kilo: 2380, fatalityKilo: 2510, role: "coach", isBot: true },
   { username: "David_Tactique", kilo: 2200, fatalityKilo: 2150, role: "coach", isBot: true },
-  { username: "KiloMaster99", kilo: 1840, fatalityKilo: 1790, isBot: true },
-  { username: "UnoQueen_QC", kilo: 1620, fatalityKilo: 1680, isBot: true },
-  { username: "BlitzRider", kilo: 1410, fatalityKilo: 1390, isBot: true }
+  { username: "KiloMaster99", kilo: 1840, fatalityKilo: 1790, role: "coach", isBot: true },
+  { username: "UnoQueen_QC", kilo: 1620, fatalityKilo: 1680, role: "coach", isBot: true },
+  { username: "BlitzRider", kilo: 1410, fatalityKilo: 1390, role: "coach", isBot: true }
 ];
 
 // Remplace "Chargement du classement..." par le top d'entraînement si la liste reste vide après 1,5s
@@ -11862,6 +11879,7 @@ if (typeof renderTournamentsUI === "function") {
     _origRenderTournaments();
   };
 }
+
 
 </script>
  <!-- MODALE TUTORIEL VISUEL 30 SECONDES -->
