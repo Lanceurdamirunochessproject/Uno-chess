@@ -11967,7 +11967,7 @@ window.requestPasswordReset = async function() {
 
   status.textContent = "Envoi en cours...";
   try {
-    const res = await fetch("https://onrender.com", {
+   const res = await fetch("https://onrender.com", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier })
@@ -12000,7 +12000,7 @@ window.confirmPasswordReset = async function() {
   status.style.color = "#facc15";
   status.textContent = "Mise à jour...";
   try {
-    const res = await fetch("https://onrender.com", {
+   const res = await fetch("https://onrender.com", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier, code, newPassword })
