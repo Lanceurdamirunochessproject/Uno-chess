@@ -45,6 +45,13 @@ const tokenTableReady = pool.query(`
     expires_at TIMESTAMPTZ NOT NULL
   )
 `);
+  const resetTableReady = pool.query(`
+  CREATE TABLE IF NOT EXISTS password_resets (
+    user_id INTEGER PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL
+  )
+`);
 const app = express();
 const server = http.createServer(app);
 
@@ -412,6 +419,128 @@ async function requireOwner(req, res, next) {
     });
   }
 }
+// =====================================
+// MOT DE PASSE OUBLIÉ (POSTGRESQL + RESEND/SMTP)
+// =====================================
+
+app.post("/api/forgot-password", async (req, res) => {
+  try {
+    await resetTableReady;
+    const identifier = String(req.body?.identifier || "").trim();
+    if (!identifier) {
+      return res.status(400).json({ error: "Entre ton pseudo ou ton e-mail." });
+    }
+
+    // Recherche par email ou pseudo (adaptez le nom de colonne email si différent dans votre table users)
+    const userRes = await pool.query(
+      `SELECT id, username, email FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
+      [identifier]
+    );
+
+    if (!userRes.rows.length || !userRes.rows[0].email) {
+      return res.status(404).json({
+        error: "Aucun compte avec une adresse e-mail associée n'a été trouvé."
+      });
+    }
+
+    const user = userRes.rows[0];
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+
+    await pool.query(
+      `INSERT INTO password_resets (user_id, code_hash, expires_at)
+       VALUES ($1, $2, NOW() + INTERVAL '15 minutes')
+       ON CONFLICT (user_id)
+       DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at`,
+      [user.id, codeHash]
+    );
+
+    // Envoi de l'e-mail via l'API Resend (gratuit jusqu'à 3 000 e-mails/mois, très simple sur Render)
+    if (process.env.RESEND_API_KEY) {
+      const mailRes = await fetch("https://resend.com", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: process.env.MAIL_FROM || "UNO.CHESS <onboarding@resend.dev>",
+          to: [user.email],
+          subject: "Ton code de récupération UNO.CHESS",
+          html: `<p>Bonjour <b>${user.username}</b>,</p>
+                 <p>Ton code pour réinitialiser ton mot de passe UNO.CHESS est : <b style="font-size:20px;">${code}</b></p>
+                 <p>Ce code expire dans 15 minutes.</p>`
+        })
+      });
+
+      if (!mailRes.ok) {
+        const errText = await mailRes.text();
+        console.error("Erreur envoi e-mail Resend :", errText);
+        return res.status(500).json({ error: "Impossible d'envoyer l'e-mail pour le moment." });
+      }
+    } else {
+      console.warn(`[DEV] Code de récupération pour ${user.username} (${user.email}) : ${code}`);
+    }
+
+    res.json({ message: "Un code à 6 chiffres a été envoyé à ton adresse e-mail !" });
+  } catch (err) {
+    console.error("Erreur /api/forgot-password :", err);
+    res.status(500).json({ error: "Erreur serveur lors de la demande." });
+  }
+});
+
+app.post("/api/reset-password", async (req, res) => {
+  try {
+    await resetTableReady;
+    const identifier = String(req.body?.identifier || "").trim();
+    const code = String(req.body?.code || "").trim();
+    const newPassword = String(req.body?.newPassword || "");
+
+    if (!identifier || !code || newPassword.length < 6) {
+      return res.status(400).json({
+        error: "Code requis et nouveau mot de passe d'au moins 6 caractères."
+      });
+    }
+
+    const userRes = await pool.query(
+      `SELECT id FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
+      [identifier]
+    );
+
+    if (!userRes.rows.length) {
+      return res.status(404).json({ error: "Compte introuvable." });
+    }
+
+    const userId = userRes.rows[0].id;
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+
+    const resetRes = await pool.query(
+      `SELECT user_id FROM password_resets
+       WHERE user_id = $1 AND code_hash = $2 AND expires_at > NOW()`,
+      [userId, codeHash]
+    );
+
+    if (!resetRes.rows.length) {
+      return res.status(400).json({ error: "Code invalide ou expiré." });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    // Adaptez "password_hash" si votre colonne s'appelle "password" dans votre table users
+    await pool.query(
+      `UPDATE users SET password_hash = $1 WHERE id = $2`,
+      [passwordHash, userId]
+    );
+
+    await pool.query(`DELETE FROM password_resets WHERE user_id = $1`, [userId]);
+
+    res.json({ message: "Mot de passe modifié avec succès !" });
+  } catch (err) {
+    console.error("Erreur /api/reset-password :", err);
+    res.status(500).json({ error: "Erreur lors de la réinitialisation." });
+  }
+});
+
 // PROMOUVOIR OU RÉTROGRADER UN JOUEUR (PROPRIÉTAIRE UNIQUEMENT)
 app.post("/api/owner/set-role/:targetId", requireLogin, requireOwner, async (req, res) => {
   try {
