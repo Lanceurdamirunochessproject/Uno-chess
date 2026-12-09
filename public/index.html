@@ -1367,23 +1367,6 @@ body[data-interface-theme="chess"] #reportBtn:hover {
   }
 </style>
 <style>
-  #social-sidebar {
-    position: fixed;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 9998;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: rgba(17, 24, 39, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    padding: 12px 10px;
-    border-radius: 16px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  }
-<style>
   /* BARRE LATÉRALE RÉTRACTABLE */
   #social-sidebar {
     position: fixed;
@@ -2902,18 +2885,7 @@ padding:10px;
     ⚡ JOUER MAINTENANT
   </button>
 
-  <button onclick="openRulesCoach()" style="
-    padding: 18px 24px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #ffffff;
-    background: rgba(30, 41, 59, 0.85);
-    border: 1px solid #475569;
-    border-radius: 14px;
-    cursor: pointer;
-  ">
-    🎓 Découvrir en 30s
-  </button>
+ <button onclick="openInteractiveDemo30s()" style=" padding: 18px 24px; font-size: 16px; font-weight: bold; color: #ffffff; background: rgba(30, 41, 59, 0.85); border: 1px solid #475569; border-radius: 14px; cursor: pointer; "> 🎓 Découvrir en 30s </button>
 </div>
 
 
@@ -8173,10 +8145,14 @@ async function loadLeaderboard(){
    heading.style.color = color;
    box.appendChild(heading);
 
-   if (!players.length) {
-    box.appendChild(document.createTextNode("Aucun joueur classé."));
-    return;
-   }
+  if (!players.length) {
+  players = DEMO_PLAYERS_FALLBACK.map((p, i) => ({
+    username: p.username,
+    kilo: mode === "fatality" ? p.fatalityKilo : p.kilo,
+    rank: i + 1
+  }));
+}
+
 
    const table = document.createElement("table");
    table.style.width = "100%";
