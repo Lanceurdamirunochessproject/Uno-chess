@@ -2955,17 +2955,33 @@ padding:10px;
     text-align: left;
   ">
     <!-- CARTE 1 : RÈGLES RAPIDES -->
-    <div style="background: rgba(17, 24, 39, 0.9); border: 1px solid #4b5563; border-radius: 20px; padding: 26px; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
-      <h3 style="margin: 0 0 6px; color: #facc15; font-size: 21px;">💡 Règles rapides</h3>
-      <p style="margin: 0 0 16px; font-size: 15px; color: #9ca3af;">Le code couleur des pièces</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 15px; font-weight: bold;">
-        <span style="background: #dc2626; padding: 8px 14px; border-radius: 8px;">Rouge : Tour / Dame</span>
-        <span style="background: #2563eb; padding: 8px 14px; border-radius: 8px;">Bleu : Cavalier</span>
-        <span style="background: #16a34a; padding: 8px 14px; border-radius: 8px;">Vert : Fou</span>
-        <span style="background: #ca8a04; padding: 8px 14px; border-radius: 8px;">Jaune : Pion</span>
-        <span style="background: #7c3aed; padding: 8px 14px; border-radius: 8px;">Joker : Tout</span>
-      </div>
+   <div style="background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 18px; text-align: left;">
+  <h3 style="margin: 0 0 6px; font-size: 16px; color: #facc15;">💡 Règles rapides</h3>
+  <p style="margin: 0 0 12px; font-size: 13px; color: #94a3b8;">Le code couleur des pièces :</p>
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 13px; font-weight: 600;">
+    <div style="display: flex; align-items: center; gap: 8px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); padding: 6px 10px; border-radius: 8px;">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444; flex-shrink: 0;"></span>
+      <span>Tour / Dame</span>
     </div>
+    <div style="display: flex; align-items: center; gap: 8px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4); padding: 6px 10px; border-radius: 8px;">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; flex-shrink: 0;"></span>
+      <span>Cavalier</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); padding: 6px 10px; border-radius: 8px;">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #22c55e; flex-shrink: 0;"></span>
+      <span>Fou</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; background: rgba(234,179,8,0.15); border: 1px solid rgba(234,179,8,0.4); padding: 6px 10px; border-radius: 8px;">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #eab308; flex-shrink: 0;"></span>
+      <span>Pion</span>
+    </div>
+    <div style="grid-column: span 2; display: flex; align-items: center; gap: 8px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.4); padding: 6px 10px; border-radius: 8px;">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #3b82f6, #22c55e, #eab308); flex-shrink: 0;"></span>
+      <span>Joker : Toutes les pièces (dont le Roi)</span>
+    </div>
+  </div>
+</div>
+
 
     <!-- CARTE 2 : TOP 3 CLASSEMENT -->
     <div onclick="openLeaderboard()" style="cursor: pointer; background: rgba(17, 24, 39, 0.9); border: 1px solid #4b5563; border-radius: 20px; padding: 26px; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
@@ -10831,14 +10847,13 @@ setInterval(() => {
 // Nettoie définitivement du DOM les outils d'administration pour les joueurs non-admin
 function purgeAdminDomIfNotAuthorized() {
   const role = typeof currentUser !== "undefined" && currentUser ? currentUser.role : null;
-  if (role && !["admin", "proprietaire"].includes(role)) {
-    const adminBox = document.getElementById("player-admin-actions");
-    const banPage = document.getElementById("ban-page");
-    if (adminBox) adminBox.remove();
-    if (banPage) banPage.remove();
+  if (!["admin", "proprietaire"].includes(role)) {
+    ["player-admin-actions", "admin-player-section", "ban-page", "ban-modal"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
   }
 }
-
 setTimeout(purgeAdminDomIfNotAuthorized, 1500);
  window.tournamentsData = [];
 let selectedArenaId = null;
