@@ -1221,44 +1221,92 @@ body[data-interface-theme="chess"] #reportBtn:hover {
 .mode-button.selected{
   border-color:#facc15;
 }
+/* BARRE LATÉRALE PROPRE (STYLE CHESS.COM) */
 #social-sidebar {
   position: fixed;
   left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-z-index: 2147483647 !important;
-
+  top: 0;
+  bottom: 0;
+  width: 210px;
+  z-index: 9998;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-
-  padding: 10px;
-  background: #1f2937;
-  border: 1px solid #374151;
-  border-left: none;
-  border-radius: 0 14px 14px 0;
-   visibility: visible !important;
-  opacity: 1 !important;
+  justify-content: space-between;
+  background: rgba(17, 24, 39, 0.96);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 16px 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
 }
 
-#social-sidebar button {
-  width: 65px;
-  min-height: 65px;
-  padding: 8px 4px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  background: #7c3aed;
-  color: white;
-  border: none;
+#social-sidebar .sidebar-nav-btn {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f4f6;
+  padding: 11px 14px;
   border-radius: 10px;
-  cursor: pointer;
-  font-size: 23px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.15s, transform 0.1s;
 }
+
+#social-sidebar .sidebar-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateX(2px);
+}
+
+/* Décaler le badge joueur pour ne pas couvrir la barre latérale */
+#top-left-player-badge {
+  left: 225px !important;
+}
+
+/* Adaptation mobile : barre en bas de l'écran */
+@media (max-width: 768px) {
+  #social-sidebar {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+    border-right: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  #social-sidebar .sidebar-logo,
+  #social-sidebar .sidebar-hide-mobile {
+    display: none !important;
+  }
+  #social-sidebar .sidebar-links-group {
+    flex-direction: row !important;
+    width: 100%;
+    justify-content: space-around;
+  }
+  #social-sidebar .sidebar-nav-btn {
+    width: auto;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #main-home-screen {
+    padding-left: 0 !important;
+    padding-bottom: 75px !important;
+  }
+  #top-left-player-badge {
+    left: 12px !important;
+  }
+}
+
 
 #social-sidebar button span {
   font-size: 9px;
@@ -2210,39 +2258,24 @@ padding:10px;
 </div>
 
 <!-- BARRE LATÉRALE COMPLÈTE (STYLE CHESS.COM) -->
-<div id="social-sidebar" style="
-  position: fixed;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 195px;
-  z-index: 9998;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: rgba(17, 24, 39, 0.92);
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 16px 12px;
-  backdrop-filter: blur(10px);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
-  overflow-y: auto;
-">
-  <div style="display: flex; flex-direction: column; gap: 6px;">
-    <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px;">
+<div id="social-sidebar">
+  <div class="sidebar-links-group" style="display: flex; flex-direction: column; gap: 6px;">
+    <div class="sidebar-logo" style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px;">
       <img src="/logo.png" alt="UNO.CHESS" style="width: 34px; height: 34px; object-fit: contain;">
       <span style="font-size: 18px; font-weight: 900; color: #facc15;">UNO.CHESS</span>
     </div>
-    <button onclick="openPlayMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">▶ Jouer</button>
-    <button onclick="openRulesCoach()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🎓 Académie</button>
-    <button onclick="openLeaderboard()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🏆 Classement</button>
-    <button onclick="openFriends()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">👥 Amis</button>
-    <button onclick="openClubsMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🛡 Clubs</button>
-    <button onclick="openSearchMenu()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🔎 Recherche</button>
-    <button onclick="openNotifications()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">🔔 Notifications</button>
-    <button onclick="openSettings()" style="width:100%; margin:0; text-align:left; background:rgba(255,255,255,0.06); color:white; padding:11px 14px; border-radius:10px; font-size:15px;">⚙ Paramètres</button>
+    <button class="sidebar-nav-btn" onclick="openPlayMenu()">▶ Jouer</button>
+    <button class="sidebar-nav-btn" onclick="openRulesCoach()">🎓 Académie</button>
+    <button class="sidebar-nav-btn" onclick="openLeaderboard()">🏆 Classement</button>
+    <button class="sidebar-nav-btn" onclick="openFriends()">👥 Amis</button>
+    <button class="sidebar-nav-btn" onclick="openClubsMenu()">🛡 Clubs</button>
+    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openSearchMenu()">🔎 Recherche</button>
+    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openNotifications()">🔔 Notifications</button>
+    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openSettings()">⚙ Paramètres</button>
   </div>
-  <button onclick="openMyProfile()" style="width:100%; margin:12px 0 0; background:#facc15; color:#111827; padding:12px 14px; border-radius:10px; font-size:15px; font-weight:800;">👤 Profil</button>
+  <button class="sidebar-hide-mobile" onclick="openMyProfile()" style="width:100%; margin:12px 0 0; background:#facc15; color:#111827; padding:12px 14px; border-radius:10px; font-size:15px; font-weight:800;">👤 Profil</button>
 </div>
+
 
 
 
@@ -10060,52 +10093,25 @@ transform:translateY(-50%);
 
 
 </div>
- <div id="inbox-widget" style="
-  position:fixed;
-  left:8px;
-  top:45%;
-  z-index:9999;
-">
-  <button onclick="openSettings()" style="
-    display:block;
-    margin-bottom:8px;
-    padding:8px 12px;
-    border-radius:10px;
-    background:#374151;
-    color:white;
-    border:1px solid #64748b;
-    font-size:14px;
-    cursor:pointer;
-">⚙️ Paramètres</button>
-<button onclick="openNotifications()" style="
-    padding:10px 14px;
-    border-radius:10px;
-    background:#7c3aed;
-    color:white;
-    border:0;
-    font-size:14px;
-    cursor:pointer;
-">🔔 NOTIFICATION</button>
-
-<div id="inbox-panel" style=" display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(500px,85vw); height:min(600px,80vh); background:#111827; border:1px solid #475569; border-radius:16px; color:white; z-index:99999; overflow:hidden; box-shadow:0 15px 60px #0009; ">
-  <div style="background:#1f2937;padding:18px;display:flex;justify-content:space-between;align-items:center;">
-    <h2 style="margin:0;">MESSAGERIE</h2>
-    <button onclick="openInbox()" style="padding:8px 14px;">✕</button>
-  </div>
-  <div style="display:flex;height:calc(100% - 65px);">
-    <div style="width:230px;min-width:150px;background:#1f2937;padding:15px;">
-      <h3>Boîte de réception</h3>
-      <p>Non lus <span id="inbox-unread">0</span></p>
-      <p>Archivés</p>
-      <button onclick="openPrivateMessages()" style="width:100%;padding:10px;"> + Nouveau message </button>
+<div id="inbox-widget">
+  <div id="inbox-panel" style=" display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(500px,85vw); height:min(600px,80vh); background:#111827; border:1px solid #475569; border-radius:16px; color:white; z-index:99999; overflow:hidden; box-shadow:0 15px 60px #0009; ">
+    <div style="background:#1f2937;padding:18px;display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;">MESSAGERIE</h2>
+      <button onclick="openInbox()" style="padding:8px 14px;">✕</button>
     </div>
-    <div id="inbox-list" style="flex:1;padding:15px;overflow-y:auto;">
-      <h3>Messages</h3>
-      <p>Aucun message pour le moment.</p>
+    <div style="display:flex;height:calc(100% - 65px);">
+      <div style="width:230px;min-width:150px;background:#1f2937;padding:15px;">
+        <h3>Boîte de réception</h3>
+        <p>Non lus <span id="inbox-unread">0</span></p>
+        <p>Archivés</p>
+        <button onclick="openPrivateMessages()" style="width:100%;padding:10px;"> + Nouveau message </button>
+      </div>
+      <div id="inbox-list" style="flex:1;padding:15px;overflow-y:auto;">
+        <h3>Messages</h3>
+        <p>Aucun message pour le moment.</p>
+      </div>
     </div>
   </div>
-</div>
-
 </div>
  <style>
   .goog-te-banner-frame.skiptranslate,
