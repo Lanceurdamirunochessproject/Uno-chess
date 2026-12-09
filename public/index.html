@@ -11761,11 +11761,18 @@ const demoSteps = [
 
 window.openInteractiveDemo30s = function() {
   if (typeof unlockAllHomeButtons === "function") unlockAllHomeButtons(false);
+  const modal = document.getElementById("demo-30s-modal");
+  if (!modal) {
+    alert("La fenêtre demo-30s-modal est introuvable dans le HTML.");
+    return;
+  }
+  document.body.appendChild(modal);
   currentDemoStep = 0;
   renderDemoStep();
-  const modal = document.getElementById("demo-30s-modal");
-  if (modal) modal.style.display = "flex";
+  modal.style.setProperty("display", "flex", "important");
+  modal.style.setProperty("z-index", "2147483647", "important");
 };
+
 
 window.closeInteractiveDemo30s = function() {
   const modal = document.getElementById("demo-30s-modal");
