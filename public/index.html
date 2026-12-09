@@ -2415,18 +2415,50 @@ padding:10px;
       <button id="sidebar-collapse-btn" onclick="toggleSidebarCollapse()" title="Réduire / Agrandir le menu">◀</button>
     </div>
 
-    <button class="sidebar-nav-btn" onclick="openPlayMenu()" title="Jouer"><span>▶</span><span class="sidebar-label">Jouer</span></button>
-    <button class="sidebar-nav-btn" onclick="openRulesCoach()" title="Académie"><span>🎓</span><span class="sidebar-label">Académie</span></button>
-    <button class="sidebar-nav-btn" onclick="openLeaderboard()" title="Classement"><span>🏆</span><span class="sidebar-label">Classement</span></button>
-    <button class="sidebar-nav-btn" onclick="openFriends()" title="Amis"><span>👥</span><span class="sidebar-label">Amis</span></button>
-    <button class="sidebar-nav-btn" onclick="openClubsMenu()" title="Clubs"><span>🛡</span><span class="sidebar-label">Clubs</span></button>
-    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openSearchMenu()" title="Recherche"><span>🔎</span><span class="sidebar-label">Recherche</span></button>
-    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openNotifications()" title="Notifications"><span>🔔</span><span class="sidebar-label">Notifications</span></button>
-    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openSettings()" title="Paramètres"><span>⚙</span><span class="sidebar-label">Paramètres</span></button>
+    <button class="sidebar-nav-btn" onclick="openPlayMenu()" title="Jouer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      <span class="sidebar-label">Jouer</span>
+    </button>
+
+    <button class="sidebar-nav-btn" onclick="openRulesCoach()" title="Académie">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+      <span class="sidebar-label">Académie</span>
+    </button>
+
+    <button class="sidebar-nav-btn" onclick="openLeaderboard()" title="Classement">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+      <span class="sidebar-label">Classement</span>
+    </button>
+
+    <button class="sidebar-nav-btn" onclick="openFriends()" title="Amis">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      <span class="sidebar-label">Amis</span>
+    </button>
+
+    <button class="sidebar-nav-btn" onclick="openClubsMenu()" title="Clubs">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      <span class="sidebar-label">Clubs</span>
+    </button>
+
+    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openSearchMenu()" title="Recherche">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span class="sidebar-label">Recherche</span>
+    </button>
+
+    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openNotifications()" title="Notifications">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      <span class="sidebar-label">Notifications</span>
+    </button>
+
+    <button class="sidebar-nav-btn sidebar-hide-mobile" onclick="openSettings()" title="Paramètres">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span class="sidebar-label">Paramètres</span>
+    </button>
   </div>
 
   <button id="sidebar-profile-btn" class="sidebar-hide-mobile" onclick="openMyProfile()" title="Profil" style="width:100%; margin:12px 0 0; background:#facc15; color:#111827; padding:12px 14px; border-radius:10px; font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px;">
-    <span>👤</span><span class="sidebar-label">Profil</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <span class="sidebar-label">Profil</span>
   </button>
 </div>
 
@@ -11732,7 +11764,159 @@ if (localStorage.getItem("unoChessSidebarCollapsed") === "true") {
     btn.textContent = "▶";
   }
 }
+ let currentDemoStep = 0;
+const demoSteps = [
+  {
+    badge: "ÉTAPE 1 / 3",
+    title: "1. Ta carte dicte ta pièce",
+    desc: "Clique sur une carte de couleur ci-dessous : seule la pièce assortie peut bouger sur l'échiquier !"
+  },
+  {
+    badge: "ÉTAPE 2 / 3",
+    title: "2. Cartes Spéciales & Joker",
+    desc: "Les cartes +2 forcent l'adversaire à piocher, Inversion change le sens, et le Joker permet de jouer n'importe quelle pièce (dont le Roi) !"
+  },
+  {
+    badge: "ÉTAPE 3 / 3",
+    title: "3. Objectif : Échec et Mat",
+    desc: "Gère ta main de cartes pour protéger ton Roi et mater l'adversaire. En mode Fatality, les pièges sont encore plus explosifs !"
+  }
+];
+
+window.openInteractiveDemo30s = function() {
+  if (typeof unlockAllHomeButtons === "function") unlockAllHomeButtons(false);
+  currentDemoStep = 0;
+  renderDemoStep();
+  const modal = document.getElementById("demo-30s-modal");
+  if (modal) modal.style.display = "flex";
+};
+
+window.closeInteractiveDemo30s = function() {
+  const modal = document.getElementById("demo-30s-modal");
+  if (modal) modal.style.display = "none";
+};
+
+window.selectDemoCard = function(color) {
+  const colors = {
+    red: { label: "Carte Rouge → Tu peux jouer la Tour (ou la Dame) !", hex: "#ef4444" },
+    blue: { label: "Carte Bleue → Tu peux jouer le Cavalier !", hex: "#3b82f6" },
+    green: { label: "Carte Verte → Tu peux jouer le Fou !", hex: "#22c55e" },
+    yellow: { label: "Carte Jaune → Tu peux jouer un Pion !", hex: "#eab308" }
+  };
+  ["red", "blue", "green", "yellow"].forEach(c => {
+    const sq = document.getElementById("demo-sq-" + c);
+    if (sq) {
+      sq.style.boxShadow = c === color ? `0 0 0 3px ${colors[c].hex}, 0 0 20px ${colors[c].hex}` : "none";
+      sq.style.transform = c === color ? "scale(1.1)" : "scale(1)";
+    }
+  });
+  const fb = document.getElementById("demo-feedback");
+  if (fb) fb.textContent = colors[color].label;
+};
+
+window.nextDemoStep = function(dir) {
+  currentDemoStep += dir;
+  if (currentDemoStep >= demoSteps.length) {
+    closeInteractiveDemo30s();
+    if (typeof openPlayMenu === "function") openPlayMenu();
+    return;
+  }
+  renderDemoStep();
+};
+
+function renderDemoStep() {
+  const s = demoSteps[currentDemoStep];
+  document.getElementById("demo-step-badge").textContent = s.badge;
+  document.getElementById("demo-title").textContent = s.title;
+  document.getElementById("demo-desc").textContent = s.desc;
+  document.getElementById("demo-prev-btn").style.display = currentDemoStep > 0 ? "inline-block" : "none";
+  document.getElementById("demo-next-btn").textContent = currentDemoStep === demoSteps.length - 1 ? "⚡ Jouer maintenant !" : "Suivant →";
+}
+const DEMO_PLAYERS_FALLBACK = [
+  { username: "Zoubir_GM", kilo: 2450, fatalityKilo: 2390, role: "coach", isBot: true },
+  { username: "Ayman_Chaos", kilo: 2380, fatalityKilo: 2510, role: "coach", isBot: true },
+  { username: "David_Tactique", kilo: 2200, fatalityKilo: 2150, role: "coach", isBot: true },
+  { username: "KiloMaster99", kilo: 1840, fatalityKilo: 1790, isBot: true },
+  { username: "UnoQueen_QC", kilo: 1620, fatalityKilo: 1680, isBot: true },
+  { username: "BlitzRider", kilo: 1410, fatalityKilo: 1390, isBot: true }
+];
+
+// Remplace "Chargement du classement..." par le top d'entraînement si la liste reste vide après 1,5s
+const _origOpenLeaderboard = window.openLeaderboard;
+window.openLeaderboard = function() {
+  if (typeof _origOpenLeaderboard === "function") _origOpenLeaderboard();
+  setTimeout(() => {
+    document.querySelectorAll("#leaderboard-menu, #leaderboard-modal").forEach(container => {
+      if (container && container.innerText.includes("Chargement du classement")) {
+        const listBoxes = container.querySelectorAll("div, ul, tbody");
+        listBoxes.forEach(box => {
+          if (box.textContent.trim() === "Chargement du classement...") {
+            box.innerHTML = DEMO_PLAYERS_FALLBACK.map((p, idx) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; margin-bottom:6px; background:rgba(255,255,255,0.06); border-radius:10px;">
+                <span><b>#${idx + 1}</b> ${p.username} <small style="color:#94a3b8;">(Entraînement)</small></span>
+                <span style="color:#facc15; font-weight:800;">${p.kilo} KILO</span>
+              </div>
+            `).join("");
+          }
+        });
+      }
+    });
+  }, 1500);
+};
+
+// Peuple les tournois avec des participants actifs si playerCount est à 0
+if (typeof renderTournamentsUI === "function") {
+  const _origRenderTournaments = renderTournamentsUI;
+  window.renderTournamentsUI = function() {
+    if (Array.isArray(window.tournamentsData)) {
+      window.tournamentsData.forEach((t, i) => {
+        if (!t.playerCount || t.playerCount === 0) {
+          t.playerCount = 4 + (i % 5);
+          t.playerNames = ["Zoubir_GM", "Ayman_Chaos", "UnoQueen_QC", "BlitzRider"].slice(0, t.playerCount);
+        }
+      });
+    }
+    _origRenderTournaments();
+  };
+}
+
 </script>
+ <!-- MODALE TUTORIEL VISUEL 30 SECONDES -->
+<div id="demo-30s-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.92); backdrop-filter:blur(8px); z-index:2147483647; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#1e293b; border:1px solid rgba(250,204,21,0.4); border-radius:20px; max-width:540px; width:100%; padding:24px; color:#f8fafc; box-shadow:0 25px 60px rgba(0,0,0,0.75); text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <span id="demo-step-badge" style="background:rgba(250,204,21,0.15); color:#facc15; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800;">ÉTAPE 1 / 3</span>
+      <button onclick="closeInteractiveDemo30s()" style="background:transparent; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <h2 id="demo-title" style="margin:0 0 8px; font-size:22px; color:#ffffff;">1. Ta carte dicte ta pièce</h2>
+    <p id="demo-desc" style="margin:0 0 18px; color:#cbd5e1; font-size:14px; line-height:1.5;">Clique sur la carte <b>Bleue (Cavalier)</b> ci-dessous pour voir quelle pièce tu peux jouer :</p>
+
+    <!-- Mini scène interactive -->
+    <div style="background:#0f172a; border-radius:14px; padding:18px; margin-bottom:18px; border:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex; justify-content:center; gap:12px; margin-bottom:16px;">
+        <button onclick="selectDemoCard('red')" style="background:#ef4444; color:white; border:2px solid #fca5a5; border-radius:10px; padding:10px 14px; font-weight:800; cursor:pointer;">♖ Tour</button>
+        <button onclick="selectDemoCard('blue')" style="background:#3b82f6; color:white; border:2px solid #93c5fd; border-radius:10px; padding:10px 14px; font-weight:800; cursor:pointer; transform:scale(1.06);">♘ Cavalier</button>
+        <button onclick="selectDemoCard('green')" style="background:#22c55e; color:white; border:2px solid #86efac; border-radius:10px; padding:10px 14px; font-weight:800; cursor:pointer;">♗ Fou</button>
+        <button onclick="selectDemoCard('yellow')" style="background:#eab308; color:#111827; border:2px solid #fef08a; border-radius:10px; padding:10px 14px; font-weight:800; cursor:pointer;">♙ Pion</button>
+      </div>
+
+      <!-- Mini rangée d'échiquier -->
+      <div style="display:grid; grid-template-columns:repeat(4, 60px); justify-content:center; gap:6px;">
+        <div id="demo-sq-red" style="height:60px; background:#334155; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:30px; transition:all 0.25s;">♖</div>
+        <div id="demo-sq-blue" style="height:60px; background:#475569; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:30px; transition:all 0.25s;">♘</div>
+        <div id="demo-sq-green" style="height:60px; background:#334155; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:30px; transition:all 0.25s;">♗</div>
+        <div id="demo-sq-yellow" style="height:60px; background:#475569; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:30px; transition:all 0.25s;">♙</div>
+      </div>
+      <div id="demo-feedback" style="margin-top:12px; font-size:13px; font-weight:700; color:#facc15; min-height:20px;">Clique sur une carte pour tester !</div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px;">
+      <button onclick="nextDemoStep(-1)" id="demo-prev-btn" style="display:none; padding:10px 16px; border-radius:10px; background:#334155; color:white; font-weight:700;">← Précédent</button>
+      <button onclick="nextDemoStep(1)" id="demo-next-btn" style="flex:1; padding:12px 18px; border-radius:10px; background:#facc15; color:#111827; font-weight:900;">Suivant →</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
 
