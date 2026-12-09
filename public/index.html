@@ -11967,7 +11967,7 @@ window.requestPasswordReset = async function() {
 
   status.textContent = "Envoi en cours...";
   try {
-   const res = await fetch("https://onrender.com", {
+    const res = await fetch(API_BASE + "/api/forgot-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier })
@@ -12000,7 +12000,7 @@ window.confirmPasswordReset = async function() {
   status.style.color = "#facc15";
   status.textContent = "Mise à jour...";
   try {
-   const res = await fetch("https://onrender.com", {
+    const res = await fetch(API_BASE + "/api/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier, code, newPassword })
@@ -12016,6 +12016,7 @@ window.confirmPasswordReset = async function() {
     status.textContent = err.message;
   }
 };
+
 </script>
  <!-- MODALE TUTORIEL VISUEL 30 SECONDES -->
 <div id="demo-30s-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.92); backdrop-filter:blur(8px); z-index:2147483647; align-items:center; justify-content:center; padding:16px;">
