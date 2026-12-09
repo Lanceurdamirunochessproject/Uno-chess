@@ -11967,7 +11967,7 @@ window.requestPasswordReset = async function() {
 
   status.textContent = "Envoi en cours...";
   try {
-    const res = await fetch(`${API_BASE}/api/forgot-password`, {
+    const res = await fetch("https://onrender.com", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier })
@@ -11975,10 +11975,12 @@ window.requestPasswordReset = async function() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Erreur serveur");
 
+    status.style.color = "#4ade80";
     status.textContent = data.message || "Code envoyé ! Vérifie tes e-mails.";
     document.getElementById("fp-step-1").style.display = "none";
     document.getElementById("fp-step-2").style.display = "block";
   } catch (err) {
+    status.style.color = "#f87171";
     status.textContent = err.message;
   }
 };
@@ -11990,13 +11992,15 @@ window.confirmPasswordReset = async function() {
   const status = document.getElementById("fp-status");
 
   if (!code || newPassword.length < 6) {
+    status.style.color = "#f87171";
     status.textContent = "Code requis et mot de passe d'au moins 6 caractères.";
     return;
   }
 
+  status.style.color = "#facc15";
   status.textContent = "Mise à jour...";
   try {
-    const res = await fetch(`${API_BASE}/api/reset-password`, {
+    const res = await fetch("https://onrender.com", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier, code, newPassword })
