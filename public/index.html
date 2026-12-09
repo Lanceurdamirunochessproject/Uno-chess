@@ -11662,64 +11662,6 @@ function applyOnboardingFocusMode() {
   if (sidebar) sidebar.style.display = unlocked ? "flex" : "none";
   if (badge && currentUser) badge.style.display = unlocked ? "flex" : "none";
 
-  // 2. Masquer / afficher les 3 gros boutons secondaires sous le slogan
-  const mainEl = home.querySelector("main");
-  if (mainEl) {
-    const buttonRows = mainEl.querySelectorAll(":scope > div");
-    // Le 1er div contient "⚡ JOUER MAINTENANT" et "🎓 Découvrir en 30s" -> toujours visible
-    // Le 3e div contient les 3 gros boutons (En ligne / Bots / Coach) -> masqué au début
-    if (buttonRows[2]) {
-      buttonRows[2].style.display = unlocked ? "flex" : "none";
-    }
-  }
-
-  // 3. Met en valeur le bouton principal "⚡ JOUER MAINTENANT" lors de la 1ère arrivée
-  const playNowBtn = home.querySelector('button[onclick*="openPlayMenu"]');
-  if (playNowBtn) {
-    if (!unlocked) {
-      playNowBtn.style.transform = "scale(1.08)";
-      playNowBtn.style.boxShadow = "0 0 0 4px #ffffff, 0 12px 35px rgba(250, 204, 21, 0.85)";
-    } else {
-      playNowBtn.style.transform = "";
-      playNowBtn.style.boxShadow = "0 8px 25px rgba(250, 204, 21, 0.45)";
-    }
-  }
-}
-
-// Débloque tout dès que le joueur clique sur "Découvrir en 30s" ou "⚡ JOUER MAINTENANT"
-const _origRulesCoach = window.openRulesCoach;
-window.openRulesCoach = function() {
-  unlockAllHomeButtons(true);
-  if (typeof _origRulesCoach === "function") _origRulesCoach();
-};
-
-const _origPlayMenu = window.openPlayMenu;
-window.openPlayMenu = function() {
-  unlockAllHomeButtons(true);
-  if (typeof _origPlayMenu === "function") _origPlayMenu();
-};
-
-setInterval(() => {
-  if (typeof currentUser !== "undefined" && currentUser) {
-    applyOnboardingFocusMode();
-  }
-}, 500);
- function applyOnboardingFocusMode() {
-  const home = document.getElementById("main-home-screen");
-  const sidebar = document.getElementById("social-sidebar");
-  const badge = document.getElementById("top-left-player-badge");
-  if (!home) return;
-
-  const unlocked = !currentUser || isUserOnboarded();
-
-  // 1. Masquer / afficher la barre de navigation du haut et la barre latérale
-  const headerNav = home.querySelector("header nav");
-  const headerProfileBtn = home.querySelector("header > button");
-  if (headerNav) headerNav.style.display = unlocked ? "flex" : "none";
-  if (headerProfileBtn) headerProfileBtn.style.display = unlocked ? "inline-block" : "none";
-  if (sidebar) sidebar.style.display = unlocked ? "flex" : "none";
-  if (badge && currentUser) badge.style.display = unlocked ? "flex" : "none";
-
   // Adapter la marge gauche de l'accueil si la barre est masquée par l'onboarding
   if (window.innerWidth > 768) {
     if (!unlocked) {
@@ -11770,7 +11712,7 @@ setInterval(() => {
   }
 }, 500);
 
-function toggleSidebarCollapse() {
+window.toggleSidebarCollapse = function() {
   const sidebar = document.getElementById("social-sidebar");
   const btn = document.getElementById("sidebar-collapse-btn");
   if (!sidebar || !btn) return;
@@ -11779,9 +11721,8 @@ function toggleSidebarCollapse() {
   document.body.classList.toggle("sidebar-is-collapsed", isCollapsed);
   btn.textContent = isCollapsed ? "▶" : "◀";
   localStorage.setItem("unoChessSidebarCollapsed", isCollapsed ? "true" : "false");
-}
+};
 
-// Restaurer l'état de la barre au chargement de la page
 if (localStorage.getItem("unoChessSidebarCollapsed") === "true") {
   const sidebar = document.getElementById("social-sidebar");
   const btn = document.getElementById("sidebar-collapse-btn");
@@ -11794,3 +11735,4 @@ if (localStorage.getItem("unoChessSidebarCollapsed") === "true") {
 </script>
 </body>
 </html>
+
