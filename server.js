@@ -462,9 +462,10 @@ app.post("/api/forgot-password", async (req, res) => {
       `${process.env.MAILJET_API_KEY.trim()}:${process.env.MAILJET_SECRET_KEY.trim()}`
     ).toString("base64");
 
-    const mjUrl = ["https://", "api", ".", "mailjet", ".", "com", "/v3.1/send"].join("");
+   const mjHost = "https://mailjet.com";
+const mjEndpoint = "https://" + mjHost + "/v3.1/send";
+const mailRes = await fetch(mjEndpoint, {
 
-    const mailRes = await fetch(mjUrl, {
       method: "POST",
       headers: {
         "Authorization": authHeader,
