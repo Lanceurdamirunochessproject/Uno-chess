@@ -431,6 +431,10 @@ app.post("/api/forgot-password", async (req, res) => {
       return res.status(400).json({ error: "Entre ton pseudo ou ton e-mail." });
     }
 
+    if (!process.env.MAILJET_API_KEY || !process.env.MAILJET_SECRET_KEY || !process.env.MAILJET_SENDER_EMAIL) {
+      return res.status(500).json({ error: "Variables Mailjet manquantes sur Render." });
+    }
+
     const userRes = await pool.query(
       `SELECT id, username, email FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
       [identifier]
@@ -455,11 +459,12 @@ app.post("/api/forgot-password", async (req, res) => {
     );
 
     const authHeader = "Basic " + Buffer.from(
-      `${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`
+      `${process.env.MAILJET_API_KEY.trim()}:${process.env.MAILJET_SECRET_KEY.trim()}`
     ).toString("base64");
 
-   const mjDomain = ["api", "mailjet", "com"].join(".");
-const mailRes = await fetch(`https://${mjDomain}/v3.1/send`, {
+    const mjUrl = ["https://", "api", ".", "mailjet", ".", "com", "/v3.1/send"].join("");
+
+    const mailRes = await fetch(mjUrl, {
       method: "POST",
       headers: {
         "Authorization": authHeader,
@@ -469,12 +474,12 @@ const mailRes = await fetch(`https://${mjDomain}/v3.1/send`, {
         Messages: [
           {
             From: {
-              Email: process.env.MAILJET_SENDER_EMAIL,
+              Email: process.env.MAILJET_SENDER_EMAIL.trim(),
               Name: "UNO.CHESS"
             },
             To: [
               {
-                Email: user.email,
+                Email: user.email.trim(),
                 Name: user.username
               }
             ],
@@ -487,18 +492,20 @@ const mailRes = await fetch(`https://${mjDomain}/v3.1/send`, {
       })
     });
 
+    const rawText = await mailRes.text();
+    console.log("Réponse Mailjet :", mailRes.status, rawText);
+
     if (!mailRes.ok) {
-      const errText = await mailRes.text();
-      console.error("Erreur Mailjet :", errText);
-      return res.status(500).json({ error: "Erreur d'envoi Mailjet : " + errText });
+      return res.status(500).json({ error: `Refus Mailjet (${mailRes.status}) : ${rawText}` });
     }
 
     res.json({ message: "Un code à 6 chiffres a été envoyé à ton adresse e-mail !" });
   } catch (err) {
     console.error("Erreur /api/forgot-password :", err);
-    res.status(500).json({ error: "Erreur serveur : " + err.message });
+    res.status(500).json({ error: "Erreur réseau : " + (err.cause?.message || err.message) });
   }
 });
+
 
 app.post("/api/reset-password", async (req, res) => {
   try {
