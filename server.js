@@ -432,106 +432,43 @@ const mailTransporter = nodemailer.createTransport({
   }
 });
 
-app.post("/api/forgot-password", async (req, res) => {
+app.post("/api/reset-password-direct", async (req, res) => {
   try {
-    await resetTableReady;
-    const identifier = String(req.body?.identifier || "").trim();
-    if (!identifier) {
-      return res.status(400).json({ error: "Entre ton pseudo ou ton e-mail." });
-    }
-
-    const userRes = await pool.query(
-      `SELECT id, username, email FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
-      [identifier]
-    );
-
-    if (!userRes.rows.length || !userRes.rows[0].email) {
-      return res.status(404).json({
-        error: "Aucun compte avec une adresse e-mail associée n'a été trouvé."
-      });
-    }
-
-    const user = userRes.rows[0];
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
-
-    await pool.query(
-      `INSERT INTO password_resets (user_id, code_hash, expires_at)
-       VALUES ($1, $2, NOW() + INTERVAL '15 minutes')
-       ON CONFLICT (user_id)
-       DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at`,
-      [user.id, codeHash]
-    );
-
-    await mailTransporter.sendMail({
-      from: `"UNO.CHESS" <${process.env.GMAIL_USER}>`,
-      to: user.email,
-      subject: "Code de réinitialisation UNO.CHESS",
-      html: `<p>Bonjour <b>${user.username}</b>,</p>
-             <p>Ton code pour réinitialiser ton mot de passe UNO.CHESS est : <b style="font-size:22px;">${code}</b></p>
-             <p>Ce code expire dans 15 minutes.</p>`
-    });
-
-    res.json({ message: "Un code à 6 chiffres a été envoyé à ton adresse e-mail !" });
-  } catch (err) {
-    console.error("Erreur /api/forgot-password :", err);
-    res.status(500).json({ error: "Erreur d'envoi e-mail : " + err.message });
-  }
-});
-
-
-
-app.post("/api/reset-password", async (req, res) => {
-  try {
-    await resetTableReady;
-    const identifier = String(req.body?.identifier || "").trim();
-    const code = String(req.body?.code || "").trim();
+    const username = String(req.body?.username || "").trim();
+    const email = String(req.body?.email || "").trim();
     const newPassword = String(req.body?.newPassword || "");
 
-    if (!identifier || !code || newPassword.length < 6) {
+    if (!username || !email || newPassword.length < 6) {
       return res.status(400).json({
-        error: "Code requis et nouveau mot de passe d'au moins 6 caractères."
+        error: "Pseudo, e-mail d'inscription et nouveau mot de passe (min. 6 caractères) requis."
       });
     }
 
     const userRes = await pool.query(
-      `SELECT id FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
-      [identifier]
+      `SELECT id FROM users WHERE LOWER(username) = LOWER($1) AND LOWER(email) = LOWER($2) LIMIT 1`,
+      [username, email]
     );
 
     if (!userRes.rows.length) {
-      return res.status(404).json({ error: "Compte introuvable." });
-    }
-
-    const userId = userRes.rows[0].id;
-    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
-
-    const resetRes = await pool.query(
-      `SELECT user_id FROM password_resets
-       WHERE user_id = $1 AND code_hash = $2 AND expires_at > NOW()`,
-      [userId, codeHash]
-    );
-
-    if (!resetRes.rows.length) {
-      return res.status(400).json({ error: "Code invalide ou expiré." });
+      return res.status(404).json({
+        error: "Le pseudo et l'adresse e-mail ne correspondent à aucun compte."
+      });
     }
 
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
-    // Adaptez "password_hash" si votre colonne s'appelle "password" dans votre table users
     await pool.query(
       `UPDATE users SET password_hash = $1 WHERE id = $2`,
-      [passwordHash, userId]
+      [passwordHash, userRes.rows[0].id]
     );
 
-    await pool.query(`DELETE FROM password_resets WHERE user_id = $1`, [userId]);
-
-    res.json({ message: "Mot de passe modifié avec succès !" });
+    res.json({ message: "Mot de passe modifié avec succès ! Tu peux maintenant te connecter." });
   } catch (err) {
-    console.error("Erreur /api/reset-password :", err);
-    res.status(500).json({ error: "Erreur lors de la réinitialisation." });
+    console.error("Erreur /api/reset-password-direct :", err);
+    res.status(500).json({ error: "Erreur serveur : " + err.message });
   }
 });
+
 
 // PROMOUVOIR OU RÉTROGRADER UN JOUEUR (PROPRIÉTAIRE UNIQUEMENT)
 app.post("/api/owner/set-role/:targetId", requireLogin, requireOwner, async (req, res) => {
