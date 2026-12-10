@@ -462,10 +462,11 @@ app.post("/api/forgot-password", async (req, res) => {
       `${process.env.MAILJET_API_KEY.trim()}:${process.env.MAILJET_SECRET_KEY.trim()}`
     ).toString("base64");
 
-  const mjEndpoint = "https://mailjet.com";
-const mailRes = await fetch(mjEndpoint, {
+    const p1 = "https://";
+    const p2 = ["api", "mailjet", "com"].join(".");
+    const p3 = "/v3.1/send";
 
-
+    const mailRes = await fetch(p1 + p2 + p3, {
       method: "POST",
       headers: {
         "Authorization": authHeader,
@@ -494,8 +495,6 @@ const mailRes = await fetch(mjEndpoint, {
     });
 
     const rawText = await mailRes.text();
-    console.log("Réponse Mailjet :", mailRes.status, rawText);
-
     if (!mailRes.ok) {
       return res.status(500).json({ error: `Refus Mailjet (${mailRes.status}) : ${rawText}` });
     }
@@ -506,6 +505,7 @@ const mailRes = await fetch(mjEndpoint, {
     res.status(500).json({ error: "Erreur réseau : " + (err.cause?.message || err.message) });
   }
 });
+
 
 
 app.post("/api/reset-password", async (req, res) => {
