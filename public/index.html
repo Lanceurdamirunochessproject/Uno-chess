@@ -11925,11 +11925,16 @@ window.openForgotPasswordModal = function() {
       </div>
 
       <div id="fp-step-1" style="display:none;">
-        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Vérifie ton identité avec ton pseudo et l'e-mail utilisé à l'inscription :</p>
-        <input id="fp-username" type="text" placeholder="Ton pseudo exact" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:10px;">
-        <input id="fp-email" type="email" placeholder="Ton adresse e-mail d'inscription" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:10px;">
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Entre ton pseudo ou ton adresse e-mail pour recevoir un code à 6 chiffres :</p>
+        <input id="fp-identifier" type="text" placeholder="Pseudo ou e-mail" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:12px;">
+        <button type="button" onclick="requestPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#facc15; color:#111827; font-weight:800; cursor:pointer;">Envoyer le code</button>
+      </div>
+
+      <div id="fp-step-2" style="display:none;">
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Entre le code reçu par e-mail et ton nouveau mot de passe :</p>
+        <input id="fp-code" type="text" placeholder="Code à 6 chiffres" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:10px;">
         <input id="fp-new-password" type="password" placeholder="Nouveau mot de passe (min. 6 car.)" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:12px;">
-        <button type="button" onclick="submitDirectPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#22c55e; color:#111827; font-weight:800; cursor:pointer;">Réinitialiser le mot de passe</button>
+        <button type="button" onclick="confirmPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#22c55e; color:#111827; font-weight:800; cursor:pointer;">Valider le nouveau mot de passe</button>
       </div>
 
       <div id="fp-status" style="margin-top:12px; font-size:13px; color:#facc15;"></div>
@@ -11948,31 +11953,57 @@ window.confirmStartPasswordReset = function() {
   document.getElementById("fp-step-1").style.display = "block";
 };
 
-window.submitDirectPasswordReset = async function() {
-  const username = document.getElementById("fp-username").value.trim();
-  const email = document.getElementById("fp-email").value.trim();
-  const newPassword = document.getElementById("fp-new-password").value;
+window.requestPasswordReset = async function() {
+  const identifier = document.getElementById("fp-identifier").value.trim();
   const status = document.getElementById("fp-status");
-
-  if (!username || !email || newPassword.length < 6) {
-    status.style.color = "#f87171";
-    status.textContent = "Remplis tous les champs (mot de passe de 6 caractères minimum).";
-    return;
-  }
+  if (!identifier) { status.textContent = "Entre ton e-mail ou ton pseudo."; return; }
 
   status.style.color = "#facc15";
-  status.textContent = "Vérification en cours...";
+  status.textContent = "Envoi en cours...";
   try {
-    const res = await fetch(API_BASE + "/api/reset-password-direct", {
+    const res = await fetch(API_BASE + "/api/forgot-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, newPassword })
+      body: JSON.stringify({ identifier })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Erreur serveur");
 
     status.style.color = "#4ade80";
-    status.textContent = data.message;
+    status.textContent = data.message || "Code envoyé ! Vérifie tes e-mails.";
+    document.getElementById("fp-step-1").style.display = "none";
+    document.getElementById("fp-step-2").style.display = "block";
+  } catch (err) {
+    status.style.color = "#f87171";
+    status.textContent = err.message;
+  }
+};
+
+window.confirmPasswordReset = async function() {
+  const identifier = document.getElementById("fp-identifier").value.trim();
+  const code = document.getElementById("fp-code").value.trim();
+  const newPassword = document.getElementById("fp-new-password").value;
+  const status = document.getElementById("fp-status");
+
+  if (!code || newPassword.length < 6) {
+    status.style.color = "#f87171";
+    status.textContent = "Code requis et mot de passe d'au moins 6 caractères.";
+    return;
+  }
+
+  status.style.color = "#facc15";
+  status.textContent = "Mise à jour...";
+  try {
+    const res = await fetch(API_BASE + "/api/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, code, newPassword })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Code invalide ou expiré");
+
+    status.style.color = "#4ade80";
+    status.textContent = "Mot de passe modifié ! Tu peux maintenant te connecter.";
     setTimeout(closeForgotPasswordModal, 1800);
   } catch (err) {
     status.style.color = "#f87171";
