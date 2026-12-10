@@ -469,7 +469,6 @@ app.post("/api/reset-password-direct", async (req, res) => {
   }
 });
 
-
 // PROMOUVOIR OU RÉTROGRADER UN JOUEUR (PROPRIÉTAIRE UNIQUEMENT)
 app.post("/api/owner/set-role/:targetId", requireLogin, requireOwner, async (req, res) => {
   try {
