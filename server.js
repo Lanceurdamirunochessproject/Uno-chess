@@ -8,6 +8,7 @@ const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
 const cors = require("cors");
+const nodemailer = require("nodemailer");
 const { Chess } = require("chess.js");
 
 
@@ -423,6 +424,14 @@ async function requireOwner(req, res, next) {
 // MOT DE PASSE OUBLIÉ (POSTGRESQL + RESEND/SMTP)
 // =====================================
 
+const mailTransporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD
+  }
+});
+
 app.post("/api/forgot-password", async (req, res) => {
   try {
     await resetTableReady;
@@ -431,7 +440,6 @@ app.post("/api/forgot-password", async (req, res) => {
       return res.status(400).json({ error: "Entre ton pseudo ou ton e-mail." });
     }
 
-    // Recherche par email ou pseudo (adaptez le nom de colonne email si différent dans votre table users)
     const userRes = await pool.query(
       `SELECT id, username, email FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
       [identifier]
@@ -455,39 +463,23 @@ app.post("/api/forgot-password", async (req, res) => {
       [user.id, codeHash]
     );
 
-    // Envoi de l'e-mail via l'API Resend (gratuit jusqu'à 3 000 e-mails/mois, très simple sur Render)
-    if (process.env.RESEND_API_KEY) {
-      const mailRes = await fetch("https://resend.com", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-         from: "UNO.CHESS <noreply@votredomaine.com>",
-          to: [user.email],
-          subject: "Ton code de récupération UNO.CHESS",
-          html: `<p>Bonjour <b>${user.username}</b>,</p>
-                 <p>Ton code pour réinitialiser ton mot de passe UNO.CHESS est : <b style="font-size:20px;">${code}</b></p>
-                 <p>Ce code expire dans 15 minutes.</p>`
-        })
-      });
-
-      if (!mailRes.ok) {
-        const errText = await mailRes.text();
-        console.error("Erreur envoi e-mail Resend :", errText);
-        return res.status(500).json({ error: "Impossible d'envoyer l'e-mail pour le moment." });
-      }
-    } else {
-      console.warn(`[DEV] Code de récupération pour ${user.username} (${user.email}) : ${code}`);
-    }
+    await mailTransporter.sendMail({
+      from: `"UNO.CHESS" <${process.env.GMAIL_USER}>`,
+      to: user.email,
+      subject: "Code de réinitialisation UNO.CHESS",
+      html: `<p>Bonjour <b>${user.username}</b>,</p>
+             <p>Ton code pour réinitialiser ton mot de passe UNO.CHESS est : <b style="font-size:22px;">${code}</b></p>
+             <p>Ce code expire dans 15 minutes.</p>`
+    });
 
     res.json({ message: "Un code à 6 chiffres a été envoyé à ton adresse e-mail !" });
   } catch (err) {
     console.error("Erreur /api/forgot-password :", err);
-    res.status(500).json({ error: "Erreur serveur lors de la demande." });
+    res.status(500).json({ error: "Erreur d'envoi e-mail : " + err.message });
   }
 });
+
+
 
 app.post("/api/reset-password", async (req, res) => {
   try {
