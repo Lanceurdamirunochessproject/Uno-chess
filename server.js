@@ -423,48 +423,140 @@ async function requireOwner(req, res, next) {
 // =====================================
 // MOT DE PASSE OUBLIÉ (POSTGRESQL + RESEND/SMTP)
 // =====================================
+app.post("/api/forgot-password", async (req, res) => {
+  try {
+    await resetTableReady;
+    const identifier = String(req.body?.identifier || "").trim();
+    if (!identifier) {
+      return res.status(400).json({ error: "Entre ton pseudo ou ton e-mail." });
+    }
 
-const mailTransporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD
+    const userRes = await pool.query(
+      `SELECT id, username, email FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
+      [identifier]
+    );
+
+    if (!userRes.rows.length || !userRes.rows[0].email) {
+      return res.status(404).json({
+        error: "Aucun compte avec une adresse e-mail associée n'a été trouvé."
+      });
+    }
+
+    const user = userRes.rows[0];
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+
+    await pool.query(
+      `INSERT INTO password_resets (user_id, code_hash, expires_at)
+       VALUES ($1, $2, NOW() + INTERVAL '15 minutes')
+       ON CONFLICT (user_id)
+       DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at`,
+      [user.id, codeHash]
+    );
+
+    const authHeader = "Basic " + Buffer.from(
+      `${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`
+    ).toString("base64");
+
+    const mjHost = "https://mailjet.com";
+    const mailRes = await fetch(`https://${mjHost}/v3.1/send`, {
+      method: "POST",
+      headers: {
+        "Authorization": authHeader,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        Messages: [
+          {
+            From: {
+              Email: process.env.MAILJET_SENDER_EMAIL,
+              Name: "UNO.CHESS"
+            },
+            To: [
+              {
+                Email: user.email,
+                Name: user.username
+              }
+            ],
+            Subject: "Code de réinitialisation UNO.CHESS",
+            HTMLPart: `<p>Bonjour <b>${user.username}</b>,</p>
+                       <p>Ton code à 6 chiffres pour réinitialiser ton mot de passe UNO.CHESS est : <b style="font-size:22px;">${code}</b></p>
+                       <p>Ce code expire dans 15 minutes.</p>`
+          }
+        ]
+      })
+    });
+
+    if (!mailRes.ok) {
+      const errText = await mailRes.text();
+      console.error("Erreur Mailjet :", errText);
+      return res.status(500).json({ error: "Erreur d'envoi Mailjet : " + errText });
+    }
+
+    res.json({ message: "Un code à 6 chiffres a été envoyé à ton adresse e-mail !" });
+  } catch (err) {
+    console.error("Erreur /api/forgot-password :", err);
+    res.status(500).json({ error: "Erreur serveur : " + err.message });
   }
 });
 
-app.post("/api/reset-password-direct", async (req, res) => {
+app.post("/api/reset-password", async (req, res) => {
   try {
-    const username = String(req.body?.username || "").trim();
-    const email = String(req.body?.email || "").trim();
+    await resetTableReady;
+    const identifier = String(req.body?.identifier || "").trim();
+    const code = String(req.body?.code || "").trim();
     const newPassword = String(req.body?.newPassword || "");
 
-    if (!username || !email || newPassword.length < 6) {
+    if (!identifier || !code || newPassword.length < 6) {
       return res.status(400).json({
-        error: "Pseudo, e-mail d'inscription et nouveau mot de passe (min. 6 caractères) requis."
+        error: "Code à 6 chiffres et nouveau mot de passe (min. 6 caractères) requis."
       });
     }
 
     const userRes = await pool.query(
-      `SELECT id FROM users WHERE LOWER(username) = LOWER($1) AND LOWER(email) = LOWER($2) LIMIT 1`,
-      [username, email]
+      `SELECT id FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
+      [identifier]
     );
 
     if (!userRes.rows.length) {
-      return res.status(404).json({
-        error: "Le pseudo et l'adresse e-mail ne correspondent à aucun compte."
-      });
+      return res.status(404).json({ error: "Compte introuvable." });
+    }
+
+    const userId = userRes.rows[0].id;
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+
+    const resetRes = await pool.query(
+      `SELECT user_id FROM password_resets
+       WHERE user_id = $1 AND code_hash = $2 AND expires_at > NOW()`,
+      [userId, codeHash]
+    );
+
+    if (!resetRes.rows.length) {
+      return res.status(400).json({ error: "Code invalide ou expiré." });
     }
 
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
-    await pool.query(
-      `UPDATE users SET password_hash = $1 WHERE id = $2`,
-      [passwordHash, userRes.rows[0].id]
+    const colsRes = await pool.query(
+      `SELECT column_name FROM information_schema.columns WHERE table_name = 'users'`
     );
+    const colNames = colsRes.rows.map(r => r.column_name);
+    const pwdCol = colNames.includes("password_hash")
+      ? "password_hash"
+      : colNames.includes("password")
+      ? "password"
+      : null;
 
-    res.json({ message: "Mot de passe modifié avec succès ! Tu peux maintenant te connecter." });
+    if (!pwdCol) {
+      return res.status(500).json({ error: "Colonne mot de passe introuvable." });
+    }
+
+    await pool.query(`UPDATE users SET ${pwdCol} = $1 WHERE id = $2`, [passwordHash, userId]);
+    await pool.query(`DELETE FROM password_resets WHERE user_id = $1`, [userId]);
+
+    res.json({ message: "Mot de passe modifié avec succès !" });
   } catch (err) {
-    console.error("Erreur /api/reset-password-direct :", err);
+    console.error("Erreur /api/reset-password :", err);
     res.status(500).json({ error: "Erreur serveur : " + err.message });
   }
 });
