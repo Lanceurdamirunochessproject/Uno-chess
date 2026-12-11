@@ -423,7 +423,7 @@ async function requireOwner(req, res, next) {
 // =====================================
 // MOT DE PASSE OUBLIÉ (POSTGRESQL + RESEND/SMTP)
 // =====================================
-app.post("/api/forgot-password", async (req, res) => {
+app.post(["/api/forgot-password", "/forgot-password"], async (req, res) => {
   try {
     await resetTableReady;
     const identifier = String(req.body?.identifier || "").trim();
@@ -508,7 +508,7 @@ app.post("/api/forgot-password", async (req, res) => {
 
 
 
-app.post("/api/reset-password", async (req, res) => {
+app.post(["/api/reset-password", "/reset-password"], async (req, res) => {
   try {
     await resetTableReady;
     const identifier = String(req.body?.identifier || "").trim();
