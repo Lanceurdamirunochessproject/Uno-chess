@@ -427,23 +427,32 @@ app.post(["/api/forgot-password", "/forgot-password"], async (req, res) => {
   try {
     await resetTableReady;
     const identifier = String(req.body?.identifier || "").trim();
+    console.log("🔑 [RESET] Demande reçue pour :", identifier);
+
     if (!identifier) {
       return res.status(400).json({ error: "Entre ton pseudo ou ton e-mail." });
     }
 
-    if (!process.env.MAILJET_API_KEY || !process.env.MAILJET_SECRET_KEY || !process.env.MAILJET_SENDER_EMAIL) {
+    if (
+      !process.env.MAILJET_API_KEY ||
+      !process.env.MAILJET_SECRET_KEY ||
+      !process.env.MAILJET_SENDER_EMAIL
+    ) {
+      console.error("❌ [RESET] Variables Mailjet manquantes !");
       return res.status(500).json({ error: "Variables Mailjet manquantes sur Render." });
     }
 
     const userRes = await pool.query(
-      `SELECT id, username, email FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
+      `SELECT id, username, email
+       FROM users
+       WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1)
+       LIMIT 1`,
       [identifier]
     );
 
     if (!userRes.rows.length || !userRes.rows[0].email) {
-      return res.status(404).json({
-        error: "Aucun compte avec une adresse e-mail associée n'a été trouvé."
-      });
+      console.log("⚠️ [RESET] Aucun compte trouvé pour :", identifier);
+      return res.status(404).json({ error: "Aucun compte avec une adresse e-mail associée n'a été trouvé." });
     }
 
     const user = userRes.rows[0];
@@ -457,6 +466,8 @@ app.post(["/api/forgot-password", "/forgot-password"], async (req, res) => {
        DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at`,
       [user.id, codeHash]
     );
+
+    console.log(`📨 [RESET] Envoi Mailjet de ${process.env.MAILJET_SENDER_EMAIL.trim()} vers ${user.email.trim()}...`);
 
     const authHeader = "Basic " + Buffer.from(
       `${process.env.MAILJET_API_KEY.trim()}:${process.env.MAILJET_SECRET_KEY.trim()}`
@@ -495,16 +506,20 @@ app.post(["/api/forgot-password", "/forgot-password"], async (req, res) => {
     });
 
     const rawText = await mailRes.text();
+    console.log("📬 [RESET] Réponse brute Mailjet (", mailRes.status, ") :", rawText);
+
     if (!mailRes.ok) {
       return res.status(500).json({ error: `Refus Mailjet (${mailRes.status}) : ${rawText}` });
     }
 
+    console.log("✅ [RESET] Code envoyé avec succès à :", user.email);
     res.json({ message: "Un code à 6 chiffres a été envoyé à ton adresse e-mail !" });
   } catch (err) {
-    console.error("Erreur /api/forgot-password :", err);
+    console.error("💥 [RESET] Erreur critique :", err);
     res.status(500).json({ error: "Erreur réseau : " + (err.cause?.message || err.message) });
   }
 });
+
 
 
 
