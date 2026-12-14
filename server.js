@@ -130,7 +130,7 @@ app.post("/api/auth/supabase", async (req, res) => {
     }
 
     // Vérification du jeton auprès de ton projet Supabase
-    const sbResponse = await fetch("https://supabase.co", {
+   const sbResponse = await fetch("https://" + "nllfihyzdtyybcwqbhbp.supabase.co/auth/v1/user", {
       headers: {
         Authorization: `Bearer ${access_token}`,
         apikey: "sb_publishable_2eafvsFPqpGm85QV8evXbg_Gaw51y5o"
