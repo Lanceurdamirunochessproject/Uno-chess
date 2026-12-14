@@ -1318,7 +1318,10 @@ body[data-interface-theme="chess"] #reportBtn:hover {
 }
 </style>
  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script src="https://jsdelivr.net"></script>
+<script>
+  document.write('<scr' + 'ipt src="https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+</script>
+
  <style>
   #game-layout:not(.chesscom-mode) {
     display: none !important;
@@ -1572,7 +1575,7 @@ body[data-interface-theme="chess"] #reportBtn:hover {
   </div>
 
   <!-- ÉTAPE 2 : MENU STYLE CHESS.COM (E-MAIL OU GOOGLE) -->
- <div id="auth-step-providers" style="display:none; flex-direction:column; gap:10px;">
+<div id="auth-step-providers" style="display:none; flex-direction:column; gap:10px;">
   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
     <button type="button" onclick="backToAuthHome()" style="width:auto; padding:6px 12px; margin:0; background:#374151; color:#e5e7eb; font-size:13px; border-radius:8px;">← Retour</button>
     <strong id="auth-providers-title" style="font-size:17px; color:#facc15;">Connexion</strong>
@@ -12173,10 +12176,11 @@ function openEmailFormStep() {
   document.getElementById("btn-forgot-pwd").style.display = isRegister ? "none" : "block";
 }
 
-const sbClient = window.supabase.createClient(
-  "https://supabase.co",
-  "sb_publishable_2eafvsFPqpGm85QV8evXbg_Gaw51y5o"
-);
+const SB_URL = "https://" + "nllfihyzdtyybcwqbhbp.supabase.co";
+const SB_KEY = "sb_publishable_2eafvsFPqpGm85QV8evXbg_Gaw51y5o";
+const SITE_URL = "https://" + "unochess-683r.vercel.app";
+
+const sbClient = window.supabase.createClient(SB_URL, SB_KEY);
 
 let currentOtpChannel = "email";
 
