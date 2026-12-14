@@ -1631,6 +1631,25 @@ body[data-interface-theme="chess"] #reportBtn:hover {
       Mot de passe oublié ?
     </button>
   </div>
+ 
+ <div id="auth-step-otp" style="display:none; flex-direction:column;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+    <button type="button" onclick="backToAuthProviders()" style="width:auto; padding:6px 12px; margin:0; background:#374151; color:#e5e7eb; font-size:13px; border-radius:8px;">← Retour</button>
+    <strong id="otp-step-title" style="font-size:17px; color:#facc15;">Connexion par code</strong>
+    <span style="width:60px;"></span>
+  </div>
+  <input id="auth-otp-target" type="text" placeholder="Ton e-mail ou +15141234567" style="max-width:none;">
+  <button type="button" onclick="sendSupabaseOtp()" style="width:100%; padding:14px; background:#2563eb; color:white; font-size:15px; font-weight:800; border-radius:10px;">
+    ENVOYER LE CODE
+  </button>
+  <div id="otp-verify-box" style="display:none; margin-top:12px;">
+    <input id="auth-otp-code" type="text" maxlength="6" placeholder="Code à 6 chiffres" style="max-width:none;">
+    <button type="button" onclick="verifySupabaseOtp()" style="width:100%; padding:15px; background:#81b64c; color:white; font-size:16px; font-weight:800; border-radius:10px; box-shadow:0 4px 0 #457524;">
+      VALIDER ET SE CONNECTER
+    </button>
+  </div>
+</div>
+
  <div id="auth-step-phone" style="display:none; flex-direction:column;">
   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
     <button type="button" onclick="backToAuthProviders()" style="width:auto; padding:6px 12px; margin:0; background:#374151; color:#e5e7eb; font-size:13px; border-radius:8px;">← Retour</button>
@@ -12145,21 +12164,28 @@ function openAuthProviderStep(mode) {
   currentAuthMode = mode;
   document.getElementById("auth-step-home").style.display = "none";
   document.getElementById("auth-step-email").style.display = "none";
+  document.getElementById("auth-step-otp").style.display = "none";
+  document.getElementById("auth-step-phone").style.display = "none";
   document.getElementById("auth-step-providers").style.display = "flex";
-  document.getElementById("auth-provider-title").textContent =
+  document.getElementById("auth-providers-title").textContent =
     mode === "register" ? "Créer un compte" : "Se connecter";
 }
 
 function backToAuthHome() {
   document.getElementById("auth-step-providers").style.display = "none";
   document.getElementById("auth-step-email").style.display = "none";
+  document.getElementById("auth-step-otp").style.display = "none";
+  document.getElementById("auth-step-phone").style.display = "none";
   document.getElementById("auth-step-home").style.display = "flex";
   if (typeof accountStatus === "function") accountStatus("");
 }
 
 function backToAuthProviders() {
   document.getElementById("auth-step-email").style.display = "none";
+  document.getElementById("auth-step-otp").style.display = "none";
+  document.getElementById("auth-step-phone").style.display = "none";
   document.getElementById("auth-step-providers").style.display = "flex";
+  if (typeof accountStatus === "function") accountStatus("");
 }
 
 function openEmailFormStep() {
@@ -12168,7 +12194,6 @@ function openEmailFormStep() {
   document.getElementById("auth-step-email").style.display = "flex";
   document.getElementById("auth-email-title").textContent =
     isRegister ? "Inscription par e-mail" : "Connexion par e-mail";
-
   document.getElementById("auth-username").style.display = isRegister ? "block" : "none";
   document.getElementById("rememberMe-row").style.display = isRegister ? "none" : "flex";
   document.getElementById("btn-submit-register").style.display = isRegister ? "block" : "none";
@@ -12207,7 +12232,7 @@ async function finalizeSupabaseLogin(accessToken) {
 async function loginWithOAuth(provider) {
   const { error } = await sbClient.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: "https://vercel.app" }
+    options: { redirectTo: SITE_URL }
   });
   if (error) accountStatus(error.message);
 }
@@ -12253,41 +12278,6 @@ async function verifySupabaseOtp() {
     await finalizeSupabaseLogin(data.session.access_token);
   }
 }
-
-  function openPhoneFormStep() {
-  document.getElementById("auth-step-providers").style.display = "none";
-  document.getElementById("auth-step-phone").style.display = "flex";
-}
-
-async function sendPhoneCode() {
-  const phone = document.getElementById("auth-phone-number").value.trim();
-  if (!phone) return accountStatus("Entre ton numéro avec l'indicatif (ex: +1...).");
-  try {
-    accountStatus("Envoi du SMS...");
-    const data = await apiRequest("/api/auth/phone/send", { phone });
-    document.getElementById("phone-verify-box").style.display = "block";
-    accountStatus(data.message);
-  } catch (err) {
-    accountStatus(err.message);
-  }
-}
-
-async function verifyPhoneCode() {
-  const phone = document.getElementById("auth-phone-number").value.trim();
-  const code = document.getElementById("auth-phone-code").value.trim();
-  try {
-    accountStatus("Vérification...");
-    const data = await apiRequest("/api/auth/phone/verify", { phone, code });
-    if (data.token) {
-      sessionStorage.setItem("unoChessToken", data.token);
-      await loadProfile();
-    }
-  } catch (err) {
-    accountStatus(err.message);
-  }
-}
-
 </script>
-
 </body>
 </html>
