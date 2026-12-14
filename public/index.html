@@ -1593,6 +1593,10 @@ body[data-interface-theme="chess"] #reportBtn:hover {
       <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/></svg>
       <span>Continuer avec Google</span>
     </button>
+   <button type="button" onclick="openPhoneFormStep()" style="width:100%; padding:14px; margin:0; background:#374151; color:white; font-size:15px; font-weight:700; border-radius:10px; border:1px solid #4b5563; display:flex; align-items:center; justify-content:center; gap:10px;">
+  <span>📱 Continuer avec le téléphone</span>
+</button>
+
   </div>
 
   <!-- ÉTAPE 3 : FORMULAIRE E-MAIL (CONNEXION OU INSCRIPTION) -->
@@ -1622,6 +1626,24 @@ body[data-interface-theme="chess"] #reportBtn:hover {
       Mot de passe oublié ?
     </button>
   </div>
+ <div id="auth-step-phone" style="display:none; flex-direction:column;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+    <button type="button" onclick="backToAuthProviders()" style="width:auto; padding:6px 12px; margin:0; background:#374151; color:#e5e7eb; font-size:13px; border-radius:8px;">← Retour</button>
+    <strong style="font-size:17px; color:#facc15;">Connexion par SMS</strong>
+    <span style="width:60px;"></span>
+  </div>
+  <input id="auth-phone-number" type="tel" placeholder="Ex: +15141234567" style="max-width:none;">
+  <button id="btn-send-sms" type="button" onclick="sendPhoneCode()" style="width:100%; padding:14px; background:#2563eb; color:white; font-size:15px; font-weight:800; border-radius:10px;">
+    ENVOYER LE CODE SMS
+  </button>
+  <div id="phone-verify-box" style="display:none; margin-top:12px;">
+    <input id="auth-phone-code" type="text" maxlength="6" placeholder="Code à 6 chiffres" style="max-width:none;">
+    <button type="button" onclick="verifyPhoneCode()" style="width:100%; padding:15px; background:#81b64c; color:white; font-size:16px; font-weight:800; border-radius:10px; box-shadow:0 4px 0 #457524;">
+      VALIDER LE CODE
+    </button>
+  </div>
+</div>
+
 </div>
  
 <div id="account-ban-screen" style="
@@ -9965,6 +9987,20 @@ window.resetGame=function(){
 if (sessionStorage.getItem("unoChessToken")) {
   loadProfile();
 }
+ (function handleOAuthReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("token");
+  const authError = params.get("auth_error");
+
+  if (token) {
+    sessionStorage.setItem("unoChessToken", token);
+    window.history.replaceState({}, document.title, "/");
+  } else if (authError) {
+    accountStatus(authError === "banned" ? "Ce compte est banni." : "Échec de la connexion avec Google.");
+    window.history.replaceState({}, document.title, "/");
+  }
+})();
+
  const savedProfileAvatar = localStorage.getItem("unoChessProfileAvatar");
 const profileAvatar = document.getElementById("profile-avatar");
 
@@ -12135,9 +12171,116 @@ function openEmailFormStep() {
   document.getElementById("btn-forgot-pwd").style.display = isRegister ? "none" : "block";
 }
 
-function continueWithGoogleAuth() {
-  window.location.href = API_BASE + "/api/auth/google";
+const sbClient = window.supabase.createClient(
+  "https://supabase.co",
+  "sb_publishable_2eafvsFPqpGm85QV8evXbg_Gaw51y5o"
+);
+
+let currentOtpChannel = "email";
+
+sbClient.auth.onAuthStateChange(async (event, session) => {
+  if (event === "SIGNED_IN" && session?.access_token && !sessionStorage.getItem("unoChessToken")) {
+    await finalizeSupabaseLogin(session.access_token);
+  }
+});
+
+async function finalizeSupabaseLogin(accessToken) {
+  try {
+    accountStatus("Connexion en cours...");
+    const data = await apiRequest("/api/auth/supabase", { access_token: accessToken });
+    if (data.token) {
+      sessionStorage.setItem("unoChessToken", data.token);
+      await sbClient.auth.signOut();
+      await loadProfile();
+    }
+  } catch (err) {
+    accountStatus(err.message);
+  }
 }
+
+async function loginWithOAuth(provider) {
+  const { error } = await sbClient.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: "https://vercel.app" }
+  });
+  if (error) accountStatus(error.message);
+}
+
+function openOtpStep(channel) {
+  currentOtpChannel = channel;
+  document.getElementById("auth-step-providers").style.display = "none";
+  document.getElementById("auth-step-otp").style.display = "flex";
+  document.getElementById("otp-verify-box").style.display = "none";
+  const input = document.getElementById("auth-otp-target");
+  if (channel === "phone") {
+    document.getElementById("otp-step-title").textContent = "Connexion par SMS";
+    input.type = "tel";
+    input.placeholder = "Ex: +15141234567";
+  } else {
+    document.getElementById("otp-step-title").textContent = "Code par e-mail";
+    input.type = "email";
+    input.placeholder = "Ex: joueur@gmail.com";
+  }
+}
+
+async function sendSupabaseOtp() {
+  const target = document.getElementById("auth-otp-target").value.trim();
+  if (!target) return accountStatus("Remplis ce champ.");
+  accountStatus("Envoi du code...");
+  const payload = currentOtpChannel === "phone" ? { phone: target } : { email: target };
+  const { error } = await sbClient.auth.signInWithOtp(payload);
+  if (error) return accountStatus(error.message);
+  document.getElementById("otp-verify-box").style.display = "block";
+  accountStatus("Code envoyé ! Vérifie tes messages.");
+}
+
+async function verifySupabaseOtp() {
+  const target = document.getElementById("auth-otp-target").value.trim();
+  const token = document.getElementById("auth-otp-code").value.trim();
+  accountStatus("Vérification...");
+  const payload = currentOtpChannel === "phone"
+    ? { phone: target, token, type: "sms" }
+    : { email: target, token, type: "email" };
+  const { data, error } = await sbClient.auth.verifyOtp(payload);
+  if (error) return accountStatus(error.message);
+  if (data?.session?.access_token) {
+    await finalizeSupabaseLogin(data.session.access_token);
+  }
+}
+
+  function openPhoneFormStep() {
+  document.getElementById("auth-step-providers").style.display = "none";
+  document.getElementById("auth-step-phone").style.display = "flex";
+}
+
+async function sendPhoneCode() {
+  const phone = document.getElementById("auth-phone-number").value.trim();
+  if (!phone) return accountStatus("Entre ton numéro avec l'indicatif (ex: +1...).");
+  try {
+    accountStatus("Envoi du SMS...");
+    const data = await apiRequest("/api/auth/phone/send", { phone });
+    document.getElementById("phone-verify-box").style.display = "block";
+    accountStatus(data.message);
+  } catch (err) {
+    accountStatus(err.message);
+  }
+}
+
+async function verifyPhoneCode() {
+  const phone = document.getElementById("auth-phone-number").value.trim();
+  const code = document.getElementById("auth-phone-code").value.trim();
+  try {
+    accountStatus("Vérification...");
+    const data = await apiRequest("/api/auth/phone/verify", { phone, code });
+    if (data.token) {
+      sessionStorage.setItem("unoChessToken", data.token);
+      await loadProfile();
+    }
+  } catch (err) {
+    accountStatus(err.message);
+  }
+}
+
 </script>
 
 </body>
