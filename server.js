@@ -10,7 +10,7 @@ const PgSession = require("connect-pg-simple")(session);
 const cors = require("cors");
 const nodemailer = require("nodemailer");
 const { Chess } = require("chess.js");
-
+const { OAuth2Client } = require("google-auth-library");
 
 const {
   UNO_ENGINE,
@@ -53,6 +53,35 @@ const tokenTableReady = pool.query(`
     expires_at TIMESTAMPTZ NOT NULL
   )
 `);
+const googleClient = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID,
+  process.env.GOOGLE_CLIENT_SECRET,
+  "https://onrender.com"
+);
+
+
+
+const phoneTableReady = pool.query(`
+  CREATE TABLE IF NOT EXISTS phone_verifications (
+    phone TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL
+  )
+`);
+
+async function createAuthTokenForUser(userId) {
+  await tokenTableReady;
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  await pool.query(
+    `INSERT INTO auth_tokens (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`,
+    [tokenHash, userId, expiresAt]
+  );
+  return rawToken;
+}
+
 const app = express();
 const server = http.createServer(app);
 
@@ -90,6 +119,207 @@ const sessionMiddleware = session({
 });
 
 app.use(sessionMiddleware);
+// ==========================================
+// CONNEXION VIA SUPABASE (E-MAIL, GITHUB/DISCORD, SMS)
+// ==========================================
+app.post("/api/auth/supabase", async (req, res) => {
+  try {
+    const { access_token } = req.body;
+    if (!access_token) {
+      return res.status(400).json({ error: "Jeton Supabase manquant." });
+    }
+
+    // Vérification du jeton auprès de ton projet Supabase
+    const sbResponse = await fetch("https://supabase.co", {
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+        apikey: "sb_publishable_2eafvsFPqpGm85QV8evXbg_Gaw51y5o"
+      }
+    });
+
+    if (!sbResponse.ok) {
+      return res.status(401).json({ error: "Session Supabase invalide ou expirée." });
+    }
+
+    const sbUser = await sbResponse.json();
+    const email = sbUser.email
+      ? sbUser.email.toLowerCase()
+      : sbUser.phone
+      ? `${sbUser.phone.replace("+", "")}@phone.unochess.local`
+      : null;
+
+    if (!email) {
+      return res.status(400).json({ error: "Aucune adresse e-mail ou numéro trouvé." });
+    }
+
+    let userRes = await pool.query("SELECT id, is_banned FROM users WHERE email = $1", [email]);
+    let userId;
+
+    if (userRes.rows.length > 0) {
+      if (userRes.rows[0].is_banned) {
+        return res.status(403).json({ error: "Ton compte est banni." });
+      }
+      userId = userRes.rows[0].id;
+    } else {
+      const rawName = sbUser.user_metadata?.user_name || sbUser.user_metadata?.full_name || email.split("@")[0];
+      const baseName = rawName.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 14) || "Joueur";
+      const uniqueUsername = `${baseName}_${Math.floor(100 + Math.random() * 900)}`;
+      const dummyHash = await bcrypt.hash(crypto.randomBytes(16).toString("hex"), 10);
+      const avatar = sbUser.user_metadata?.avatar_url || "";
+
+      const insertRes = await pool.query(
+        `INSERT INTO users (username, email, password_hash, avatar, classical_kilo, fatality_kilo)
+         VALUES ($1, $2, $3, $4, 1000, 1000) RETURNING id`,
+        [uniqueUsername, email, dummyHash, avatar]
+      );
+      userId = insertRes.rows[0].id;
+    }
+
+    await tokenTableReady;
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await pool.query(
+      `INSERT INTO auth_tokens (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`,
+      [tokenHash, userId, expiresAt]
+    );
+
+    res.json({ token: rawToken });
+  } catch (error) {
+    console.error("Erreur Auth Supabase :", error);
+    res.status(500).json({ error: "Erreur lors de la connexion." });
+  }
+});
+
+// ==========================================
+// AUTHENTIFICATION GOOGLE OAUTH
+// ==========================================
+app.get("/api/auth/google", (req, res) => {
+  const url = googleClient.generateAuthUrl({
+    access_type: "offline",
+    scope: ["profile", "email"],
+    prompt: "select_account"
+  });
+  res.redirect(url);
+});
+
+app.get("/api/auth/google/callback", async (req, res) => {
+  try {
+    const { code } = req.query;
+    const { tokens } = await googleClient.getToken(code);
+    googleClient.setCredentials(tokens);
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: tokens.id_token,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+    const payload = ticket.getPayload();
+    const email = payload.email.toLowerCase();
+    const avatar = payload.picture || "";
+
+    let userRes = await pool.query("SELECT id, is_banned FROM users WHERE email = $1", [email]);
+    let userId;
+
+    if (userRes.rows.length > 0) {
+      if (userRes.rows[0].is_banned) {
+        return res.redirect(`${FRONTEND_URL}/?auth_error=banned`);
+      }
+      userId = userRes.rows[0].id;
+    } else {
+      const baseName = (payload.given_name || email.split("@")[0]).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 14) || "Joueur";
+      const uniqueUsername = `${baseName}_${Math.floor(100 + Math.random() * 900)}`;
+      const dummyHash = await bcrypt.hash(crypto.randomBytes(16).toString("hex"), 10);
+
+      const insertRes = await pool.query(
+        `INSERT INTO users (username, email, password_hash, avatar, classical_kilo, fatality_kilo)
+         VALUES ($1, $2, $3, $4, 1000, 1000) RETURNING id`,
+        [uniqueUsername, email, dummyHash, avatar]
+      );
+      userId = insertRes.rows[0].id;
+    }
+
+    const token = await createAuthTokenForUser(userId);
+    res.redirect(`${FRONTEND_URL}/?token=${token}`);
+  } catch (error) {
+    console.error("Erreur Google Auth :", error);
+    res.redirect(`${FRONTEND_URL}/?auth_error=google_failed`);
+  }
+});
+
+// ==========================================
+// AUTHENTIFICATION PAR TÉLÉPHONE (SMS)
+// ==========================================
+app.post("/api/auth/phone/send", async (req, res) => {
+  try {
+    await phoneTableReady;
+    const phone = (req.body.phone || "").trim();
+    if (!/^\+?[1-9]\d{7,14}$/.test(phone)) {
+      return res.status(400).json({ error: "Format invalide. Utilise l'indicatif pays (ex: +15141234567)." });
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await pool.query(
+      `INSERT INTO phone_verifications (phone, code_hash, expires_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (phone) DO UPDATE SET code_hash = $2, expires_at = $3`,
+      [phone, codeHash, expiresAt]
+    );
+
+    console.log(`[SMS UNO.CHESS] Code pour ${phone} : ${code}`);
+    res.json({ message: "Code envoyé ! (Regarde les logs Render pour tester)" });
+  } catch (error) {
+    console.error("Erreur envoi SMS :", error);
+    res.status(500).json({ error: "Impossible d'envoyer le SMS." });
+  }
+});
+
+app.post("/api/auth/phone/verify", async (req, res) => {
+  try {
+    await phoneTableReady;
+    const phone = (req.body.phone || "").trim();
+    const code = (req.body.code || "").trim();
+
+    const verif = await pool.query(
+      "SELECT code_hash FROM phone_verifications WHERE phone = $1 AND expires_at > NOW()",
+      [phone]
+    );
+
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+    if (!verif.rows.length || verif.rows[0].code_hash !== codeHash) {
+      return res.status(400).json({ error: "Code invalide ou expiré." });
+    }
+
+    await pool.query("DELETE FROM phone_verifications WHERE phone = $1", [phone]);
+
+    const techEmail = `${phone.replace("+", "")}@phone.unochess.local`;
+    let userRes = await pool.query("SELECT id, is_banned FROM users WHERE email = $1", [techEmail]);
+    let userId;
+
+    if (userRes.rows.length > 0) {
+      if (userRes.rows[0].is_banned) return res.status(403).json({ error: "Compte banni." });
+      userId = userRes.rows[0].id;
+    } else {
+      const uniqueUsername = `Joueur_${phone.slice(-4)}_${Math.floor(10 + Math.random() * 89)}`;
+      const dummyHash = await bcrypt.hash(crypto.randomBytes(16).toString("hex"), 10);
+      const insertRes = await pool.query(
+        `INSERT INTO users (username, email, password_hash, classical_kilo, fatality_kilo)
+         VALUES ($1, $2, $3, 1000, 1000) RETURNING id`,
+        [uniqueUsername, techEmail, dummyHash]
+      );
+      userId = insertRes.rows[0].id;
+    }
+
+    const token = await createAuthTokenForUser(userId);
+    res.json({ token });
+  } catch (error) {
+    console.error("Erreur vérification SMS :", error);
+    res.status(500).json({ error: "Erreur lors de la vérification." });
+  }
+});
 
 
 // PROBLÈMES FIXES DE L'ACADÉMIE
