@@ -12273,6 +12273,55 @@ async function verifySupabaseOtp() {
     await finalizeSupabaseLogin(data.session.access_token);
   }
 }
+  // ==========================================
+// NETTOYAGE DU DOM & SÉCURITÉ DES MODALES
+// ==========================================
+(function optimizeDomAndAdminSecurity() {
+  const lazyModalIds = [
+    "forgot-password-modal",
+    "ban-center-modal",
+    "admin-panel-modal",
+    "messages-modal"
+  ];
+
+  // Déplace les modales lourdes dans des <template> inertes jusqu'à leur ouverture
+  lazyModalIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.style.display === "none") {
+      const tpl = document.createElement("template");
+      tpl.id = "tpl-" + id;
+      tpl.innerHTML = el.outerHTML;
+      el.replaceWith(tpl);
+    }
+  });
+
+  // Fonction utilitaire pour injecter une modale uniquement au moment où on l'ouvre
+  window.ensureModalLoaded = function(id) {
+    if (document.getElementById(id)) return;
+    const tpl = document.getElementById("tpl-" + id);
+    if (tpl) {
+      document.body.appendChild(tpl.content.cloneNode(true));
+      tpl.remove();
+    }
+  };
+
+  // Masque et supprime les outils Admin si l'utilisateur n'est pas admin/propriétaire
+  const originalFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const response = await originalFetch.apply(this, args);
+    if (typeof args[0] === "string" && args[0].includes("/api/profile")) {
+      response.clone().json().then(data => {
+        const role = data?.user?.role || "joueur";
+        if (role !== "admin" && role !== "proprietaire") {
+          document.querySelectorAll("[data-admin-only], #admin-panel-modal, #tpl-admin-panel-modal, #ban-center-modal, #tpl-ban-center-modal")
+            .forEach(node => node.remove());
+        }
+      }).catch(() => {});
+    }
+    return response;
+  };
+})();
+
 </script>
 </body>
 </html>
