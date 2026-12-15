@@ -3049,6 +3049,10 @@ padding:10px;
   <div style="background:rgba(59,130,246,0.18); border:1px solid #3b82f6; border-radius:8px; padding:8px 10px; display:flex; align-items:center; gap:8px;">
     <span style="width:12px; height:12px; border-radius:50%; background:#3b82f6; display:inline-block;"></span>
     <span><strong>Pion :</strong> <span style="color:#93c5fd; font-weight:800;">Bleu</span></span>
+   <div style="grid-column:1 / -1; background:rgba(168,85,247,0.18); border:1px solid #a855f7; border-radius:8px; padding:8px 10px; display:flex; align-items:center; gap:8px; margin-top:4px;">
+  <span style="width:12px; height:12px; border-radius:50%; background:linear-gradient(135deg,#ef4444,#eab308,#22c55e,#3b82f6); display:inline-block; flex-shrink:0;"></span>
+  <span><strong>🃏 Joker :</strong> <span style="color:#e9d5ff; font-weight:700;">Permet de jouer n'importe quelle pièce, y compris le Roi.</span></span>
+</div>
   </div>
 </div>
 
@@ -12319,6 +12323,76 @@ async function verifySupabaseOtp() {
       }).catch(() => {});
     }
     return response;
+  };
+})();
+// ==========================================
+// RENDU CONDITIONNEL COMPLET DES MODALES & SÉCURITÉ ADMIN
+// ==========================================
+(function conditionalModalsAndSecurity() {
+  const modalTemplates = new Map();
+  let isAdminUser = false;
+
+  // 1. Retire complètement les fenêtres fermées du DOM dès le chargement
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll('[id$="-modal"]').forEach(modal => {
+      if (getComputedStyle(modal).display === "none") {
+        const placeholder = document.createComment("lazy-modal:" + modal.id);
+        modalTemplates.set(modal.id, { html: modal.outerHTML, placeholder });
+        modal.replaceWith(placeholder);
+      }
+    });
+  });
+
+  // 2. Intercepte document.getElementById pour injecter la fenêtre juste avant son ouverture
+  const origGetById = document.getElementById.bind(document);
+  document.getElementById = function(id) {
+    if (modalTemplates.has(id)) {
+      const isPrivilegedModal = id.includes("admin") || id.includes("ban");
+      if (isPrivilegedModal && !isAdminUser) return null;
+
+      const { html, placeholder } = modalTemplates.get(id);
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = html;
+      const restoredModal = wrapper.firstElementChild;
+      placeholder.replaceWith(restoredModal);
+      modalTemplates.delete(id);
+
+      // Surveille la fermeture pour retirer à nouveau la fenêtre du DOM
+      const closeWatcher = new MutationObserver(() => {
+        if (restoredModal.style.display === "none") {
+          closeWatcher.disconnect();
+          const newPlaceholder = document.createComment("lazy-modal:" + id);
+          modalTemplates.set(id, { html: restoredModal.outerHTML, placeholder: newPlaceholder });
+          restoredModal.replaceWith(newPlaceholder);
+        }
+      });
+      closeWatcher.observe(restoredModal, { attributes: true, attributeFilter: ["style"] });
+
+      return restoredModal;
+    }
+    return origGetById(id);
+  };
+
+  // 3. Vérifie le rôle du joueur et purge définitivement les outils admin si non-admin
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const res = await origFetch.apply(this, args);
+    if (typeof args[0] === "string" && args[0].includes("/api/profile")) {
+      res.clone().json().then(data => {
+        const role = data?.user?.role || "joueur";
+        isAdminUser = (role === "admin" || role === "proprietaire");
+        if (!isAdminUser) {
+          for (const [id, entry] of modalTemplates.entries()) {
+            if (id.includes("admin") || id.includes("ban")) {
+              entry.placeholder.remove();
+              modalTemplates.delete(id);
+            }
+          }
+          document.querySelectorAll('[id*="admin"], [id*="ban"]').forEach(el => el.remove());
+        }
+      }).catch(() => {});
+    }
+    return res;
   };
 })();
 
