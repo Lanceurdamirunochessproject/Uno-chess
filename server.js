@@ -167,13 +167,16 @@ app.post("/api/auth/supabase", async (req, res) => {
       const dummyHash = await bcrypt.hash(crypto.randomBytes(16).toString("hex"), 10);
       const avatar = sbUser.user_metadata?.avatar_url || "";
 
+          await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_password BOOLEAN DEFAULT TRUE");
+
       const insertRes = await pool.query(
-        `INSERT INTO users (username, email, password_hash, avatar, classical_kilo, fatality_kilo)
-         VALUES ($1, $2, $3, $4, 1000, 1000) RETURNING id`,
+        `INSERT INTO users (username, email, password_hash, avatar, classical_kilo, fatality_kilo, has_password)
+         VALUES ($1, $2, $3, $4, 1000, 1000, FALSE) RETURNING id`,
         [uniqueUsername, email, dummyHash, avatar]
       );
       userId = insertRes.rows[0].id;
     }
+
 
     await tokenTableReady;
     const rawToken = crypto.randomBytes(32).toString("hex");
@@ -1711,7 +1714,7 @@ app.post("/api/change-username", requireLogin, async (req, res) => {
       !/^[a-zA-Z0-9_]{3,20}$/.test(username.trim())
     ) {
       return res.status(400).json({
-        error: "Pseudo invalide : 3 à 20 caractères."
+        error: "Pseudo invalide : 3 à 20 caractères (lettres, chiffres et _)."
       });
     }
 
@@ -1719,7 +1722,7 @@ app.post("/api/change-username", requireLogin, async (req, res) => {
       `UPDATE users
        SET username = $1
        WHERE id = $2
-       RETURNING id, username, kilo`,
+       RETURNING id, username, classical_kilo, fatality_kilo`,
       [username.trim(), req.userId]
     );
 
@@ -1738,12 +1741,12 @@ app.post("/api/change-username", requireLogin, async (req, res) => {
     });
   }
 });
+
 app.post("/api/change-password", requireLogin, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
     if (
-      typeof currentPassword !== "string" ||
       typeof newPassword !== "string" ||
       newPassword.length < 8 ||
       newPassword.length > 100
@@ -1753,8 +1756,10 @@ app.post("/api/change-password", requireLogin, async (req, res) => {
       });
     }
 
+    await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_password BOOLEAN DEFAULT TRUE");
+
     const result = await pool.query(
-      "SELECT password_hash FROM users WHERE id = $1",
+      "SELECT password_hash, has_password FROM users WHERE id = $1",
       [req.userId]
     );
 
@@ -1762,31 +1767,31 @@ app.post("/api/change-password", requireLogin, async (req, res) => {
       return res.status(404).json({ error: "Compte introuvable." });
     }
 
-    const valid = await bcrypt.compare(
-      currentPassword,
-      result.rows[0].password_hash
-    );
-
-    if (!valid) {
-      return res.status(401).json({
-        error: "Mot de passe actuel incorrect."
-      });
+    if (result.rows[0].has_password !== false) {
+      if (typeof currentPassword !== "string" || !currentPassword) {
+        return res.status(400).json({ error: "Entre ton mot de passe actuel." });
+      }
+      const valid = await bcrypt.compare(currentPassword, result.rows[0].password_hash);
+      if (!valid) {
+        return res.status(401).json({ error: "Mot de passe actuel incorrect." });
+      }
     }
 
     const hash = await bcrypt.hash(newPassword, 12);
 
     await pool.query(
-      "UPDATE users SET password_hash = $1 WHERE id = $2",
+      "UPDATE users SET password_hash = $1, has_password = TRUE WHERE id = $2",
       [hash, req.userId]
     );
 
-    res.json({ message: "Mot de passe modifié avec succès !" });
+    res.json({ message: "Mot de passe enregistré avec succès !" });
 
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Erreur du serveur." });
   }
 });
+
 
 /* NOUVELLE ROUTE DU CLASSEMENT */
 // ===============================
