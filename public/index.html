@@ -1521,10 +1521,7 @@ body[data-interface-theme="chess"] #reportBtn:hover {
     }
   }
 </style>
- <style id="unochess-editorial-theme">
-  /* =========================================================
-     STYLE ÉDITORIAL INSPIRÉ DE CHESS-UNO (SANS TOUCHER AU JS)
-     ========================================================= */
+<style id="unochess-editorial-theme">
   @import url('https://googleapis.com');
 
   body {
@@ -1533,63 +1530,39 @@ body[data-interface-theme="chess"] #reportBtn:hover {
     color: #f3f4f6 !important;
   }
 
-  /* Conteneur principal de l'accueil : look carte vitrée sobre et centrée */
-  #home-screen, .home-container, #welcome-section {
-    max-width: 1080px !important;
-    margin: 24px auto !important;
-    padding: 36px 28px !important;
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 14, 20, 0.96) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 24px !important;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65) !important;
-    backdrop-filter: blur(12px);
-  }
-
-  /* Titre principal style Chess-Uno */
-  #home-screen h1, .home-title {
+  /* Titre principal style éditorial Chess-Uno */
+  h1 {
     font-family: 'Playfair Display', Georgia, serif !important;
-    font-size: clamp(2.2rem, 4vw, 3.4rem) !important;
-    font-weight: 700 !important;
     letter-spacing: -0.02em !important;
-    color: #ffffff !important;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
-    margin-bottom: 10px !important;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65) !important;
   }
 
-  /* Boutons d'action principaux (Jouer en ligne, Bots, Coach) */
-  #home-screen button, .home-actions button {
-    border-radius: 12px !important;
+  /* Boutons modernes façon Chess-Uno */
+  button {
     font-family: 'Inter', sans-serif !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.02em !important;
-    padding: 14px 22px !important;
+    border-radius: 12px !important;
     transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
 
-  #home-screen button:hover, .home-actions button:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
-    filter: brightness(1.06) !important;
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    filter: brightness(1.06);
   }
 
-  /* Cartes inférieures (Code couleur, Top 3 KILO, Dernière mise à jour) */
-  #home-screen > div > div, .home-card, .info-box {
-    background: rgba(24, 30, 44, 0.85) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 16px !important;
-    padding: 20px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
-  }
-
-  #home-screen h2, #home-screen h3 {
-    font-size: 1.1rem !important;
-    font-weight: 700 !important;
-    color: #f9fafb !important;
-    letter-spacing: -0.01em !important;
-    margin-bottom: 12px !important;
+  /* Cartes inférieures de l'accueil (Règles, Top 3 KILO, Mise à jour) */
+  div[style*="background:#1f2937"],
+  div[style*="background: #1f2937"],
+  div[style*="background:#111827"],
+  div[style*="background: #111827"] {
+    background: rgba(17, 24, 39, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(10px);
   }
 </style>
+
 </head>
 
 <body>
@@ -12475,74 +12448,6 @@ if (window.location.hash === "#") {
   history.replaceState(null, "", window.location.pathname + window.location.search);
 }
 
-// ==========================================
-// RENDU CONDITIONNEL DES PANNEAUX & SÉCURITÉ ADMIN
-// ==========================================
-(function conditionalViewsAndSecurity() {
-  const hiddenTemplates = new Map();
-  let userRole = null;
-
-  const targetSelectors = [
-    '[id$="-modal"]',
-    '[id$="-menu"]',
-    '[id$="-screen"]',
-    '[id*="tournament"]',
-    '[id*="club"]',
-    '[id*="message"]',
-    '[id*="forgot"]'
-  ].join(", ");
-
-  document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(targetSelectors).forEach((el) => {
-      if (!el.id) return;
-      if (getComputedStyle(el).display === "none") {
-        const placeholder = document.createComment("lazy-view:" + el.id);
-        hiddenTemplates.set(el.id, { html: el.outerHTML, placeholder });
-        el.replaceWith(placeholder);
-      }
-    });
-  });
-
-  const origGetById = document.getElementById.bind(document);
-  document.getElementById = function (id) {
-    if (hiddenTemplates.has(id)) {
-      const { html, placeholder } = hiddenTemplates.get(id);
-      const wrapper = document.createElement("div");
-      wrapper.innerHTML = html;
-      const restoredEl = wrapper.firstElementChild;
-      placeholder.replaceWith(restoredEl);
-      hiddenTemplates.delete(id);
-
-      const watcher = new MutationObserver(() => {
-        if (restoredEl.style.display === "none") {
-          watcher.disconnect();
-          const newPlaceholder = document.createComment("lazy-view:" + id);
-          hiddenTemplates.set(id, { html: restoredEl.outerHTML, placeholder: newPlaceholder });
-          restoredEl.replaceWith(newPlaceholder);
-        }
-      });
-      watcher.observe(restoredEl, { attributes: true, attributeFilter: ["style"] });
-
-      return restoredEl;
-    }
-    return origGetById(id);
-  };
-
-  // Ne supprime les outils admin QUE si le profil est chargé ET que le rôle n'est ni admin ni proprietaire
-  const origFetch = window.fetch;
-  window.fetch = async function (...args) {
-    const res = await origFetch.apply(this, args);
-    if (typeof args[0] === "string" && args[0].includes("/api/profile")) {
-      res.clone().json().then((data) => {
-        userRole = data?.user?.role || "joueur";
-        if (userRole !== "admin" && userRole !== "proprietaire") {
-          document.querySelectorAll('[id*="admin"], [id*="ban"]').forEach((el) => el.remove());
-        }
-      }).catch(() => {});
-    }
-    return res;
-  };
-})();
 
 
 
