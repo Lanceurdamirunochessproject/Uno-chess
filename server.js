@@ -341,7 +341,7 @@ app.get("/api/academy/problem", requireLogin, (req, res) => {
     const puzzle = getAcademyProblem(mode, number);
 
     if (!puzzle) {
-      return res.status(404).json({
+    return res.json({ users: [] });
         error: "Aucun problème disponible."
       });
     }
