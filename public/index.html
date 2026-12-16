@@ -12220,7 +12220,7 @@ async function finalizeSupabaseLogin(accessToken) {
     const data = await apiRequest("/api/auth/supabase", { access_token: accessToken });
     if (data.token) {
       sessionStorage.setItem("unoChessToken", data.token);
-      await sbClient.auth.signOut();
+     await sbClient.auth.signOut({ scope: 'local' });
       await loadProfile();
     }
   } catch (err) {
