@@ -341,7 +341,7 @@ app.get("/api/academy/problem", requireLogin, (req, res) => {
     const puzzle = getAcademyProblem(mode, number);
 
     if (!puzzle) {
-    return res.json({ users: [] });
+      return res.status(404).json({
         error: "Aucun problème disponible."
       });
     }
@@ -384,6 +384,7 @@ app.get("/api/academy/problem", requireLogin, (req, res) => {
     });
   }
 });
+
 
 // =====================================
 // ACADÉMIE — PROBLÈMES INFINIS
