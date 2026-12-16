@@ -12407,18 +12407,16 @@ if (window.location.hash === "#") {
 }
 
 // ==========================================
-// 2. RENDU CONDITIONNEL COMPLET DES PANNEAUX & MODALES
+// RENDU CONDITIONNEL DES PANNEAUX & SÉCURITÉ ADMIN
 // ==========================================
 (function conditionalViewsAndSecurity() {
   const hiddenTemplates = new Map();
-  let isAdminUser = false;
+  let userRole = null;
 
   const targetSelectors = [
     '[id$="-modal"]',
     '[id$="-menu"]',
     '[id$="-screen"]',
-    '[id*="admin"]',
-    '[id*="ban"]',
     '[id*="tournament"]',
     '[id*="club"]',
     '[id*="message"]',
@@ -12439,9 +12437,6 @@ if (window.location.hash === "#") {
   const origGetById = document.getElementById.bind(document);
   document.getElementById = function (id) {
     if (hiddenTemplates.has(id)) {
-      const isPrivileged = id.includes("admin") || id.includes("ban");
-      if (isPrivileged && !isAdminUser) return null;
-
       const { html, placeholder } = hiddenTemplates.get(id);
       const wrapper = document.createElement("div");
       wrapper.innerHTML = html;
@@ -12464,20 +12459,14 @@ if (window.location.hash === "#") {
     return origGetById(id);
   };
 
+  // Ne supprime les outils admin QUE si le profil est chargé ET que le rôle n'est ni admin ni proprietaire
   const origFetch = window.fetch;
   window.fetch = async function (...args) {
     const res = await origFetch.apply(this, args);
     if (typeof args[0] === "string" && args[0].includes("/api/profile")) {
       res.clone().json().then((data) => {
-        const role = data?.user?.role || "joueur";
-        isAdminUser = (role === "admin" || role === "proprietaire");
-        if (!isAdminUser) {
-          for (const [id, entry] of hiddenTemplates.entries()) {
-            if (id.includes("admin") || id.includes("ban")) {
-              entry.placeholder.remove();
-              hiddenTemplates.delete(id);
-            }
-          }
+        userRole = data?.user?.role || "joueur";
+        if (userRole !== "admin" && userRole !== "proprietaire") {
           document.querySelectorAll('[id*="admin"], [id*="ban"]').forEach((el) => el.remove());
         }
       }).catch(() => {});
@@ -12485,6 +12474,7 @@ if (window.location.hash === "#") {
     return res;
   };
 })();
+
 
 
 </script>
