@@ -12395,6 +12395,97 @@ async function verifySupabaseOtp() {
     return res;
   };
 })();
+  // ==========================================
+// 1. SUPPRESSION DE L'ANCRE "#" DANS L'URL
+// ==========================================
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href="#"]');
+  if (link) e.preventDefault();
+});
+if (window.location.hash === "#") {
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
+// ==========================================
+// 2. RENDU CONDITIONNEL COMPLET DES PANNEAUX & MODALES
+// ==========================================
+(function conditionalViewsAndSecurity() {
+  const hiddenTemplates = new Map();
+  let isAdminUser = false;
+
+  const targetSelectors = [
+    '[id$="-modal"]',
+    '[id$="-menu"]',
+    '[id$="-screen"]',
+    '[id*="admin"]',
+    '[id*="ban"]',
+    '[id*="tournament"]',
+    '[id*="club"]',
+    '[id*="message"]',
+    '[id*="forgot"]'
+  ].join(", ");
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(targetSelectors).forEach((el) => {
+      if (!el.id) return;
+      if (getComputedStyle(el).display === "none") {
+        const placeholder = document.createComment("lazy-view:" + el.id);
+        hiddenTemplates.set(el.id, { html: el.outerHTML, placeholder });
+        el.replaceWith(placeholder);
+      }
+    });
+  });
+
+  const origGetById = document.getElementById.bind(document);
+  document.getElementById = function (id) {
+    if (hiddenTemplates.has(id)) {
+      const isPrivileged = id.includes("admin") || id.includes("ban");
+      if (isPrivileged && !isAdminUser) return null;
+
+      const { html, placeholder } = hiddenTemplates.get(id);
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = html;
+      const restoredEl = wrapper.firstElementChild;
+      placeholder.replaceWith(restoredEl);
+      hiddenTemplates.delete(id);
+
+      const watcher = new MutationObserver(() => {
+        if (restoredEl.style.display === "none") {
+          watcher.disconnect();
+          const newPlaceholder = document.createComment("lazy-view:" + id);
+          hiddenTemplates.set(id, { html: restoredEl.outerHTML, placeholder: newPlaceholder });
+          restoredEl.replaceWith(newPlaceholder);
+        }
+      });
+      watcher.observe(restoredEl, { attributes: true, attributeFilter: ["style"] });
+
+      return restoredEl;
+    }
+    return origGetById(id);
+  };
+
+  const origFetch = window.fetch;
+  window.fetch = async function (...args) {
+    const res = await origFetch.apply(this, args);
+    if (typeof args[0] === "string" && args[0].includes("/api/profile")) {
+      res.clone().json().then((data) => {
+        const role = data?.user?.role || "joueur";
+        isAdminUser = (role === "admin" || role === "proprietaire");
+        if (!isAdminUser) {
+          for (const [id, entry] of hiddenTemplates.entries()) {
+            if (id.includes("admin") || id.includes("ban")) {
+              entry.placeholder.remove();
+              hiddenTemplates.delete(id);
+            }
+          }
+          document.querySelectorAll('[id*="admin"], [id*="ban"]').forEach((el) => el.remove());
+        }
+      }).catch(() => {});
+    }
+    return res;
+  };
+})();
+
 
 </script>
 </body>
