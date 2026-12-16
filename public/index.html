@@ -12025,7 +12025,7 @@ if (typeof renderTournamentsUI === "function") {
     _origRenderTournaments();
   };
 }
-window.openForgotPasswordModal = function() {
+window.openForgotPasswordModal = function(isRecoveryMode = false) {
   const oldModal = document.getElementById("forgot-password-modal");
   if (oldModal) oldModal.remove();
 
@@ -12040,27 +12040,16 @@ window.openForgotPasswordModal = function() {
         <button type="button" onclick="closeForgotPasswordModal()" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
       </div>
 
-      <div id="fp-step-confirm">
-        <p style="font-size:15px; color:#f8fafc; margin-bottom:18px; line-height:1.5;">
-          Veux-tu envoyer une demande de réinitialisation de mot de passe ?
-        </p>
-        <div style="display:flex; gap:10px;">
-          <button type="button" onclick="closeForgotPasswordModal()" style="flex:1; padding:11px; border-radius:8px; background:#334155; color:white; font-weight:700; cursor:pointer;">Annuler</button>
-          <button type="button" onclick="confirmStartPasswordReset()" style="flex:1; padding:11px; border-radius:8px; background:#facc15; color:#111827; font-weight:800; cursor:pointer;">Oui, continuer</button>
-        </div>
+      <div id="fp-step-1" style="display:${isRecoveryMode ? 'none' : 'block'};">
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Entre ton adresse e-mail pour recevoir un lien de réinitialisation Supabase :</p>
+        <input id="fp-identifier" type="email" placeholder="Adresse e-mail" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:12px;">
+        <button type="button" onclick="requestPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#facc15; color:#111827; font-weight:800; cursor:pointer;">Envoyer le lien par e-mail</button>
       </div>
 
-      <div id="fp-step-1" style="display:none;">
-        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Entre ton pseudo ou ton adresse e-mail pour recevoir un code à 6 chiffres :</p>
-        <input id="fp-identifier" type="text" placeholder="Pseudo ou e-mail" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:12px;">
-        <button type="button" onclick="requestPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#facc15; color:#111827; font-weight:800; cursor:pointer;">Envoyer le code</button>
-      </div>
-
-      <div id="fp-step-2" style="display:none;">
-        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Entre le code reçu par e-mail et ton nouveau mot de passe :</p>
-        <input id="fp-code" type="text" placeholder="Code à 6 chiffres" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:10px;">
+      <div id="fp-step-2" style="display:${isRecoveryMode ? 'block' : 'none'};">
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Choisis ton nouveau mot de passe :</p>
         <input id="fp-new-password" type="password" placeholder="Nouveau mot de passe (min. 6 car.)" style="width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white; margin-bottom:12px;">
-        <button type="button" onclick="confirmPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#22c55e; color:#111827; font-weight:800; cursor:pointer;">Valider le nouveau mot de passe</button>
+        <button type="button" onclick="confirmPasswordReset()" style="width:100%; padding:11px; border-radius:8px; background:#22c55e; color:#111827; font-weight:800; cursor:pointer;">Enregistrer le nouveau mot de passe</button>
       </div>
 
       <div id="fp-status" style="margin-top:12px; font-size:13px; color:#facc15;"></div>
@@ -12074,10 +12063,51 @@ window.closeForgotPasswordModal = function() {
   if (modal) modal.remove();
 };
 
-window.confirmStartPasswordReset = function() {
-  document.getElementById("fp-step-confirm").style.display = "none";
-  document.getElementById("fp-step-1").style.display = "block";
+window.requestPasswordReset = async function() {
+  const email = document.getElementById("fp-identifier").value.trim();
+  const status = document.getElementById("fp-status");
+  if (!email) {
+    status.textContent = "Entre ton adresse e-mail.";
+    return;
+  }
+  status.style.color = "#facc15";
+  status.textContent = "Envoi via Supabase...";
+  const { error } = await sbClient.auth.resetPasswordForEmail(email, {
+    redirectTo: SITE_URL
+  });
+  if (error) {
+    status.style.color = "#f87171";
+    status.textContent = error.message;
+  } else {
+    status.style.color = "#4ade80";
+    status.textContent = "E-mail envoyé ! Clique sur le lien reçu dans ta boîte mail.";
+  }
 };
+
+window.confirmPasswordReset = async function() {
+  const newPassword = document.getElementById("fp-new-password").value;
+  const status = document.getElementById("fp-status");
+  if (newPassword.length < 6) {
+    status.style.color = "#f87171";
+    status.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+    return;
+  }
+  status.style.color = "#facc15";
+  status.textContent = "Mise à jour...";
+  const { error } = await sbClient.auth.updateUser({ password: newPassword });
+  if (error) {
+    status.style.color = "#f87171";
+    status.textContent = error.message;
+  } else {
+    status.style.color = "#4ade80";
+    status.textContent = "Mot de passe modifié ! Connexion en cours...";
+    setTimeout(() => {
+      closeForgotPasswordModal();
+      location.reload();
+    }, 1500);
+  }
+};
+
 
 window.requestPasswordReset = async function() {
   const identifier = document.getElementById("fp-identifier").value.trim();
@@ -12251,10 +12281,15 @@ const sbClient = window.supabase.createClient(SB_URL, SB_KEY);
 let currentOtpChannel = "email";
 
 sbClient.auth.onAuthStateChange(async (event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    openForgotPasswordModal(true);
+    return;
+  }
   if (event === "SIGNED_IN" && session?.access_token && !sessionStorage.getItem("unoChessToken")) {
     await finalizeSupabaseLogin(session.access_token);
   }
 });
+
 
 async function finalizeSupabaseLogin(accessToken) {
   try {
