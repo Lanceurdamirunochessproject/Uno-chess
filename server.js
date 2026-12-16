@@ -85,7 +85,7 @@ async function createAuthTokenForUser(userId) {
 const app = express();
 const server = http.createServer(app);
 
-const FRONTEND_URL = "https://unochess-683r.vercel.app";
+const FRONTEND_URL = "https://u-n-o-chess.vercel.app";
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "5mb" }));
 
