@@ -12108,15 +12108,6 @@ window.confirmPasswordReset = async function() {
   }
 };
 
-sbClient.auth.onAuthStateChange(async (event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    openForgotPasswordModal(true);
-    return;
-  }
-  if (event === "SIGNED_IN" && session?.access_token && !sessionStorage.getItem("unoChessToken")) {
-    await finalizeSupabaseLogin(session.access_token);
-  }
-});
 
 
 </script>
@@ -12201,6 +12192,8 @@ sbClient.auth.onAuthStateChange(async (event, session) => {
     await finalizeSupabaseLogin(session.access_token);
   }
 });
+
+
 
 
 async function finalizeSupabaseLogin(accessToken) {
