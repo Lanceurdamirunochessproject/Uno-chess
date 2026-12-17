@@ -10841,7 +10841,7 @@ function closeChallengeModal() {
 }
 
 // 1. Mémorise le défi dès l'ouverture du lien (même avant de se connecter)
-})();(function saveChallengeFromUrl() {
+(function saveChallengeFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("challenge");
   const bet = params.get("kilo") || "0";
@@ -10856,6 +10856,7 @@ function closeChallengeModal() {
     }, 300);
   }
 })();
+
  
 // 2. Déclenche la téléportation vers la partie dès que onlineSocket est connecté
 function checkAndJoinPendingChallenge() {
