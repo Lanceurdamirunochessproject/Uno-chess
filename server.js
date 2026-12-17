@@ -1456,6 +1456,8 @@ app.post("/api/login", async (req, res) => {
 // =====================================
 // CONNEXION EN INVITÉ
 // =====================================
+const guestTokens = new Map();
+
 app.post("/api/guest", (req, res) => {
   try {
     // Nettoyer les invités expirés
