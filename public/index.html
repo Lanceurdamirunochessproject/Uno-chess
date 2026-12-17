@@ -10841,7 +10841,7 @@ function closeChallengeModal() {
 }
 
 // 1. Mémorise le défi dès l'ouverture du lien (même avant de se connecter)
-(function saveChallengeFromUrl() {
+})();(function saveChallengeFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("challenge");
   const bet = params.get("kilo") || "0";
@@ -10849,9 +10849,14 @@ function closeChallengeModal() {
     sessionStorage.setItem("pendingChallengeCode", code);
     sessionStorage.setItem("pendingChallengeBet", bet);
     window.history.replaceState({}, document.title, "/");
+    setTimeout(() => {
+      if (typeof accountStatus === "function" && !currentUser) {
+        accountStatus("⚔ Tu as reçu un défi ! Connecte-toi ou clique sur « JOUER EN INVITÉ » pour lancer la partie.");
+      }
+    }, 300);
   }
 })();
-
+ 
 // 2. Déclenche la téléportation vers la partie dès que onlineSocket est connecté
 function checkAndJoinPendingChallenge() {
   const pendingCode = sessionStorage.getItem("pendingChallengeCode");
