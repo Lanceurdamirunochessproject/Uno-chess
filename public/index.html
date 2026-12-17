@@ -6607,6 +6607,7 @@ if (profileDescription) {
 }
  }catch(error){
   console.error("ERREUR PROFIL :",error);
+   sessionStorage.removeItem("unoChessToken");
   currentUser=null;
   return false;
  }
