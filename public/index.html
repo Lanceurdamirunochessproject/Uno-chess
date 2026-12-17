@@ -6559,8 +6559,12 @@ function closeMyProfile(){
 }
 
 async function loadProfile(){
- try{
-  const data=await apiRequest("/api/me");
+  if (!sessionStorage.getItem("unoChessToken")) {
+    currentUser = null;
+    return false;
+  }
+  try{
+    const data=await apiRequest("/api/me");
 
   currentUser=data.user || data;
  const accountPanel = document.getElementById("account-panel");
