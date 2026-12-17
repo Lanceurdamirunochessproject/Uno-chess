@@ -6305,6 +6305,7 @@ function startBotMatchFromPanel() {
   if (chatBox) chatBox.style.display = "none";
 updateGameActionButtons(false);
   startGame();
+ startChessClocks("🤖 Bot " + levels[selectedLevel].name);
 
   const oppBar = document.getElementById("opponent-clock-bar");
   const plyBar = document.getElementById("player-clock-bar");
@@ -6353,36 +6354,40 @@ function startChessClocks(opponentName) {
   if (clockInterval) clearInterval(clockInterval);
   const oppBar = document.getElementById("opponent-clock-bar");
   const plyBar = document.getElementById("player-clock-bar");
+  const oppTimeEl = document.getElementById("opponent-clock-time");
+  const plyTimeEl = document.getElementById("player-clock-time");
 
   if (!selectedTimeSeconds || selectedTimeSeconds <= 0) {
-    if (oppBar) oppBar.style.display = "none";
-    if (plyBar) plyBar.style.display = "none";
+    if (oppTimeEl) oppTimeEl.textContent = "♾";
+    if (plyTimeEl) plyTimeEl.textContent = "♾";
     return;
   }
 
   whiteTimeLeft = selectedTimeSeconds;
   blackTimeLeft = selectedTimeSeconds;
 
-  document.getElementById("opponent-clock-name").textContent = opponentName || "Adversaire";
-  document.getElementById("player-clock-name").textContent = currentUser?.username || "Toi";
-  document.getElementById("opponent-clock").textContent = formatClock(blackTimeLeft);
-  document.getElementById("player-clock").textContent = formatClock(whiteTimeLeft);
+  const oppNameEl = document.getElementById("opponent-clock-name");
+  const plyNameEl = document.getElementById("player-clock-name");
+  if (oppNameEl && opponentName) oppNameEl.textContent = opponentName;
+  if (plyNameEl) plyNameEl.textContent = currentUser?.username || "Toi";
 
-  oppBar.style.display = "flex";
-  plyBar.style.display = "flex";
+  if (oppTimeEl) oppTimeEl.textContent = formatClock(blackTimeLeft);
+  if (plyTimeEl) plyTimeEl.textContent = formatClock(whiteTimeLeft);
+  if (oppBar) oppBar.style.display = "flex";
+  if (plyBar) plyBar.style.display = "flex";
 
   clockInterval = setInterval(() => {
     if (finished || (typeof isOnlineGame !== "undefined" && isOnlineGame)) return;
     if (game.turn() === "w") {
       whiteTimeLeft--;
-      document.getElementById("player-clock").textContent = formatClock(whiteTimeLeft);
+      if (plyTimeEl) plyTimeEl.textContent = formatClock(whiteTimeLeft);
       if (whiteTimeLeft <= 0) {
         clearInterval(clockInterval);
         endGame("⏱ Temps écoulé ! Le bot gagne au temps.");
       }
     } else {
       blackTimeLeft--;
-      document.getElementById("opponent-clock").textContent = formatClock(blackTimeLeft);
+      if (oppTimeEl) oppTimeEl.textContent = formatClock(blackTimeLeft);
       if (blackTimeLeft <= 0) {
         clearInterval(clockInterval);
         endGame("⏱ Temps écoulé ! Tu gagnes au temps !");
