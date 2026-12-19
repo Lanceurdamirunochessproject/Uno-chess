@@ -5601,10 +5601,7 @@ if(currentAcademyPath === "infinite"){
       // Les 20 problèmes sont terminés : générer une variante
   const puzzle = await apiRequest("/api/academy/problem?mode=" + mode + "&number=" + number);
 
-      if(!response.ok){
-        throw new Error(puzzle.error || "Génération impossible.");
-      }
-
+     
       if(!puzzle.fen || !Array.isArray(puzzle.hand) ||
          !Array.isArray(puzzle.solutions) || puzzle.solutions.length === 0){
         throw new Error("Problème généré incomplet.");
@@ -5739,9 +5736,7 @@ async function loadAcademyProblem(path, number){
 console.log("SOLUTIONS REÇUES :", puzzle.solutions);
 console.log("MAIN REÇUE :", puzzle.hand);
 console.log("INDEX SÉLECTIONNÉ :", selectedAcademyCardIndex);
-    if(!response.ok){
-      throw new Error(puzzle.error || "Erreur de chargement");
-    }
+   
 
     if(!puzzle.fen || !Array.isArray(puzzle.hand)){
       throw new Error("Problème reçu incomplet.");
