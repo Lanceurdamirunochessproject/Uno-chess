@@ -10,6 +10,7 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#facc15">
 <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="/logo.png">
 <script>
@@ -1554,7 +1555,8 @@ body[data-interface-theme="chess"] #reportBtn:hover {
   }
 </style>
 <style id="unochess-editorial-theme">
-  @import url('https://googleapis.com');
+@import url('https://googleapis.com');
+
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
@@ -5597,12 +5599,7 @@ if(currentAcademyPath === "infinite"){
 
 
       // Les 20 problèmes sont terminés : générer une variante
-     const response = await fetch(
-  API_BASE + "/api/academy/infinite?number=" + infiniteAcademyNumber,
-  { credentials: "include" }
-);
-
-      const puzzle = await response.json();
+  const puzzle = await apiRequest("/api/academy/problem?mode=" + mode + "&number=" + number);
 
       if(!response.ok){
         throw new Error(puzzle.error || "Génération impossible.");
@@ -5734,12 +5731,8 @@ async function loadAcademyProblem(path, number){
 
   try{
 
-    const response = await fetch(
-     API_BASE + "/api/academy/problem?mode=" + mode + "&number=" + number,
-      { credentials: "include" }
-    );
+   const puzzle = await apiRequest("/api/academy/infinite?number=" + infiniteAcademyNumber);
 
-    const puzzle = await response.json();
    if(path === "problem-classical" || path === "problem-fatality"){
   currentAcademyPath = "infinite";
 }
