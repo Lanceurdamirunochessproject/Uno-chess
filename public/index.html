@@ -3206,7 +3206,41 @@ padding:10px;
       </span>
     </div>
 
-  <aside class="game-side">
+    <aside class="game-side">
+    <div id="bot-selector-panel" style="display:none;background:#1f2937;padding:14px;border-radius:12px;border:1px solid #374151;margin-bottom:12px;width:100%;">
+      <h3 style="color:#facc15;margin-top:0;">⚡ CHOISIS TON BOT</h3>
+      <div id="levels" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;">
+        <button class="level easy" onclick="selectLevel('easy')"> 🟢 FACILE<small>300 KILO</small> </button>
+        <button class="level medium selected" onclick="selectLevel('medium')"> 🟡 MOYEN<small>1 200 KILO</small> </button>
+        <button class="level hard" onclick="selectLevel('hard')"> 🔴 DIFFICILE<small>2 100 KILO</small> </button>
+        <button class="level savage" onclick="selectLevel('savage')"> 🟣 EXTRÊME<small>3 000 KILO</small> </button>
+      </div>
+      <p id="level-info" style="color:#93c5fd;font-size:13px;font-weight:bold;">Niveau choisi : MOYEN — 1 200 KILO</p>
+
+      <div id="game-modes" style="display:flex;gap:8px;justify-content:center;margin:10px 0;">
+        <button class="mode-button selected" data-mode="classical" style="flex:1;padding:10px 6px;font-size:13px;">
+          ♟️ CLASSICAL
+        </button>
+        <button class="mode-button" data-mode="fatality" style="flex:1;padding:10px 6px;font-size:13px;">
+          ☠️ FATALITY
+        </button>
+      </div>
+
+      <button id="start" onclick="startBotMatchFromPanel()" style="
+        width:100%;
+        padding:14px;
+        background:#81b64c;
+        color:white;
+        font-size:16px;
+        font-weight:bold;
+        border-radius:10px;
+        box-shadow:0 4px 0 #457524;
+        margin-top:6px;
+      ">
+        ▶ COMMENCER LA PARTIE
+      </button>
+    </div>
+
     <div id="game-chat">
       <h3>💬 CHAT DE LA PARTIE</h3>
       <div id="chat-messages">
@@ -3217,6 +3251,7 @@ padding:10px;
         <button onclick="sendGameChatMessage()">ENVOYER</button>
       </div>
     </div>
+
     <div id="game-action-buttons" style="display:flex;gap:8px;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid #3c3a37;">
       <button id="btn-offer-draw" onclick="offerDrawAction()" style="
         flex:1;padding:10px 6px;background:#374151;color:#e5e7eb;font-size:13px;
@@ -3236,18 +3271,18 @@ padding:10px;
   <main id="board-area">
     <h2>Échiquier</h2>
 
-  <div id="opponent-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-bottom:6px; border:1px solid #3c3a37;">
-  <div style="display:flex; align-items:center; gap:10px;">
-    <img id="opponent-clock-avatar" src="" style="width:32px; height:32px; border-radius:6px; background:#374151; object-fit:cover;">
-    <strong id="opponent-clock-name" style="color:white; font-size:14px;">Adversaire</strong>
-    <span id="opponent-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
-  </div>
-  <div id="opponent-clock-time" style="background:#1b1917; color:#e5e5e5; font-family:monospace; font-size:18px; font-weight:bold; padding:4px 10px; border-radius:6px;">
-    10:00
-  </div>
-</div>
+    <div id="opponent-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-bottom:6px; border:1px solid #3c3a37;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img id="opponent-clock-avatar" src="" style="width:32px; height:32px; border-radius:6px; background:#374151; object-fit:cover;">
+        <strong id="opponent-clock-name" style="color:white; font-size:14px;">Adversaire</strong>
+        <span id="opponent-clock-kilo" style="color:#9ca3af; font-size:12px;">(1000 KILO)</span>
+      </div>
+      <div id="opponent-clock-time" style="background:#1b1917; color:#e5e5e5; font-family:monospace; font-size:18px; font-weight:bold; padding:4px 10px; border-radius:6px;">
+        10:00
+      </div>
+    </div>
 
-<div id="board"></div>
+    <div id="board"></div>
 
     <div id="player-clock-bar" style="display:flex; justify-content:space-between; align-items:center; width:100%; background:#262421; padding:8px 12px; border-radius:8px; margin-top:6px; border:1px solid #3c3a37;">
       <div style="display:flex; align-items:center; gap:10px;">
@@ -3261,40 +3296,6 @@ padding:10px;
     </div>
   </main>
 
-
- <aside id="bot-selector-panel" class="game-side" style="display:none;background:#1f2937;padding:14px;border-radius:12px;border:1px solid #374151;margin-bottom:10px;">
-  <h3 style="color:#facc15;margin-top:0;">⚡ CHOISIS TON BOT</h3>
-  <div id="levels" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;">
-    <button class="level easy" onclick="selectLevel('easy')"> 🟢 FACILE<small>300 KILO</small> </button>
-    <button class="level medium selected" onclick="selectLevel('medium')"> 🟡 MOYEN<small>1 200 KILO</small> </button>
-    <button class="level hard" onclick="selectLevel('hard')"> 🔴 DIFFICILE<small>2 100 KILO</small> </button>
-    <button class="level savage" onclick="selectLevel('savage')"> 🟣 EXTRÊME<small>3 000 KILO</small> </button>
-  </div>
-  <p id="level-info" style="color:#93c5fd;font-size:13px;font-weight:bold;">Niveau choisi : MOYEN — 1 200 KILO</p>
-
-    <div id="game-modes" style="display:flex;gap:8px;justify-content:center;margin:10px 0;">
-      <button class="mode-button selected" data-mode="classical" style="flex:1;padding:10px 6px;font-size:13px;">
-        ♟️ CLASSICAL
-      </button>
-      <button class="mode-button" data-mode="fatality" style="flex:1;padding:10px 6px;font-size:13px;">
-        ☠️ FATALITY
-      </button>
-    </div>
-
-    <button id="start" onclick="startBotMatchFromPanel()" style="
-      width:100%;
-      padding:14px;
-      background:#81b64c;
-      color:white;
-      font-size:16px;
-      font-weight:bold;
-      border-radius:10px;
-      box-shadow:0 4px 0 #457524;
-      margin-top:6px;
-    ">
-      ▶ COMMENCER LA PARTIE
-    </button>
-  </aside>
 
   <aside class="game-side">
     <h2>PIOCHE</h2>
