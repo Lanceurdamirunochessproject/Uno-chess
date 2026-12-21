@@ -9705,30 +9705,32 @@ onlineSocket.on("game-chat-message", data => {
   box.appendChild(message);
   box.scrollTop = box.scrollHeight;
 });
- onlineSocket.on("online-state",data=>{
+onlineSocket.on("online-state",data=>{
   if(!isOnlineGame)return;
   onlineMode = data.mode || onlineMode;
-    const previousLength = moveHistory.length;
+  const previousLength = moveHistory.length;
    
-if(Array.isArray(data.history)){
-  const mySide = data.color === "white" ? "w" : "b";
+  if(Array.isArray(data.history)){
+    const mySide = data.color === "white" ? "w" : "b";
 
-  moveHistory = data.history.map((move, index) => ({
-    ...move,
-    side: move.side === mySide ? "Toi" : "Adversaire",
-    number: Math.floor(index / 2) + 1
-  }));
+    moveHistory = data.history.map((move, index) => ({
+      ...move,
+      side: move.side === mySide ? "Toi" : "Adversaire",
+      number: Math.floor(index / 2) + 1
+    }));
 
-  reportIndex = Math.max(0, moveHistory.length - 1);
-}
+    reportIndex = Math.max(0, moveHistory.length - 1);
+
     if(moveHistory.length > previousLength){
-    const lastMove = moveHistory[moveHistory.length - 1];
-    SoundFX.playPiece(Boolean(lastMove.captured), (lastMove.san || "").includes("+") || (lastMove.san || "").includes("#"));
-   }
+      const lastMove = moveHistory[moveHistory.length - 1];
+      SoundFX.playPiece(Boolean(lastMove.captured), (lastMove.san || "").includes("+") || (lastMove.san || "").includes("#"));
+    }
   }
+
   if(data.fen){
    game.load(data.fen);
   }
+
 
   hand=data.hand || [];
   discard=data.discard || null;
