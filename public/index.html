@@ -3444,12 +3444,116 @@ const reportBox = document.getElementById("report");
 const reportBtn = document.getElementById("reportBtn");
 
 const colors = {
- rouge:"#ef4444",
- jaune:"#eab308",
- vert:"#16a34a",
- bleu:"#2563eb",
- joker:"#7c3aed"
+  rouge:"#ef4444",
+  jaune:"#eab308",
+  vert:"#16a34a",
+  bleu:"#2563eb",
+  joker:"#7c3aed"
 };
+
+/* =====================================
+   EFFETS SONORES SATISFAISANTS (WEB AUDIO API)
+   ===================================== */
+const SoundFX = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  },
+  // Son sec et fluide de carte qu'on sélectionne ou pose
+  playCard() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    const bufferSize = this.ctx.sampleRate * 0.07;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(3200, now + 0.06);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+  },
+  // Son boisé et profond d'une pièce d'échecs posée sur l'échiquier
+  playPiece(isCapture = false, isCheck = false) {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = isCapture ? "triangle" : "sine";
+    const startFreq = isCapture ? 260 : 190;
+    const endFreq = isCapture ? 55 : 48;
+
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.09);
+
+    gain.gain.setValueAtTime(isCapture ? 0.55 : 0.4, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+
+    if (isCheck) {
+      const checkOsc = this.ctx.createOscillator();
+      const checkGain = this.ctx.createGain();
+      checkOsc.type = "sine";
+      checkOsc.frequency.setValueAtTime(880, now + 0.03);
+      checkOsc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.18);
+      checkGain.gain.setValueAtTime(0.25, now + 0.03);
+      checkGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      checkOsc.connect(checkGain);
+      checkGain.connect(this.ctx.destination);
+      checkOsc.start(now + 0.03);
+      checkOsc.stop(now + 0.22);
+    }
+  },
+  // Son de pioche de carte
+  playDraw() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+};
+
+const colorNames = ["rouge","jaune","vert","bleu"];
+
 
 const colorNames = ["rouge","jaune","vert","bleu"];
 
@@ -4309,6 +4413,7 @@ function playHumanMove(from,to){
   status.textContent="Erreur : déplacement impossible.";
   return;
  }
+   SoundFX.playPiece(Boolean(move.captured), move.san.includes("+") || move.san.includes("#"));
 
  hand.splice(chosenCard,1);
 
@@ -5018,6 +5123,7 @@ const move=game.move({
   status.textContent="Erreur : coup du bot impossible.";
   return;
  }
+   SoundFX.playPiece(Boolean(move.captured), move.san.includes("+") || move.san.includes("#"));
 
  botHand.splice(chosen.index,1);
 
@@ -9604,6 +9710,8 @@ onlineSocket.on("game-chat-message", data => {
  onlineSocket.on("online-state",data=>{
   if(!isOnlineGame)return;
   onlineMode = data.mode || onlineMode;
+    const previousLength = moveHistory.length;
+   
 if(Array.isArray(data.history)){
   const mySide = data.color === "white" ? "w" : "b";
 
@@ -9615,6 +9723,11 @@ if(Array.isArray(data.history)){
 
   reportIndex = Math.max(0, moveHistory.length - 1);
 }
+    if(moveHistory.length > previousLength){
+    const lastMove = moveHistory[moveHistory.length - 1];
+    SoundFX.playPiece(Boolean(lastMove.captured), (lastMove.san || "").includes("+") || (lastMove.san || "").includes("#"));
+   }
+  }
   if(data.fen){
    game.load(data.fen);
   }
@@ -9875,7 +9988,8 @@ window.chooseCard=function(index){
   chosenCard=index;
   selectedSquare=null;
   possible=[];
-
+   
+  SoundFX.playCard();
   renderCards();
   drawBoard();
 
@@ -9902,7 +10016,7 @@ if(checkWinner())return;
  chosenCard=index;
  selectedSquare=null;
  possible=[];
-
+SoundFX.playCard();
  renderCards();
  drawBoard();
 
@@ -10037,7 +10151,7 @@ window.drawForHuman=function(){
  chosenCard=null;
  selectedSquare=null;
  possible=[];
-
+SoundFX.playCard();
  renderCards();
  drawBoard();
 
