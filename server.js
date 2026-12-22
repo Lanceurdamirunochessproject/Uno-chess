@@ -3547,45 +3547,52 @@ app.post("/api/social-report", requireLogin, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi du signalement." });
   }
 });
-// Récupérer tous les signalements (réservé admin et proprietaire)
-app.get("/api/admin/reports", async (req, res) => {
+// 4. Lire tous les signalements (réservé admin et propriétaire)
+app.get("/api/admin/reports", requireLogin, requireAdmin, async (req, res) => {
   try {
-    // Récupère l'utilisateur connecté (utilisez la même fonction que vos autres routes protégées dans server.js)
-    const user = req.user || (typeof getAuthUser === "function" ? await getAuthUser(req) : null);
-    const role = (user?.role || "").toLowerCase();
-    const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || user?.isAdmin === true;
+    await reportsReady;
+    await pool.query(`ALTER TABLE social_reports ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'pending'`);
 
-    if (!isStaff) {
-      return res.status(403).json({ error: "Accès réservé aux admins et au propriétaire." });
-    }
+    const result = await pool.query(`
+      SELECT 
+        r.id,
+        r.reporter_id,
+        COALESCE(u.username, 'Joueur') AS reporter_name,
+        r.target_type,
+        r.target_name,
+        r.reason,
+        r.details,
+        COALESCE(r.status, 'pending') AS status,
+        r.created_at
+      FROM social_reports r
+      LEFT JOIN users u ON u.id = r.reporter_id
+      ORDER BY r.created_at DESC
+      LIMIT 100
+    `);
 
-    const { rows } = await pool.query(
-      `SELECT * FROM reports ORDER BY created_at DESC LIMIT 100`
-    );
-    res.json({ reports: rows });
+    res.json({ reports: result.rows });
   } catch (err) {
-    console.error("Erreur GET /api/admin/reports :", err);
+    console.error("Erreur GET /api/admin/reports:", err);
     res.status(500).json({ error: "Impossible de charger les signalements." });
   }
 });
 
-// Marquer un signalement comme traité
-app.post("/api/admin/resolve-report", async (req, res) => {
+// 5. Marquer un signalement comme traité
+app.post("/api/admin/resolve-report", requireLogin, requireAdmin, async (req, res) => {
   try {
-    const user = req.user || (typeof getAuthUser === "function" ? await getAuthUser(req) : null);
-    const role = (user?.role || "").toLowerCase();
-    const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || user?.isAdmin === true;
+    await reportsReady;
+    await pool.query(`ALTER TABLE social_reports ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'pending'`);
 
-    if (!isStaff) {
-      return res.status(403).json({ error: "Accès réservé aux admins et au propriétaire." });
+    const reportId = Number(req.body.reportId);
+    if (!Number.isInteger(reportId) || reportId <= 0) {
+      return res.status(400).json({ error: "Signalement invalide." });
     }
 
-    const { reportId } = req.body;
-    await pool.query(`UPDATE reports SET status = 'resolved' WHERE id = $1`, [reportId]);
-    res.json({ ok: true });
+    await pool.query(`UPDATE social_reports SET status = 'resolved' WHERE id = $1`, [reportId]);
+    res.json({ success: true });
   } catch (err) {
-    console.error("Erreur POST /api/admin/resolve-report :", err);
-    res.status(500).json({ error: "Impossible de mettre à jour le signalement." });
+    console.error("Erreur POST /api/admin/resolve-report:", err);
+    res.status(500).json({ error: "Impossible de traiter le signalement." });
   }
 });
 
