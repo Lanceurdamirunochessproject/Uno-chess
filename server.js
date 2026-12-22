@@ -3547,6 +3547,48 @@ app.post("/api/social-report", requireLogin, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi du signalement." });
   }
 });
+// Récupérer tous les signalements (réservé admin et proprietaire)
+app.get("/api/admin/reports", async (req, res) => {
+  try {
+    // Récupère l'utilisateur connecté (utilisez la même fonction que vos autres routes protégées dans server.js)
+    const user = req.user || (typeof getAuthUser === "function" ? await getAuthUser(req) : null);
+    const role = (user?.role || "").toLowerCase();
+    const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || user?.isAdmin === true;
+
+    if (!isStaff) {
+      return res.status(403).json({ error: "Accès réservé aux admins et au propriétaire." });
+    }
+
+    const { rows } = await pool.query(
+      `SELECT * FROM reports ORDER BY created_at DESC LIMIT 100`
+    );
+    res.json({ reports: rows });
+  } catch (err) {
+    console.error("Erreur GET /api/admin/reports :", err);
+    res.status(500).json({ error: "Impossible de charger les signalements." });
+  }
+});
+
+// Marquer un signalement comme traité
+app.post("/api/admin/resolve-report", async (req, res) => {
+  try {
+    const user = req.user || (typeof getAuthUser === "function" ? await getAuthUser(req) : null);
+    const role = (user?.role || "").toLowerCase();
+    const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || user?.isAdmin === true;
+
+    if (!isStaff) {
+      return res.status(403).json({ error: "Accès réservé aux admins et au propriétaire." });
+    }
+
+    const { reportId } = req.body;
+    await pool.query(`UPDATE reports SET status = 'resolved' WHERE id = $1`, [reportId]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Erreur POST /api/admin/resolve-report :", err);
+    res.status(500).json({ error: "Impossible de mettre à jour le signalement." });
+  }
+});
+
 
 io.on("connection", async socket => {
  
