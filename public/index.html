@@ -7040,11 +7040,17 @@ function openNotifications() {
   const subBody = makeEl("div");
   container.append(tabsBar, subBody);
 
+   const role = (currentUser?.role || "").toLowerCase();
+  const isStaff = role === "admin" || role === "owner" || role === "proprio" || currentUser?.isAdmin;
+
   const subTabs = [
     { id: "blocked", label: "🚫 Utilisateurs bloqués" },
     { id: "clubs", label: "🛡 Clubs" },
-    { id: "safety", label: "🚨 Sécurité" }
-  ];
+    { id: "safety", label: "🚨 Sécurité" },
+     const role = (currentUser?.role || "").toLowerCase();
+  const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || currentUser?.isAdmin === true;
+
+
 
   function activateSubTab(activeId) {
     Array.from(tabsBar.children).forEach(btn => {
@@ -7054,8 +7060,10 @@ function openNotifications() {
     });
     if (activeId === "blocked") renderBlockedTab(subBody);
     else if (activeId === "clubs") renderReportFormTab(subBody, "club");
+    else if (activeId === "reports") renderAdminReportsTab(subBody);
     else renderReportFormTab(subBody, "player");
   }
+
 
   subTabs.forEach(t => {
     const b = makeEl("button", "padding:10px 14px; border-radius:8px; color:white; font-weight:bold; cursor:pointer; margin:0;", t.label);
@@ -7166,6 +7174,114 @@ function renderReportFormTab(box, type) {
 
   box.append(nameInput, reasonSelect, detailsInput, submitBtn, statusP);
 }
+  async function renderAdminReportsTab(box) {
+  box.replaceChildren();
+  box.appendChild(makeEl("h3", "margin-top:0; color:#facc15;", "📥 Boîte de signalement"));
+  box.appendChild(makeEl("p", "color:#9ca3af; font-size:13px; margin-bottom:14px;", "Examine les signalements envoyés par la communauté (séparés entre Joueurs et Clubs)."));
+
+  // Barre de séparation Joueurs / Clubs
+  const filterBar = makeEl("div", "display:flex; gap:8px; margin-bottom:14px;");
+  const btnPlayers = makeEl("button", "background:#2563eb; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer; margin:0;", "👤 Joueurs");
+  const btnClubs = makeEl("button", "background:#374151; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer; margin:0;", "🛡 Clubs");
+  filterBar.append(btnPlayers, btnClubs);
+  box.appendChild(filterBar);
+
+  const listBox = makeEl("div", "display:flex; flex-direction:column; gap:10px;", "Chargement des signalements...");
+  const detailBox = makeEl("div", "display:none; background:#0f172a; border:1px solid #475569; border-radius:12px; padding:16px; margin-top:16px;");
+  box.append(listBox, detailBox);
+
+  let allReports = [];
+  let currentCategory = "player";
+
+  function showReportDetail(report) {
+    detailBox.style.display = "block";
+    detailBox.replaceChildren();
+
+    const header = makeEl("div", "display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;");
+    const title = makeEl("strong", "color:#facc15; font-size:16px;", (report.target_type === "club" ? "🛡 Club : " : "👤 Joueur : ") + (report.target_name || "Inconnu"));
+    const closeBtn = makeEl("button", "background:#334155; color:white; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; margin:0;", "✕ Fermer");
+    closeBtn.onclick = () => { detailBox.style.display = "none"; };
+    header.append(title, closeBtn);
+
+    const info = makeEl("div", "color:#e2e8f0; font-size:14px; line-height:1.6; margin-bottom:14px;");
+    info.innerHTML = `
+      <div><strong>Signalé par :</strong> ${report.reporter_name || "Joueur"}</div>
+      <div><strong>Date :</strong> ${new Date(report.created_at || Date.now()).toLocaleString("fr-FR")}</div>
+      <div><strong>Motif :</strong> ${report.reason || "Non précisé"}</div>
+      <div style="margin-top:8px;"><strong>Détails :</strong><br><span style="color:#cbd5e1;">${report.details || "Aucune précision fournie."}</span></div>
+    `;
+
+    const actions = makeEl("div", "display:flex; gap:8px; flex-wrap:wrap;");
+    const resolveBtn = makeEl("button", "background:#16a34a; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer; margin:0;", "✅ Marquer comme traité");
+    resolveBtn.onclick = async () => {
+      try {
+        await apiRequest("/api/admin/resolve-report", { reportId: report.id });
+        renderAdminReportsTab(box);
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+    actions.appendChild(resolveBtn);
+
+    detailBox.append(header, info, actions);
+  }
+
+  function renderFiltered() {
+    listBox.replaceChildren();
+    detailBox.style.display = "none";
+    const filtered = allReports.filter(r => (r.target_type || "player") === currentCategory);
+
+    if (!filtered.length) {
+      listBox.appendChild(makeEl("p", "color:#cbd5e1; background:#111827; padding:14px; border-radius:8px;",
+        currentCategory === "player" ? "Aucun signalement de joueur." : "Aucun signalement de club."
+      ));
+      return;
+    }
+
+    filtered.forEach(report => {
+      const card = makeEl("div", "background:#111827; border:1px solid #374151; padding:12px 14px; border-radius:10px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;");
+      card.onclick = () => showReportDetail(report);
+
+      const left = makeEl("div", "");
+      left.innerHTML = `
+        <strong style="color:white; font-size:15px;">${report.target_name || "Cible"}</strong>
+        <span style="color:#9ca3af; font-size:12px; margin-left:8px;">par ${report.reporter_name || "Joueur"}</span>
+        <div style="color:#cbd5e1; font-size:13px; margin-top:4px;">${report.reason || ""}</div>
+      `;
+
+      const badge = makeEl("span",
+        `background:${report.status === "resolved" ? "#16a34a" : "#eab308"}; color:#090d16; font-size:11px; font-weight:bold; padding:4px 8px; border-radius:6px; flex-shrink:0;`,
+        report.status === "resolved" ? "Traité" : "Examiner →"
+      );
+
+      card.append(left, badge);
+      listBox.appendChild(card);
+    });
+  }
+
+  btnPlayers.onclick = () => {
+    currentCategory = "player";
+    btnPlayers.style.background = "#2563eb";
+    btnClubs.style.background = "#374151";
+    renderFiltered();
+  };
+
+  btnClubs.onclick = () => {
+    currentCategory = "club";
+    btnClubs.style.background = "#2563eb";
+    btnPlayers.style.background = "#374151";
+    renderFiltered();
+  };
+
+  try {
+    const data = await apiRequest("/api/admin/reports");
+    allReports = data.reports || [];
+    renderFiltered();
+  } catch (err) {
+    listBox.textContent = "Erreur : " + err.message;
+  }
+}
+
 
 
 function openSettings() {
