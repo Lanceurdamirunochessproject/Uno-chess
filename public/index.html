@@ -7040,16 +7040,13 @@ function openNotifications() {
   const subBody = makeEl("div");
   container.append(tabsBar, subBody);
 
-   const role = (currentUser?.role || "").toLowerCase();
-  const isStaff = role === "admin" || role === "owner" || role === "proprio" || currentUser?.isAdmin;
-
+ const role = (currentUser?.role || "").toLowerCase();
+  const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || currentUser?.isAdmin === true;
   const subTabs = [
     { id: "blocked", label: "🚫 Utilisateurs bloqués" },
     { id: "clubs", label: "🛡 Clubs" },
     { id: "safety", label: "🚨 Sécurité" },
-     const role = (currentUser?.role || "").toLowerCase();
-  const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || currentUser?.isAdmin === true;
-
+     
 
 
   function activateSubTab(activeId) {
