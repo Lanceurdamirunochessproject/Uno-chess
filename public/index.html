@@ -7033,23 +7033,25 @@ function openNotifications() {
   openInbox();
 }
 
- function renderSocialSettingsHub(container) {
+function renderSocialSettingsHub(container) {
   container.replaceChildren();
 
   const tabsBar = makeEl("div", "display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; border-bottom:1px solid #374151; padding-bottom:12px;");
   const subBody = makeEl("div");
   container.append(tabsBar, subBody);
 
- const role = (currentUser?.role || "").toLowerCase();
+  const role = (currentUser?.role || "").toLowerCase();
   const isStaff = role === "admin" || role === "proprietaire" || role === "propriétaire" || currentUser?.isAdmin === true;
+
   const subTabs = [
     { id: "blocked", label: "🚫 Utilisateurs bloqués" },
     { id: "clubs", label: "🛡 Clubs" },
     { id: "safety", label: "🚨 Sécurité" },
-     
-
+    ...(isStaff ? [{ id: "reports", label: "📥 Boîte de signalement" }] : [])
+  ];
 
   function activateSubTab(activeId) {
+
     Array.from(tabsBar.children).forEach(btn => {
       const isAct = btn.dataset.sub === activeId;
       btn.style.background = isAct ? "#2563eb" : "#374151";
