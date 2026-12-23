@@ -2191,6 +2191,49 @@ app.get("/api/clubs/:id/messages", requireLogin, async (req, res) => {
 
 
 // ENVOYER UN MESSAGE DANS UN CLUB
+async function notifyMentionedUsers(text, senderId, contextLabel) {
+  if (!text || typeof text !== "string") return;
+
+  // Repère tous les @PSEUDO (ex: @OWNER_LANCEURDAMIR)
+  const matches = [...text.matchAll(/@([a-zA-Z0-9_-]{2,25})/g)];
+  if (!matches.length) return;
+
+  const uniqueUsernames = [...new Set(matches.map(m => m[1]))];
+
+  try {
+    const senderRes = await pool.query("SELECT username FROM users WHERE id = $1", [senderId]);
+    const senderName = senderRes.rows[0]?.username || "Un joueur";
+
+    for (const targetUsername of uniqueUsernames) {
+      if (targetUsername.toLowerCase() === senderName.toLowerCase()) continue;
+
+      const userRes = await pool.query(
+        "SELECT id, username FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1",
+        [targetUsername]
+      );
+      if (!userRes.rows.length) continue;
+
+      const targetUserId = String(userRes.rows[0].id);
+
+      // Envoie la notification en temps réel via Socket.IO au joueur connecté
+      if (typeof io !== "undefined" && io.sockets) {
+        for (const [, clientSocket] of io.sockets.sockets) {
+          const sockUserId = String(clientSocket.userId || clientSocket.user?.id || "");
+          if (sockUserId === targetUserId) {
+            clientSocket.emit("mention-notification", {
+              from: senderName,
+              context: contextLabel,
+              excerpt: text.slice(0, 90)
+            });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Erreur notification mention :", err);
+  }
+}
+
 
 app.post("/api/clubs/:id/messages", requireLogin, async (req, res) => {
   try {
@@ -2230,6 +2273,10 @@ app.post("/api/clubs/:id/messages", requireLogin, async (req, res) => {
       "SELECT username FROM users WHERE id = $1",
       [req.userId]
     );
+    const clubInfo = await pool.query("SELECT name FROM clubs WHERE id = $1", [clubId]);
+    const clubName = clubInfo.rows[0]?.name || "un club";
+    await notifyMentionedUsers(content, req.userId, `dans le club ${clubName}`);
+
 
     res.json({
       message: "Message envoyé !",
@@ -2360,6 +2407,7 @@ app.post("/api/messages", requireLogin, async (req, res) => {
         content.trim()
       ]
     );
+    await notifyMentionedUsers(content.trim(), req.userId, "en message privé");
 
     res.status(201).json({
       message: result.rows[0]
