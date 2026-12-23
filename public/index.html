@@ -12804,10 +12804,17 @@ async function verifySupabaseOtp() {
       }
     }, 1500);
   });
-   // ==========================================
-// ÉCOUTEUR DE NOTIFICATIONS DE MENTIONS (@PSEUDO)
+ // ==========================================
+// NOTIFICATIONS DE MENTIONS (@PSEUDO) + SUPPORT IPAD / IOS
 // ==========================================
 (function setupMentionNotifications() {
+  // Demande l'autorisation de notification système au premier clic sur l'appli
+  document.addEventListener("click", () => {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, { once: true });
+
   const attachListener = setInterval(() => {
     const sock = (typeof onlineSocket !== "undefined" && onlineSocket) || (typeof socket !== "undefined" && socket);
     if (!sock || typeof sock.on !== "function") return;
@@ -12816,15 +12823,27 @@ async function verifySupabaseOtp() {
     sock.on("mention-notification", (data) => {
       if (typeof playUiSound === "function") playUiSound("notify");
 
+      // 1. Notification système native (iPad, iPhone, Android, PC)
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(`🔔 Mention de ${data.from}`, {
+            body: `${data.context ? data.context + " : " : ""}"${data.excerpt}"`,
+            icon: "/logo.png"
+          });
+        } catch (e) {}
+      }
+
+      // 2. Bannière visuelle dans l'application
       const toast = document.createElement("div");
       toast.style.cssText = `
-        position: fixed; top: 18px; right: 18px; z-index: 2147483647;
-        background: #1e293b; color: white; border: 2px solid #facc15;
-        border-radius: 12px; padding: 14px 18px; max-width: 320px;
-        box-shadow: 0 12px 30px rgba(0,0,0,0.65); font-family: Arial, sans-serif; cursor: pointer;
+        position: fixed; top: max(18px, env(safe-area-inset-top)); right: 16px; left: 16px;
+        margin: 0 auto; max-width: 360px; z-index: 2147483647;
+        background: #1e293b; color: white; border: 2px solid #5865f2;
+        border-radius: 12px; padding: 14px 18px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.75); font-family: Arial, sans-serif; cursor: pointer;
       `;
       toast.innerHTML = `
-        <div style="color:#facc15; font-weight:bold; font-size:14px; margin-bottom:4px;">
+        <div style="color:#c9cdfb; font-weight:bold; font-size:14px; margin-bottom:4px;">
           🔔 Mention de ${data.from} ${data.context || ""}
         </div>
         <div style="color:#e2e8f0; font-size:13px;">"${data.excerpt}"</div>
@@ -12835,6 +12854,7 @@ async function verifySupabaseOtp() {
     });
   }, 1000);
 })();
+
 // Garde toute la navigation à l'intérieur de l'application installée (mode standalone)
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
   document.addEventListener('click', (e) => {
