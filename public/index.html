@@ -1638,6 +1638,20 @@ body[data-interface-theme="chess"] #reportBtn:hover {
   font-size: 0.95rem;
   opacity: 0.9;
 }
+  /* Fix affichage Safari iOS / iPhone */
+html, body {
+  min-height: 100dvh !important;
+  width: 100% !important;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+#account-panel {
+  min-height: 100dvh !important;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px !important;
+  box-sizing: border-box !important;
+}
+
 </style>
 </head>
 
@@ -12775,6 +12789,38 @@ async function verifySupabaseOtp() {
       }
     }, 1500);
   });
+   // ==========================================
+// ÉCOUTEUR DE NOTIFICATIONS DE MENTIONS (@PSEUDO)
+// ==========================================
+(function setupMentionNotifications() {
+  const attachListener = setInterval(() => {
+    const sock = (typeof onlineSocket !== "undefined" && onlineSocket) || (typeof socket !== "undefined" && socket);
+    if (!sock || typeof sock.on !== "function") return;
+
+    clearInterval(attachListener);
+    sock.on("mention-notification", (data) => {
+      if (typeof playUiSound === "function") playUiSound("notify");
+
+      const toast = document.createElement("div");
+      toast.style.cssText = `
+        position: fixed; top: 18px; right: 18px; z-index: 2147483647;
+        background: #1e293b; color: white; border: 2px solid #facc15;
+        border-radius: 12px; padding: 14px 18px; max-width: 320px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.65); font-family: Arial, sans-serif; cursor: pointer;
+      `;
+      toast.innerHTML = `
+        <div style="color:#facc15; font-weight:bold; font-size:14px; margin-bottom:4px;">
+          🔔 Mention de ${data.from} ${data.context || ""}
+        </div>
+        <div style="color:#e2e8f0; font-size:13px;">"${data.excerpt}"</div>
+      `;
+      toast.onclick = () => toast.remove();
+      document.body.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 6000);
+    });
+  }, 1000);
+})();
+
 
 </script>
 </body>
