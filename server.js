@@ -2194,7 +2194,6 @@ app.get("/api/clubs/:id/messages", requireLogin, async (req, res) => {
 async function notifyMentionedUsers(text, senderId, contextLabel) {
   if (!text || typeof text !== "string") return;
 
-  // Repère tous les @PSEUDO (ex: @FOUAD_THE_POOF)
   const matches = [...text.matchAll(/@([a-zA-Z0-9_-]{2,25})/g)];
   if (!matches.length) return;
 
@@ -2214,25 +2213,20 @@ async function notifyMentionedUsers(text, senderId, contextLabel) {
       if (!userRes.rows.length) continue;
 
       const targetUserId = String(userRes.rows[0].id);
+      console.log(`🔔 Envoi mention de ${senderName} vers user-${targetUserId} (${targetUsername})`);
 
-      // Recherche tous les sockets connectés de ce joueur dans socketUsers
-      for (const [sockId, connectedUserId] of socketUsers.entries()) {
-        if (String(connectedUserId) === targetUserId) {
-          const targetSocket = io.sockets.sockets.get(sockId);
-          if (targetSocket && targetSocket.connected) {
-            targetSocket.emit("mention-notification", {
-              from: senderName,
-              context: contextLabel,
-              excerpt: text.slice(0, 90)
-            });
-          }
-        }
-      }
+      // Envoie directement à tous les appareils connectés de ce joueur (PC, iPad, iPhone)
+      io.to("user-" + targetUserId).emit("mention-notification", {
+        from: senderName,
+        context: contextLabel,
+        excerpt: text.slice(0, 90)
+      });
     }
   } catch (err) {
     console.error("Erreur notification mention :", err);
   }
 }
+
 
 
 
@@ -3767,9 +3761,8 @@ function serializeClubTournament(t) {
   // Enregistrer l'identité du joueur
   socket.data.isGuest = isGuest;
   socket.data.guestUsername = guestUsername;
-
   socketUsers.set(socket.id, userId);
-
+socket.join("user-" + String(userId));
   
 // CHARGER LES AMIS ET LES DEMANDES
 socket.on("get-friends-data", async () => {
