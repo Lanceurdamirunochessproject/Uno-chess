@@ -11328,14 +11328,19 @@ setInterval(() => {
 
 // Nettoie définitivement du DOM les outils d'administration pour les joueurs non-admin
 function purgeAdminDomIfNotAuthorized() {
-  const role = typeof currentUser !== "undefined" && currentUser ? currentUser.role : null;
-  if (!["admin", "proprietaire"].includes(role)) {
+  // Si le profil n'est pas encore chargé, on attend sans rien supprimer !
+  if (typeof currentUser === "undefined" || !currentUser || !currentUser.role) {
+    return;
+  }
+  const role = currentUser.role.toLowerCase();
+  if (!["admin", "proprietaire", "propriétaire"].includes(role)) {
     ["player-admin-actions", "admin-player-section", "ban-page", "ban-modal"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.remove();
     });
   }
 }
+
 setTimeout(purgeAdminDomIfNotAuthorized, 1500);
  window.tournamentsData = [];
 let selectedArenaId = null;
@@ -12663,7 +12668,15 @@ async function verifySupabaseOtp() {
   const modalTemplates = new Map();
   let isAdminUser = false;
 
-  // 1. Retire complètement les fenêtres fermées du DOM dès le chargement
+  // Vérifie immédiatement si currentUser est déjà chargé en mémoire
+  function checkStaffStatus(userObj) {
+    const u = userObj || window.currentUser;
+    if (!u) return false;
+    const role = (u.role || "").toLowerCase();
+    return role === "admin" || role === "proprietaire" || role === "propriétaire" || u.isAdmin === true;
+  }
+
+  // 1. Retire uniquement les fenêtres modales (-modal) fermées, sans toucher au panneau admin
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('[id$="-modal"]').forEach(modal => {
       if (getComputedStyle(modal).display === "none") {
@@ -12679,7 +12692,7 @@ async function verifySupabaseOtp() {
   document.getElementById = function(id) {
     if (modalTemplates.has(id)) {
       const isPrivilegedModal = id.includes("admin") || id.includes("ban");
-      if (isPrivilegedModal && !isAdminUser) return null;
+      if (isPrivilegedModal && !isAdminUser && !checkStaffStatus()) return null;
 
       const { html, placeholder } = modalTemplates.get(id);
       const wrapper = document.createElement("div");
@@ -12688,7 +12701,6 @@ async function verifySupabaseOtp() {
       placeholder.replaceWith(restoredModal);
       modalTemplates.delete(id);
 
-      // Surveille la fermeture pour retirer à nouveau la fenêtre du DOM
       const closeWatcher = new MutationObserver(() => {
         if (restoredModal.style.display === "none") {
           closeWatcher.disconnect();
@@ -12704,14 +12716,16 @@ async function verifySupabaseOtp() {
     return origGetById(id);
   };
 
-  // 3. Vérifie le rôle du joueur et purge définitivement les outils admin si non-admin
+  // 3. Vérifie le rôle du joueur à chaque appel profil / connexion
   const origFetch = window.fetch;
   window.fetch = async function(...args) {
     const res = await origFetch.apply(this, args);
-    if (typeof args[0] === "string" && args[0].includes("/api/profile")) {
+    const url = typeof args[0] === "string" ? args[0] : "";
+    if (url.includes("/api/profile") || url.includes("/api/login") || url.includes("/api/me")) {
       res.clone().json().then(data => {
-        const role = data?.user?.role || "joueur";
-        isAdminUser = (role === "admin" || role === "proprietaire");
+        const user = data?.user || data;
+        if (!user || !user.role) return;
+        isAdminUser = checkStaffStatus(user);
         if (!isAdminUser) {
           for (const [id, entry] of modalTemplates.entries()) {
             if (id.includes("admin") || id.includes("ban")) {
@@ -12726,6 +12740,7 @@ async function verifySupabaseOtp() {
     return res;
   };
 })();
+
    // ==========================================
   // 1. SUPPRESSION DE L'ANCRE "#" DANS L'URL
   // ==========================================
