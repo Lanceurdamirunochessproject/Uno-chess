@@ -7521,10 +7521,11 @@ content.querySelectorAll("[data-interface]").forEach(button => {
     </div>
   `;
   const select = content.querySelector("#custom-language-select");
-  select.onchange = () => {
-    localStorage.setItem("unoChessLang", select.value);
-    applyAppLanguage(select.value);
-  };
+ select.onchange = () => {
+  localStorage.setItem("unoChessLang", select.value);
+  applyAppLanguage(select.value, true);
+};
+
 
 
   } else if (tab === "Profile") {
@@ -10625,11 +10626,12 @@ function detectBrowserLanguage() {
   return "en";
 }
 
-function applyAppLanguage(lang) {
+function applyAppLanguage(lang, shouldReload = false) {
   if (lang === "fr") {
-    location.reload();
+    if (shouldReload) location.reload();
     return;
   }
+
   const dict = appTranslations[lang];
   if (!dict) return;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
