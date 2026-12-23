@@ -1651,6 +1651,21 @@ html, body {
   padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px !important;
   box-sizing: border-box !important;
 }
+/* Mentions @PSEUDO style Discord */
+.discord-mention {
+  background: rgba(88, 101, 242, 0.28);
+  color: #c9cdfb;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.discord-mention:hover {
+  background: #5865f2;
+  color: #ffffff;
+}
 
 </style>
 </head>
@@ -12830,6 +12845,59 @@ if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)
     }
   });
 }
+// ==========================================
+// COLORATION AUTOMATIQUE DES MENTIONS @PSEUDO (STYLE DISCORD)
+// ==========================================
+(function autoHighlightDiscordMentions() {
+  const mentionRegex = /@([a-zA-Z0-9_-]{2,25})/g;
+
+  function highlightNode(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        // Ignore les champs de saisie, scripts, styles et mentions déjà colorées
+        if (["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT"].includes(parent.tagName)) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        if (parent.classList.contains("discord-mention")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return mentionRegex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+
+    const nodesToReplace = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      nodesToReplace.push(current);
+    }
+
+    nodesToReplace.forEach((textNode) => {
+      const spanWrapper = document.createElement("span");
+      spanWrapper.innerHTML = textNode.nodeValue
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(mentionRegex, '<span class="discord-mention">@$1</span>');
+      textNode.replaceWith(...spanWrapper.childNodes);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    highlightNode(document.body);
+    const mentionObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) highlightNode(n);
+          else if (n.nodeType === 3 && n.parentElement) highlightNode(n.parentElement);
+        });
+      }
+    });
+    mentionObserver.observe(document.body, { childList: true, subtree: true });
+  });
+})();
 
 
 </script>
