@@ -3529,7 +3529,7 @@ const colors = {
 /* =====================================
    EFFETS SONORES SATISFAISANTS (WEB AUDIO API)
    ===================================== */
-const SoundFX = {
+window.SoundFX = {
   ctx: null,
   init() {
     if (!this.ctx) {
@@ -12814,9 +12814,10 @@ async function verifySupabaseOtp() {
 // NOTIFICATIONS DE MENTIONS (@PSEUDO) COMPATIBLE IPAD 9E GEN
 // ==========================================
 function showMentionBanner(data) {
-  if (typeof SoundFX !== "undefined" && typeof SoundFX.playDraw === "function") {
-    SoundFX.playDraw();
+  if (window.SoundFX && typeof window.SoundFX.playCard === "function") {
+    window.SoundFX.playCard();
   }
+
 
   // 1. Vraie notification système iPadOS / iOS via le Service Worker
   if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
