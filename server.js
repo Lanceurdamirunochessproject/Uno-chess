@@ -2194,7 +2194,7 @@ app.get("/api/clubs/:id/messages", requireLogin, async (req, res) => {
 async function notifyMentionedUsers(text, senderId, contextLabel) {
   if (!text || typeof text !== "string") return;
 
-  // Repère tous les @PSEUDO (ex: @OWNER_LANCEURDAMIR)
+  // Repère tous les @PSEUDO (ex: @FOUAD_THE_POOF)
   const matches = [...text.matchAll(/@([a-zA-Z0-9_-]{2,25})/g)];
   if (!matches.length) return;
 
@@ -2215,12 +2215,12 @@ async function notifyMentionedUsers(text, senderId, contextLabel) {
 
       const targetUserId = String(userRes.rows[0].id);
 
-      // Envoie la notification en temps réel via Socket.IO au joueur connecté
-      if (typeof io !== "undefined" && io.sockets) {
-        for (const [, clientSocket] of io.sockets.sockets) {
-          const sockUserId = String(clientSocket.userId || clientSocket.user?.id || "");
-          if (sockUserId === targetUserId) {
-            clientSocket.emit("mention-notification", {
+      // Recherche tous les sockets connectés de ce joueur dans socketUsers
+      for (const [sockId, connectedUserId] of socketUsers.entries()) {
+        if (String(connectedUserId) === targetUserId) {
+          const targetSocket = io.sockets.sockets.get(sockId);
+          if (targetSocket && targetSocket.connected) {
+            targetSocket.emit("mention-notification", {
               from: senderName,
               context: contextLabel,
               excerpt: text.slice(0, 90)
@@ -2233,6 +2233,7 @@ async function notifyMentionedUsers(text, senderId, contextLabel) {
     console.error("Erreur notification mention :", err);
   }
 }
+
 
 
 app.post("/api/clubs/:id/messages", requireLogin, async (req, res) => {
@@ -3468,6 +3469,10 @@ app.post("/api/clubs/:clubId/posts", requireLogin, async (req, res) => {
       "INSERT INTO club_posts (club_id, author_id, title, content) VALUES ($1, $2, $3, $4)",
       [clubId, req.userId, title, content]
     );
+    const clubInfo = await pool.query("SELECT name FROM clubs WHERE id = $1", [clubId]);
+const clubName = clubInfo.rows[0]?.name || "un club";
+await notifyMentionedUsers(`${title} ${content}`, req.userId, `dans le forum du club ${clubName}`);
+
     res.json({ success: true });
   } catch (err) {
     console.error("Erreur POST /api/clubs/:clubId/posts:", err);
@@ -3499,6 +3504,7 @@ app.post("/api/clubs/posts/:postId/comments", requireLogin, async (req, res) => 
       "INSERT INTO club_post_comments (post_id, author_id, content) VALUES ($1, $2, $3)",
       [postId, req.userId, content]
     );
+    await notifyMentionedUsers(content, req.userId, "dans un commentaire de club");
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: "Impossible d'ajouter le commentaire." });
