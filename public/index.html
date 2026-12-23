@@ -7508,7 +7508,7 @@ content.querySelectorAll("[data-interface]").forEach(button => {
 } else if (tab === "🌐 Langue") {
   description.textContent = "Choisis la langue d'affichage de UNO.CHESS.";
   content.style.display = "block";
-  const currentLang = localStorage.getItem("unoChessLang") || "fr";
+  const currentLang = detectBrowserLanguage();
   content.innerHTML = `
     <div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:16px;">
       <h3 style="margin-top:0;color:#facc15;">🌐 Langue de l'interface</h3>
@@ -10609,6 +10609,24 @@ updateGameModeButtons();
     "🎓 Découvrir en 30s": "🎓 تعلم في 30 ثانية",
   }
 };
+function detectBrowserLanguage() {
+  // 1. Si le joueur a déjà choisi manuellement une langue dans Settings, on la respecte
+  const saved = localStorage.getItem("unoChessLang");
+  if (saved && ["fr", "en", "es", "ar"].includes(saved)) {
+    return saved;
+  }
+
+  // 2. Sinon, on lit la langue du navigateur (Chrome, Safari, iOS, Android)
+  const rawLang = (navigator.languages && navigator.languages[0]) || navigator.language || "fr";
+  const shortLang = rawLang.toLowerCase().slice(0, 2); // ex: "en-US" -> "en", "es-ES" -> "es"
+
+  if (["fr", "en", "es", "ar"].includes(shortLang)) {
+    return shortLang;
+  }
+
+  // 3. Par défaut, si le navigateur est dans une autre langue (ex: allemand, japonais), on met l'anglais
+  return "en";
+}
 
 function applyAppLanguage(lang) {
   if (lang === "fr") {
@@ -12718,6 +12736,10 @@ if (window.location.hash === "#") {
 
 
 
+window.addEventListener("DOMContentLoaded", () => {
+  const autoLang = detectBrowserLanguage();
+  applyAppLanguage(autoLang);
+});
 
 </script>
 </body>
