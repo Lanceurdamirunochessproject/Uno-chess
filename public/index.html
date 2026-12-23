@@ -8499,58 +8499,56 @@ function closePlayerProfile(){
 }
 
 
-function sendPlayerChallenge(){
-  if(!selectedPlayer){
-    alert("Aucun joueur sélectionné.");
+function sendPlayerChallenge() {
+  if (!selectedPlayer) {
+    showNotice("DÉFI", "Aucun joueur sélectionné.");
     return;
   }
-
-  if(!onlineSocket || !onlineSocket.connected){
-    alert("Tu dois être connecté au serveur en ligne.");
+  if (!onlineSocket || !onlineSocket.connected) {
+    showNotice("HORS LIGNE", "Tu dois être connecté au serveur en ligne pour défier ce joueur.");
     return;
   }
 
   const old = document.getElementById("challenge-mode-window");
-  if(old) old.remove();
+  if (old) old.remove();
 
   const overlay = document.createElement("div");
   overlay.id = "challenge-mode-window";
   overlay.style.cssText = `
-    position:fixed;
-    inset:0;
-    z-index:300000;
-    background:rgba(0,0,0,0.85);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:15px;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
   `;
 
   overlay.innerHTML = `
     <div style="
-      background:#1f2937;
-      color:white;
-      padding:25px;
-      border-radius:15px;
-      width:350px;
-      max-width:100%;
-      text-align:center;
+      background: linear-gradient(145deg, #1f2937, #111827);
+      border: 2px solid #facc15;
+      color: white;
+      padding: 26px 22px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 370px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      animation: zoubirCardAppear 0.25s ease-out;
     ">
-      <h2>CHOISIR LE MODE</h2>
-      <p>Quel type de défi veux-tu envoyer ?</p>
-
-      <button id="challenge-classical"
-        style="display:block;width:100%;padding:16px;margin:12px 0;background:#2563eb;color:white;border:0;border-radius:9px;cursor:pointer">
+      <div style="font-size: 38px; margin-bottom: 6px;">⚔️</div>
+      <h2 style="margin: 0 0 8px; color: #facc15; font-size: 21px;">DÉFIER ${selectedPlayer.username}</h2>
+      <p style="color: #cbd5e1; font-size: 14px; margin: 0 0 18px;">Choisis le mode de jeu pour lancer le défi :</p>
+      <button id="challenge-classical" style="display:block; width:100%; padding:15px; margin:10px 0; background:#2563eb; color:white; font-size:16px; font-weight:800; border:0; border-radius:10px; cursor:pointer;">
         ♟️ CLASSICAL
       </button>
-
-      <button id="challenge-fatality"
-        style="display:block;width:100%;padding:16px;margin:12px 0;background:#991b1b;color:white;border:0;border-radius:9px;cursor:pointer">
+      <button id="challenge-fatality" style="display:block; width:100%; padding:15px; margin:10px 0; background:#dc2626; color:white; font-size:16px; font-weight:800; border:0; border-radius:10px; cursor:pointer;">
         💀 FATALITY
       </button>
-
-      <button id="challenge-cancel"
-        style="padding:10px 20px;margin-top:10px;cursor:pointer">
+      <button id="challenge-cancel" style="display:block; width:100%; padding:12px; margin-top:12px; background:#374151; color:#e5e7eb; font-size:14px; font-weight:bold; border:0; border-radius:10px; cursor:pointer;">
         ANNULER
       </button>
     </div>
@@ -8562,16 +8560,15 @@ function sendPlayerChallenge(){
     onlineSocket.emit("send-challenge", selectedPlayer.id, "classical");
     overlay.remove();
   };
-
   overlay.querySelector("#challenge-fatality").onclick = () => {
     onlineSocket.emit("send-challenge", selectedPlayer.id, "fatality");
     overlay.remove();
   };
-
   overlay.querySelector("#challenge-cancel").onclick = () => {
     overlay.remove();
   };
 }
+
 
  
 function sendFriendRequest(){
@@ -9799,19 +9796,91 @@ drawBoard();
    "Partie en ligne trouvée ! Tu joues avec les "+
    (onlineColor==="white"?"blancs":"noirs")+".";
  });
-// RÉCEPTION D'UN DÉFI
+// RÉCEPTION D'UN DÉFI (STYLE BOUTON / BANNIÈRE PROPOSITION DE NULLE)
 onlineSocket.on("challenge-received", data => {
- const accepted = confirm(
-  data.username + " te défie dans UNO.CHESS !\n\n" +
-  "Veux-tu accepter ce défi ?"
- );
+  const old = document.getElementById("challenge-offer-banner");
+  if (old) old.remove();
 
- if(accepted){
-  onlineSocket.emit("accept-challenge", data.challengeId);
- }else{
-  onlineSocket.emit("reject-challenge", data.challengeId);
- }
+  if (typeof playCardNotifSound === "function") playCardNotifSound();
+
+  const modeBadge = data.mode === "fatality" ? "🔥 FATALITY" : "♟ CLASSICAL";
+
+  const banner = document.createElement("div");
+  banner.id = "challenge-offer-banner";
+  banner.style.cssText = `
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2147483647;
+    background: #1f2937;
+    border: 2px solid #facc15;
+    border-radius: 14px;
+    padding: 14px 18px;
+    width: calc(100% - 32px);
+    max-width: 420px;
+    color: white;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  `;
+
+  banner.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div style="text-align:left;">
+        <div style="color:#facc15; font-weight:bold; font-size:14px;">
+          ⚔️ Défi de ${data.username}
+        </div>
+        <div style="color:#cbd5e1; font-size:12px; margin-top:2px;">
+          Mode : <strong>${modeBadge}</strong>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <button id="accept-challenge-btn" style="
+          padding: 9px 14px;
+          background: #16a34a;
+          color: white;
+          border: 0;
+          border-radius: 8px;
+          font-size: 13px;
+          font-weight: bold;
+          cursor: pointer;
+          margin: 0;
+        ">
+          ✓ Accepter
+        </button>
+        <button id="decline-challenge-btn" style="
+          padding: 9px 12px;
+          background: #dc2626;
+          color: white;
+          border: 0;
+          border-radius: 8px;
+          font-size: 13px;
+          font-weight: bold;
+          cursor: pointer;
+          margin: 0;
+        ">
+          ✕ Refuser
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(banner);
+
+  banner.querySelector("#accept-challenge-btn").onclick = () => {
+    banner.remove();
+    onlineSocket.emit("accept-challenge", data.challengeId);
+  };
+
+  banner.querySelector("#decline-challenge-btn").onclick = () => {
+    banner.remove();
+    onlineSocket.emit("reject-challenge", data.challengeId);
+  };
 });
+
 
 // CONFIRMATION D'ENVOI
 onlineSocket.on("challenge-sent", data => {
