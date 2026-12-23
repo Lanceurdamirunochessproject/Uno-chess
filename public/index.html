@@ -12811,52 +12811,78 @@ async function verifySupabaseOtp() {
     }, 1500);
   });
 // ==========================================
-// NOTIFICATIONS DE MENTIONS (@PSEUDO) COMPATIBLE IPAD 9E GEN
+// NOTIFICATIONS DE MENTIONS (@PSEUDO) + VRAI SON DE CARTE IPAD/IOS
 // ==========================================
-// Débloque l'audio Safari iPad dès le 1er toucher sur l'écran
-document.addEventListener("touchstart", () => {
-  if (window.SoundFX && typeof window.SoundFX.init === "function") {
-    window.SoundFX.init();
+// Crée un fichier audio WAV réel contenant exactement le bruit de carte UNO
+(function initCardNotificationAudio() {
+  const sampleRate = 22050;
+  const duration = 0.22;
+  const numSamples = Math.floor(sampleRate * duration);
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, numSamples * 2, true);
+
+  // Génère un double-claquement de carte net (t=0s et t=0.09s)
+  let lp = 0;
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    let env = 0;
+    if (t < 0.07) env = Math.exp(-t / 0.018);
+    else if (t >= 0.09 && t < 0.18) env = Math.exp(-(t - 0.09) / 0.02);
+
+    const white = Math.random() * 2 - 1;
+    lp = lp + 0.45 * (white - lp);
+    const sample = Math.max(-1, Math.min(1, (white - lp * 0.7) * env * 1.4));
+    view.setInt16(44 + i * 2, sample * 32767, true);
   }
-}, { once: true });
+
+  const blob = new Blob([buffer], { type: "audio/wav" });
+  const audioEl = new Audio(URL.createObjectURL(blob));
+  audioEl.preload = "auto";
+  window._cardNotifAudio = audioEl;
+
+  // Débloque la balise <audio> dès le 1er appui n'importe où sur l'iPad
+  const unlock = () => {
+    audioEl.muted = true;
+    audioEl.play().then(() => {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      audioEl.muted = false;
+    }).catch(() => {});
+  };
+  document.addEventListener("touchstart", unlock, { once: true });
+  document.addEventListener("click", unlock, { once: true });
+})();
+
+function playCardNotifSound() {
+  if (window._cardNotifAudio) {
+    try {
+      window._cardNotifAudio.muted = false;
+      window._cardNotifAudio.currentTime = 0;
+      window._cardNotifAudio.play().catch(() => {});
+    } catch (e) {}
+  }
+}
 
 function showMentionBanner(data) {
-  // 1. Réveille l'audio iPad et joue le bruit de carte bien audible
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      if (!window._notifAudioCtx) window._notifAudioCtx = new AudioCtx();
-      const ctx = window._notifAudioCtx;
-      if (ctx.state === "suspended") ctx.resume();
-
-      const playSnap = (delay = 0) => {
-        const now = ctx.currentTime + delay;
-        const bufferSize = Math.floor(ctx.sampleRate * 0.08);
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const ch = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1500, now);
-        filter.frequency.exponentialRampToValueAtTime(3400, now + 0.07);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.95, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        noise.start(now);
-      };
-
-      playSnap(0);
-      playSnap(0.09); // Double claquement de carte UNO
-    }
-  } catch (e) {}
-
+  // 1. Joue le vrai bruit de carte
+  playCardNotifSound();
 
   // 2. Notification système iPadOS / iOS / Android / PC
   if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
@@ -12870,7 +12896,7 @@ function showMentionBanner(data) {
     }).catch(() => {});
   }
 
-  // 3. Bannière visuelle bleue style Discord en haut de l'écran iPad
+  // 3. Bannière visuelle bleue style Discord en haut de l'écran
   const toast = document.createElement("div");
   toast.style.cssText = `
     position: fixed; top: max(22px, env(safe-area-inset-top)); left: 16px; right: 16px;
@@ -12902,9 +12928,7 @@ window.addEventListener("DOMContentLoaded", () => {
       box-shadow: 0 6px 20px rgba(88,101,242,0.6); cursor: pointer;
     `;
     askBtn.onclick = async () => {
-      if (window.SoundFX && typeof window.SoundFX.playCard === "function") {
-        window.SoundFX.playCard();
-      }
+      playCardNotifSound();
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
         askBtn.textContent = "✅ Notifications activées !";
@@ -12918,6 +12942,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(askBtn);
   }
 });
+
 
 // Garde toute la navigation à l'intérieur de l'application installée (mode standalone)
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
