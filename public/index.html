@@ -11065,8 +11065,7 @@ function translatePage(lang) {
   });
 }
 
-const currentLang = localStorage.getItem("unoChessLang") || "fr";
-let translateTimeout = null;
+
 let translateTimeout = null;
 const observer = new MutationObserver(() => {
   const activeLang = detectBrowserLanguage();
