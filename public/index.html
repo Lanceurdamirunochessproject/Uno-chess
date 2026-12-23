@@ -12813,62 +12813,83 @@ async function verifySupabaseOtp() {
 // ==========================================
 // NOTIFICATIONS DE MENTIONS (@PSEUDO) + VRAI SON DE CARTE IPAD/IOS
 // ==========================================
-// Crée un fichier audio WAV réel contenant exactement le bruit de carte UNO
-(function initCardNotificationAudio() {
-  const sampleRate = 22050;
-  const duration = 0.22;
-  const numSamples = Math.floor(sampleRate * duration);
-  const buffer = new ArrayBuffer(44 + numSamples * 2);
-  const view = new DataView(buffer);
+// Génère le VRAI son exact de SoundFX.playCard() dans un fichier WAV compatible iPad
+(async function initExactGameCardAudio() {
+  try {
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineCtx) return;
 
-  const writeStr = (offset, str) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-  };
-  writeStr(0, "RIFF");
-  view.setUint32(4, 36 + numSamples * 2, true);
-  writeStr(8, "WAVE");
-  writeStr(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, "data");
-  view.setUint32(40, numSamples * 2, true);
+    const sampleRate = 44100;
+    const duration = 0.08;
+    const offline = new OfflineCtx(1, Math.floor(sampleRate * duration), sampleRate);
 
-  // Génère un double-claquement de carte net (t=0s et t=0.09s)
-  let lp = 0;
-  for (let i = 0; i < numSamples; i++) {
-    const t = i / sampleRate;
-    let env = 0;
-    if (t < 0.07) env = Math.exp(-t / 0.018);
-    else if (t >= 0.09 && t < 0.18) env = Math.exp(-(t - 0.09) / 0.02);
+    // Reproduit EXACTEMENT SoundFX.playCard() du jeu
+    const bufferSize = Math.floor(sampleRate * 0.07);
+    const noiseBuffer = offline.createBuffer(1, bufferSize, sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+    }
 
-    const white = Math.random() * 2 - 1;
-    lp = lp + 0.45 * (white - lp);
-    const sample = Math.max(-1, Math.min(1, (white - lp * 0.7) * env * 1.4));
-    view.setInt16(44 + i * 2, sample * 32767, true);
-  }
+    const noise = offline.createBufferSource();
+    noise.buffer = noiseBuffer;
 
-  const blob = new Blob([buffer], { type: "audio/wav" });
-  const audioEl = new Audio(URL.createObjectURL(blob));
-  audioEl.preload = "auto";
-  window._cardNotifAudio = audioEl;
+    const filter = offline.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1400, 0);
+    filter.frequency.exponentialRampToValueAtTime(3200, 0.06);
 
-  // Débloque la balise <audio> dès le 1er appui n'importe où sur l'iPad
-  const unlock = () => {
-    audioEl.muted = true;
-    audioEl.play().then(() => {
-      audioEl.pause();
-      audioEl.currentTime = 0;
-      audioEl.muted = false;
-    }).catch(() => {});
-  };
-  document.addEventListener("touchstart", unlock, { once: true });
-  document.addEventListener("click", unlock, { once: true });
+    const gain = offline.createGain();
+    gain.gain.setValueAtTime(0.85, 0);
+    gain.gain.exponentialRampToValueAtTime(0.01, 0.07);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(offline.destination);
+    noise.start(0);
+
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    // Encode en WAV 16-bit
+    const wavBuffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(wavBuffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, s * 32767, true);
+    }
+
+    const audioEl = new Audio(URL.createObjectURL(new Blob([wavBuffer], { type: "audio/wav" })));
+    audioEl.preload = "auto";
+    window._cardNotifAudio = audioEl;
+
+    const unlock = () => {
+      audioEl.muted = true;
+      audioEl.play().then(() => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        audioEl.muted = false;
+      }).catch(() => {});
+    };
+    document.addEventListener("touchstart", unlock, { once: true });
+    document.addEventListener("click", unlock, { once: true });
+  } catch (e) {}
 })();
+
 
 function playCardNotifSound() {
   if (window._cardNotifAudio) {
@@ -12891,6 +12912,7 @@ function showMentionBanner(data) {
         body: `${data.context ? data.context + " : " : ""}"${data.excerpt}"`,
         icon: "/logo.png",
         badge: "/logo.png",
+        silent: true,
         tag: "unochess-mention-" + Date.now()
       });
     }).catch(() => {});
