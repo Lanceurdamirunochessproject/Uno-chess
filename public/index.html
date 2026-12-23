@@ -12820,6 +12820,16 @@ async function verifySupabaseOtp() {
     });
   }, 1000);
 })();
+// Garde toute la navigation à l'intérieur de l'application installée (mode standalone)
+if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (link && link.href && link.origin === window.location.origin) {
+      e.preventDefault();
+      window.location.href = link.href;
+    }
+  });
+}
 
 
 </script>
