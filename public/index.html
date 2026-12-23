@@ -1639,9 +1639,6 @@ body[data-interface-theme="chess"] #reportBtn:hover {
   opacity: 0.9;
 }
 </style>
-
-</style>
-
 </head>
 
 <body>
@@ -12722,23 +12719,40 @@ async function verifySupabaseOtp() {
     return res;
   };
 })();
+   // ==========================================
+  // 1. SUPPRESSION DE L'ANCRE "#" DANS L'URL
   // ==========================================
-// 1. SUPPRESSION DE L'ANCRE "#" DANS L'URL
-// ==========================================
-document.addEventListener("click", (e) => {
-  const link = e.target.closest('a[href="#"]');
-  if (link) e.preventDefault();
-});
-if (window.location.hash === "#") {
-  history.replaceState(null, "", window.location.pathname + window.location.search);
-}
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href="#"]');
+    if (link) e.preventDefault();
+  });
+  if (window.location.hash === "#") {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
 
+  // ==========================================
+  // 2. LANGUE AUTOMATIQUE & SÉCURITÉ D'AFFICHAGE
+  // ==========================================
+  window.addEventListener("DOMContentLoaded", () => {
+    try {
+      if (typeof detectBrowserLanguage === "function" && typeof applyAppLanguage === "function") {
+        applyAppLanguage(detectBrowserLanguage());
+      }
+    } catch (e) {
+      console.warn("Auto-langue ignorée :", e);
+    }
 
-
-window.addEventListener("DOMContentLoaded", () => {
-  const autoLang = detectBrowserLanguage();
-  applyAppLanguage(autoLang);
-});
+    // Sécurité anti-écran noir : si ni l'accueil ni le jeu n'est visible après 1.5s, afficher la connexion
+    setTimeout(() => {
+      const home = document.getElementById("main-home-screen");
+      const account = document.getElementById("account-panel");
+      const homeVisible = home && getComputedStyle(home).display !== "none";
+      const accountVisible = account && getComputedStyle(account).display !== "none";
+      if (!homeVisible && !accountVisible && account) {
+        account.style.display = "flex";
+      }
+    }, 1500);
+  });
 
 </script>
 </body>
