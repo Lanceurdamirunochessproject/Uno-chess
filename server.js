@@ -4551,21 +4551,19 @@ socket.on("accept-challenge", async (challengeId) => {
     challengerSocket.join(room);
     socket.join(room);
 
-   challengerSocket.emit("game-found", {
+ io.to("user-" + String(challenge.challengerId)).emit("game-found", {
   room,
   color: "white",
   mode: match.mode
 });
-
-socket.emit("game-found", {
+io.to("user-" + String(challenge.targetId)).emit("game-found", {
   room,
   color: "black",
   mode: match.mode
 });
+sendStates(room, match);
+pendingChallenges.delete(challengeId);
 
-    sendStates(room, match);
-
-    pendingChallenges.delete(challengeId);
 
   } catch (error) {
     console.error("Erreur acceptation défi :", error);
