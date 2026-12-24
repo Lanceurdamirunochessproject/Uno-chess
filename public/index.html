@@ -9759,20 +9759,30 @@ onlineSocket.on("connect_error",(error)=>{
   status.textContent="Recherche d'un adversaire...";
  });
 
- onlineSocket.on("game-found",data=>{
-  onlineSearching=false;
-  onlineRoom=data.room;
-  onlineColor=data.color;
+ onlineSocket.on("game-found", data => {
+  onlineSearching = false;
+  onlineRoom = data.room;
+  onlineColor = data.color;
   onlineMode = data.mode || "classical";
-  isOnlineGame=true;
-    const oppAvatarEl = document.getElementById("opponent-clock-avatar");
+  isOnlineGame = true;
+
+  // Ferme toutes les modales/fenêtres ouvertes (profil, social, défis) et affiche l'échiquier
+  document.querySelectorAll('[id$="-modal"], [id$="-window"], #challenge-offer-banner').forEach(el => {
+    el.style.display = "none";
+  });
+  const homeScreen = document.getElementById("main-home-screen");
+  if (homeScreen) homeScreen.style.display = "none";
+  const gameScreen = document.getElementById("game-screen") || document.getElementById("board")?.parentElement;
+  if (gameScreen) gameScreen.style.display = "flex";
+
+  const oppAvatarEl = document.getElementById("opponent-clock-avatar");
   const oppNameEl = document.getElementById("opponent-clock-name");
   const oppKiloEl = document.getElementById("opponent-clock-kilo");
 
-   if (data.opponent) {
+  if (data.opponent) {
     window.lastOpponentAvatar = data.opponent?.avatar || "";
     if (oppAvatarEl) {
-     oppAvatarEl.src = getSafeAvatar(data.opponent.avatar, data.opponent.username);
+      oppAvatarEl.src = getSafeAvatar(data.opponent.avatar, data.opponent.username);
       oppAvatarEl.style.display = "block";
     }
     if (oppNameEl) oppNameEl.textContent = data.opponent.username || "Adversaire";
