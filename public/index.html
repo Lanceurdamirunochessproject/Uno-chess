@@ -1723,6 +1723,19 @@ html, body {
     opacity: 0;
     pointer-events: none;
   }
+    html.is-app,
+  html.is-app body {
+    overflow: hidden !important;
+    height: 100% !important;
+    overscroll-behavior: none !important;
+  }
+
+  #app-splash {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
 </style>
 
 </head>
@@ -1748,6 +1761,7 @@ html, body {
     document.documentElement.classList.add('is-app');
 
     setTimeout(function () {
+      document.documentElement.classList.remove('is-app');
       splash.classList.add('hide');
       setTimeout(function () {
         splash.remove();
@@ -1755,6 +1769,7 @@ html, body {
     }, 5000);
   })();
 </script>
+
 
 
  <div id="top-left-player-badge" onclick="openMyProfile()" style="
