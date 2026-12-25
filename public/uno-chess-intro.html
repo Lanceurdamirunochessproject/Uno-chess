@@ -80,10 +80,49 @@ const flash = document.getElementById('flash');
 const logo = document.getElementById('logo');
 const clamp = (v) => Math.max(0, Math.min(1, v));
 let start = performance.now();
+let ac = null;
+
+function playSounds() {
+  try {
+    if (ac) ac.close();
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return;
+    ac = new A();
+    ac.resume();
+    const t0 = ac.currentTime;
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const env = (node, t, att, dur, vol) => {
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + att);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      node.connect(g).connect(ac.destination);
+      node.start(t);
+      node.stop(t + dur);
+    };
+    [0.05, 0.3, 0.55, 0.8].forEach((at) => {
+      const n = ac.createBufferSource();
+      const f = ac.createBiquadFilter();
+      n.buffer = buf;
+      f.type = 'bandpass';
+      f.frequency.setValueAtTime(1500, t0 + at);
+      f.frequency.exponentialRampToValueAtTime(5200, t0 + at + 0.18);
+      n.connect(f);
+      f.start = (x) => n.start(x);
+      f.stop = (x) => n.stop(x);
+      env(f, t0 + at, 0.03, 0.18, 0.45);
+    });
+    const boom = ac.createOscillator();
+    boom.frequency.setValueAtTime(140, t0 + 3.45);
+    boom.frequency.exponentialRampToValueAtTime(52, t0 + 4.1);
+    env(boom, t0 + 3.45, 0.01, 0.65, 0.5);
+  } catch (e) {}
+}
 
 function frame(now) {
   const t = (now - start) / 1000;
-
   for (const c of cards) {
     const p = clamp((t - c.d) / 0.65);
     const out = clamp((t - 2.0) / 0.45);
@@ -94,7 +133,6 @@ function frame(now) {
     c.el.style.opacity = t < c.d ? 0 : 1 - out;
     c.el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
   }
-
   const uIn = clamp((t - 2.3) / 0.45);
   const uMerge = clamp((t - 3.1) / 0.45);
   uno.style.opacity = t < 2.3 ? 0 : 1 - uMerge;
@@ -115,9 +153,11 @@ function frame(now) {
   if (t < 4.6) requestAnimationFrame(frame);
 }
 
+playSounds();
 requestAnimationFrame(frame);
 document.getElementById('scene').addEventListener('click', () => {
   start = performance.now();
+  playSounds();
   requestAnimationFrame(frame);
 });
 </script>
