@@ -1734,75 +1734,38 @@ html, body {
 
 
  <body>
- <div id="app-splash" style="position:fixed;inset:0;width:100%;height:100dvh;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity 0.4s ease;">
-  <div style="position:relative;width:320px;height:320px;font-family:system-ui,-apple-system,sans-serif;color:#fff;">
-    <div id="sp-c1" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9820;&#xFE0E;</span><span style="font-size:13px">TOUR</span></div>
-    <div id="sp-c2" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#1d4ed8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9822;&#xFE0E;</span><span style="font-size:13px">CAVALIER</span></div>
-    <div id="sp-c3" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#15803d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9821;&#xFE0E;</span><span style="font-size:13px">FOU</span></div>
-    <div id="sp-c4" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#facc15;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9823;&#xFE0E;</span><span style="font-size:13px">PION</span></div>
-    <div id="sp-uno" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:0;">UNO</div>
-    <svg id="sp-pawn" viewBox="0 0 90 176" fill="#fff" style="position:absolute;left:115px;top:72px;width:90px;height:176px;opacity:0;">
-      <circle cx="45" cy="34" r="29"/>
-      <rect x="16" y="62" width="58" height="14" rx="7"/>
-      <path d="M29 76H61Q61 122 78 148H12Q29 122 29 76Z"/>
-      <rect x="4" y="148" width="82" height="28" rx="10"/>
-    </svg>
-    <div id="sp-flash" style="position:absolute;left:50px;top:50px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#fff,#facc15 35%,#f97316 65%,transparent 78%);opacity:0;"></div>
-    <img id="sp-logo" src="/logo.png" alt="UNO.CHESS" style="position:absolute;left:50px;top:50px;width:220px;height:220px;object-fit:contain;opacity:0;">
+<style>
+@keyframes sp-stack{from{transform:translate(0,0) rotate(var(--r)) perspective(700px) rotateY(0deg)}to{transform:translate(var(--x),var(--y)) rotate(0deg) perspective(700px) rotateY(180deg)}}
+@keyframes sp-show{to{opacity:1}}
+@keyframes sp-out{0%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}25%,65%{opacity:1;transform:translate(calc(var(--x) - 55px),var(--y)) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+@keyframes sp-uno{0%,35%{opacity:1;transform:none}60%,80%{opacity:1;transform:translateX(-70px)}100%{opacity:0;transform:scale(.3)}}
+@keyframes sp-pawn{0%{opacity:0;transform:translateY(-40px)}30%,60%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-60px) scale(.3)}}
+@keyframes sp-fire{0%{opacity:0;transform:scale(.1);border-radius:50%}35%,55%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes sp-flash{0%,100%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1.6)}}
+@keyframes sp-logo{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+.sp-c{position:absolute;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)}
+.sp-b{position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0}
+</style>
+<div id="app-splash" style="position:fixed;inset:0;width:100%;height:100dvh;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s ease">
+  <div id="sp-stage" style="width:390px;height:440px;position:relative;overflow:hidden;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;flex:none;transform-origin:center center">
+    <div aria-hidden="true" style="position:fixed;inset:-400px;opacity:.07;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/130px 130px;pointer-events:none"></div>
+    <div style="position:absolute;left:0;top:90px;width:390px;height:270px">
+      <div class="sp-c" style="left:20px;top:66px;--x:116px;--y:71px;--r:-22deg;animation:sp-stack .6s .4s linear forwards,sp-out 2s 2.4s forwards;background:#b91c1c;color:#fff;transform:rotate(-22deg);z-index:1"><span style="font-size:78px;line-height:1">&#9820;&#xFE0E;</span><span style="font-size:13px;font-weight:700">TOUR</span><div class="sp-b" style="animation:sp-show .01s .7s forwards">UNO</div></div>
+      <div class="sp-c" style="left:82px;top:30px;--x:57px;--y:104px;--r:-8deg;animation:sp-stack .6s .7s linear forwards,sp-out 2s 2.4s forwards;background:#1d4ed8;color:#fff;transform:rotate(-8deg);z-index:2"><span style="font-size:78px;line-height:1">&#9822;&#xFE0E;</span><span style="font-size:13px;font-weight:700">CAVALIER</span><div class="sp-b" style="animation:sp-show .01s 1s forwards">UNO</div></div>
+      <div class="sp-c" style="left:180px;top:30px;--x:-38px;--y:101px;--r:8deg;animation:sp-stack .6s 1s linear forwards,sp-out 2s 2.4s forwards;background:#15803d;color:#fff;transform:rotate(8deg);z-index:3"><span style="font-size:78px;line-height:1">&#9821;&#xFE0E;</span><span style="font-size:13px;font-weight:700">FOU</span><div class="sp-b" style="animation:sp-show .01s 1.3s forwards">UNO</div></div>
+      <div class="sp-c" style="left:246px;top:66px;--x:-101px;--y:62px;--r:22deg;animation:sp-stack .6s 1.3s linear forwards,sp-out 2s 2.4s forwards;background:#facc15;color:#111114;transform:rotate(22deg);z-index:4"><span style="font-size:78px;line-height:1">&#9823;&#xFE0E;</span><span style="font-size:13px;font-weight:700">PION</span><div class="sp-b" style="animation:sp-show .01s 1.6s forwards">UNO</div></div>
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 90 176" style="position:absolute;left:212px;top:137px;width:90px;height:176px;z-index:6;opacity:0;animation:sp-pawn 1.8s 2.5s both" fill="#fff"><circle cx="45" cy="34" r="29"/><rect x="16" y="62" width="58" height="14" rx="7"/><path d="M29 76H61Q61 122 78 148H12Q29 122 29 76Z"/><rect x="4" y="148" width="82" height="28" rx="10"/></svg>
+    <div aria-hidden="true" style="position:absolute;left:95px;top:125px;width:200px;height:200px;border-radius:50%;background:radial-gradient(#fff,#facc15 35%,transparent 70%);z-index:8;opacity:0;animation:sp-flash .7s 4s both"></div>
+    <div aria-hidden="true" style="position:absolute;left:136px;top:137px;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;z-index:5;opacity:0;animation:sp-uno 2s 2.4s both">UNO</div>
+    <div aria-hidden="true" style="position:absolute;left:115px;top:145px;width:160px;height:160px;background:radial-gradient(#fef08a,#f97316 55%,transparent 75%);z-index:7;opacity:0;animation:sp-fire 1.2s 3.4s both"></div>
+    <img src="/logo.png" alt="UNO.CHESS" style="position:absolute;left:85px;top:115px;width:220px;height:220px;object-fit:contain;z-index:9;opacity:0;animation:sp-logo .8s 4.2s both">
   </div>
 </div>
 <script>
-(function () {
-  const splash = document.getElementById('app-splash');
-  if (!splash) return;
-  const cards = [
-    { el: document.getElementById('sp-c1'), sx: -150, sy: -20, sr: -26, ex: -28, er: -6, d: 0 },
-    { el: document.getElementById('sp-c2'), sx: -65,  sy: -50, sr: -12, ex: -9,  er: -2, d: 0.25 },
-    { el: document.getElementById('sp-c3'), sx: 65,   sy: -50, sr: 12,  ex: 9,   er: 2,  d: 0.5 },
-    { el: document.getElementById('sp-c4'), sx: 150,  sy: -20, sr: 26,  ex: 28,  er: 6,  d: 0.75 }
-  ];
-  const uno = document.getElementById('sp-uno');
-  const pawn = document.getElementById('sp-pawn');
-  const flash = document.getElementById('sp-flash');
-  const logo = document.getElementById('sp-logo');
-  const clamp = (v) => Math.max(0, Math.min(1, v));
-  const start = performance.now();
-
-  function tick(now) {
-    const t = (now - start) / 1000;
-    for (const c of cards) {
-      const p = clamp((t - c.d) / 0.65);
-      const out = clamp((t - 2.0) / 0.45);
-      const x = c.sx + (c.ex - c.sx) * p - c.ex * out;
-      const y = c.sy * (1 - p);
-      const r = c.sr + (c.er - c.sr) * p;
-      c.el.style.opacity = t < c.d ? 0 : 1 - out;
-      c.el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${1 - 0.7 * out})`;
-    }
-    const uIn = clamp((t - 2.3) / 0.45);
-    const uMerge = clamp((t - 3.1) / 0.45);
-    uno.style.opacity = t < 2.3 ? 0 : 1 - uMerge;
-    uno.style.transform = `translateX(${-120 + 75 * uIn + 45 * uMerge}px) scale(${0.7 + 0.3 * uIn - 0.7 * uMerge})`;
-    pawn.style.opacity = t < 2.3 ? 0 : 1 - uMerge;
-    pawn.style.transform = `translateX(${120 - 75 * uIn - 45 * uMerge}px) scale(${0.7 + 0.3 * uIn - 0.7 * uMerge})`;
-    const f = clamp((t - 3.45) / 0.6);
-    flash.style.opacity = f > 0 && f < 1 ? Math.sin(f * Math.PI) : 0;
-    flash.style.transform = `scale(${0.2 + 1.8 * f})`;
-    const l = clamp((t - 3.7) / 0.65);
-    const pop = l < 0.7 ? (l / 0.7) * 1.08 : 1.08 - ((l - 0.7) / 0.3) * 0.08;
-    logo.style.opacity = l;
-    logo.style.transform = `scale(${0.3 + 0.7 * pop})`;
-    if (t < 4.7) {
-      requestAnimationFrame(tick);
-    } else {
-      splash.style.opacity = '0';
-      splash.style.pointerEvents = 'none';
-      setTimeout(() => splash.remove(), 450);
-    }
-  }
-  requestAnimationFrame(tick);
-})();
+(function(){const s=document.getElementById('app-splash'),g=document.getElementById('sp-stage');if(!s||!g)return;const fit=()=>{g.style.transform='scale('+Math.max(.5,Math.min(innerWidth/390,innerHeight/440,1.15))+')'};fit();addEventListener('resize',fit);const A=window.AudioContext||window.webkitAudioContext;let ac,on=0;const tone=(type,f1,f2,t,d,v)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d+.02);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.03)};const play=(off)=>{if(!A||on)return;try{ac=ac||new A();if(ac.state==='suspended')ac.resume();if(ac.state!=='running')return;on=1;const now=ac.currentTime,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*.22),ac.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;const at=(d,fn)=>{const w=d-off;if(w>=-.05)fn(now+Math.max(0,w))};[.45,.75,1.05,1.35].forEach(d=>at(d,t=>{const src=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain();src.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(4200,t+.16);gn.gain.setValueAtTime(.001,t);gn.gain.exponentialRampToValueAtTime(.4,t+.03);gn.gain.exponentialRampToValueAtTime(.001,t+.18);src.connect(f).connect(gn).connect(ac.destination);src.start(t);src.stop(t+.19)}));at(2.55,t=>tone('triangle',240,75,t,.14,.4));at(3.45,t=>tone('sawtooth',150,48,t,.65,.28));at(4.2,t=>tone('sine',523.25,783.99,t,.53,.3))}catch(e){}};const t0=performance.now();play(0);const u=()=>play((performance.now()-t0)/1000);s.addEventListener('pointerdown',u,{once:true});s.addEventListener('touchstart',u,{once:true});setTimeout(()=>{removeEventListener('resize',fit);s.style.opacity='0';s.style.pointerEvents='none';setTimeout(()=>s.remove(),450)},5400)})();
 </script>
+
 
 
 
