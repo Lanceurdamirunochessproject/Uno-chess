@@ -1708,7 +1708,13 @@ html, body {
     position: fixed;
     inset: 0;
     z-index: 999999;
-    background: #111111 url('/splash.png') center / contain no-repeat;
+    background-color: #121212;
+    background-image:
+      url('/splash.png'),
+      repeating-conic-gradient(#1a1a1a 0% 25%, #121212 0% 50%);
+    background-position: center, center;
+    background-size: contain, 160px 160px;
+    background-repeat: no-repeat, repeat;
     opacity: 1;
     transition: opacity 0.4s ease;
   }
