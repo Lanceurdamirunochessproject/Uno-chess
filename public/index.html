@@ -1725,29 +1725,31 @@ html, body {
   <div id="app-splash" aria-hidden="true"></div>
 <script>
   (function () {
-    const isStandalone =
+    const isApp =
       window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
       window.navigator.standalone === true;
 
     const splash = document.getElementById('app-splash');
     if (!splash) return;
 
-    if (!isStandalone || sessionStorage.getItem('splashShown')) {
+    if (!isApp) {
       splash.remove();
       return;
     }
 
     document.documentElement.classList.add('is-app');
-    sessionStorage.setItem('splashShown', '1');
 
     setTimeout(function () {
       splash.classList.add('hide');
       setTimeout(function () {
         splash.remove();
       }, 450);
-    }, 1500);
+    }, 5000);
   })();
 </script>
+
 
  <div id="top-left-player-badge" onclick="openMyProfile()" style="
   display: none;
