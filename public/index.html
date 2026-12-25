@@ -1733,14 +1733,14 @@ html, body {
 </head>
 
 <body>
-  <div id="app-splash" style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#000;transition:opacity 0.4s ease;">
-    <iframe
-      src="./uno-chess-intro.html?v=2"
-      title="U.N.O. CHESS"
-      style="width:100%;height:100%;border:0;display:block;"
-      allow="autoplay"
-    ></iframe>
-  </div>
+ <body>
+  <iframe
+    id="app-splash"
+    src="./uno-chess-intro.html?v=3"
+    title="U.N.O. CHESS"
+    allow="autoplay"
+    style="position:fixed;inset:0;width:100%;height:100dvh;border:0;display:block;z-index:99999;background:#000;opacity:1;visibility:visible;transition:opacity 0.4s ease;"
+  ></iframe>
 
   <script>
     (function () {
@@ -1759,6 +1759,7 @@ html, body {
       }, 5600);
     })();
   </script>
+
 
 
 
