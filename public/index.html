@@ -1689,10 +1689,66 @@ html, body {
   "url": "https://u-n-o-chess.vercel.app/"
 }
 </script>
+<style>
+  #app-splash {
+    display: none;
+  }
+
+  @media (display-mode: standalone) {
+    #app-splash {
+      display: block;
+    }
+  }
+
+  html.is-app #app-splash {
+    display: block;
+  }
+
+  #app-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #111111 url('/splash.png') center / cover no-repeat;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+  }
+
+  #app-splash.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
 
 </head>
 
 <body>
+  <div id="app-splash" aria-hidden="true"></div>
+<script>
+  (function () {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    const splash = document.getElementById('app-splash');
+    if (!splash) return;
+
+    if (!isStandalone || sessionStorage.getItem('splashShown')) {
+      splash.remove();
+      return;
+    }
+
+    document.documentElement.classList.add('is-app');
+    sessionStorage.setItem('splashShown', '1');
+
+    setTimeout(function () {
+      splash.classList.add('hide');
+      setTimeout(function () {
+        splash.remove();
+      }, 450);
+    }, 1500);
+  })();
+</script>
+
  <div id="top-left-player-badge" onclick="openMyProfile()" style="
   display: none;
   position: fixed;
