@@ -1,43 +1,109 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="fr">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UNO.CHESS – animation d'entrée</title>
-<meta name="claude:search" content="Animation d'entrée du jeu UNO.CHESS. Des cartes s'empilent, puis une carte UNO et un pion fusionnent en logo. Toucher l'écran la relance.">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
-<style>body{margin:0}
-@keyframes stack{from{transform:translate(0,0) rotate(var(--r)) perspective(700px) rotateY(0deg)}to{transform:translate(var(--x),var(--y)) rotate(0deg) perspective(700px) rotateY(180deg)}}
-@keyframes show{to{opacity:1}}
-@keyframes out{0%{opacity:1;translate:0;scale:1}25%,65%{opacity:1;translate:-55px;scale:1}100%{opacity:0;translate:0;scale:.3}}
-@keyframes uno{0%{opacity:1;transform:none}35%{opacity:1;transform:none}60%{opacity:1;transform:translateX(-70px)}80%{opacity:1;transform:translateX(-70px)}100%{opacity:0;transform:scale(.3)}}
-@keyframes pawn{0%{opacity:0;transform:translateY(-40px)}30%,60%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-60px) scale(.3)}}
-@keyframes fire{0%{opacity:0;transform:scale(.1);border-radius:50%}35%,55%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.4)}}
-@keyframes flash{0%,100%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1.6)}}
-@keyframes logo{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
-html,body{height:100%;background:#000}
-#s{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}</style></head>
-<body><div id="s" role="button" tabindex="0" aria-label="Revoir l'animation">
-<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#000;color:#fff;font-family:'Space Grotesk',sans-serif;text-align:center">
-<div aria-hidden="true" style="position:absolute;inset:0;opacity:.07;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/130px 130px"></div>
-<div style="position:absolute;left:0;top:90px;width:390px;height:270px">
-<div style="position:absolute;left:20px;top:66px;--x:116px;--y:71px;--r:-22deg;animation:stack .6s 0.4s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#fff;transform:rotate(-22deg);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9820;&#xFE0E;</span><span style="font-size:13px;font-weight:700">TOUR</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 0.70s forwards">UNO</div></div>
-<div style="position:absolute;left:82px;top:30px;--x:57px;--y:104px;--r:-8deg;animation:stack .6s 0.7s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#1d4ed8;color:#fff;transform:rotate(-8deg);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9822;&#xFE0E;</span><span style="font-size:13px;font-weight:700">CAVALIER</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 1.00s forwards">UNO</div></div>
-<div style="position:absolute;left:180px;top:30px;--x:-38px;--y:101px;--r:8deg;animation:stack .6s 1.0s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#15803d;color:#fff;transform:rotate(8deg);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9821;&#xFE0E;</span><span style="font-size:13px;font-weight:700">FOU</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 1.30s forwards">UNO</div></div>
-<div style="position:absolute;left:246px;top:66px;--x:-101px;--y:62px;--r:22deg;animation:stack .6s 1.2999999999999998s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#facc15;color:#111114;transform:rotate(22deg);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9823;&#xFE0E;</span><span style="font-size:13px;font-weight:700">PION</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 1.60s forwards">UNO</div></div>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  @keyframes stack {
+    from { transform: translate(0, 0) rotate(var(--r)) perspective(700px) rotateY(0deg); }
+    to { transform: translate(var(--x), var(--y)) rotate(0deg) perspective(700px) rotateY(180deg); }
+  }
+  @keyframes show {
+    to { opacity: 1; }
+  }
+  @keyframes out {
+    0% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+    25%, 65% { opacity: 1; transform: translate(calc(var(--x) - 55px), var(--y)) scale(1); }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.3); }
+  }
+  @keyframes uno {
+    0%, 35% { opacity: 1; transform: none; }
+    60%, 80% { opacity: 1; transform: translateX(-70px); }
+    100% { opacity: 0; transform: scale(0.3); }
+  }
+  @keyframes pawn {
+    0% { opacity: 0; transform: translateY(-40px); }
+    30%, 60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateX(-60px) scale(0.3); }
+  }
+  @keyframes fire {
+    0% { opacity: 0; transform: scale(0.1); border-radius: 50%; }
+    35%, 55% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
+  @keyframes flash {
+    0%, 100% { opacity: 0; transform: scale(0.2); }
+    50% { opacity: 1; transform: scale(1.6); }
+  }
+  @keyframes logo {
+    0% { opacity: 0; transform: scale(0.3); }
+    70% { opacity: 1; transform: scale(1.08); }
+    100% { opacity: 1; transform: none; }
+  }
+  #s {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #stage {
+    width: 390px;
+    height: 844px;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    text-align: center;
+    flex: none;
+    transform-origin: center center;
+  }
+</style>
+</head>
+<body>
+<div id="s" role="button" tabindex="0" aria-label="Revoir l'animation">
+  <div id="stage">
+    <div aria-hidden="true" style="position:absolute;inset:0;opacity:.07;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/130px 130px"></div>
+    <div style="position:absolute;left:0;top:90px;width:390px;height:270px">
+      <div style="position:absolute;left:20px;top:66px;--x:116px;--y:71px;--r:-22deg;animation:stack .6s 0.4s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#fff;transform:rotate(-22deg);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9820;&#xFE0E;</span><span style="font-size:13px;font-weight:700">TOUR</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 0.70s forwards">UNO</div></div>
+      <div style="position:absolute;left:82px;top:30px;--x:57px;--y:104px;--r:-8deg;animation:stack .6s 0.7s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#1d4ed8;color:#fff;transform:rotate(-8deg);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9822;&#xFE0E;</span><span style="font-size:13px;font-weight:700">CAVALIER</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 1.00s forwards">UNO</div></div>
+      <div style="position:absolute;left:180px;top:30px;--x:-38px;--y:101px;--r:8deg;animation:stack .6s 1.0s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#15803d;color:#fff;transform:rotate(8deg);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9821;&#xFE0E;</span><span style="font-size:13px;font-weight:700">FOU</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 1.30s forwards">UNO</div></div>
+      <div style="position:absolute;left:246px;top:66px;--x:-101px;--y:62px;--r:22deg;animation:stack .6s 1.3s linear forwards,out 2s 2.4s forwards;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#facc15;color:#111114;transform:rotate(22deg);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 28px rgba(0,0,0,.5)"><span aria-hidden="true" style="font-size:78px;line-height:1">&#9823;&#xFE0E;</span><span style="font-size:13px;font-weight:700">PION</span><div aria-hidden="true" style="position:absolute;inset:-5px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;transform:rotateY(180deg);opacity:0;animation:show .01s 1.60s forwards">UNO</div></div>
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 90 176" style="position:absolute;left:212px;top:137px;width:90px;height:176px;z-index:6;opacity:0;animation:pawn 1.8s 2.5s both" fill="#fff"><circle cx="45" cy="34" r="29"/><rect x="16" y="62" width="58" height="14" rx="7"/><path d="M29 76H61Q61 122 78 148H12Q29 122 29 76Z"/><rect x="4" y="148" width="82" height="28" rx="10"/></svg>
+    <div aria-hidden="true" style="position:absolute;left:95px;top:125px;width:200px;height:200px;border-radius:50%;background:radial-gradient(#fff,#facc15 35%,transparent 70%);z-index:8;opacity:0;animation:flash .7s 4s both"></div>
+    <div aria-hidden="true" style="position:absolute;left:136px;top:137px;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;z-index:5;opacity:0;animation:uno 2s 2.4s both">UNO</div>
+    <div aria-hidden="true" style="position:absolute;left:115px;top:145px;width:160px;height:160px;background:radial-gradient(#fef08a,#f97316 55%,transparent 75%);z-index:7;opacity:0;animation:fire 1.2s 3.4s both"></div>
+    <img src="/logo.png" alt="UNO.CHESS" style="position:absolute;left:85px;top:115px;width:220px;height:220px;object-fit:contain;z-index:9;opacity:0;animation:logo .8s 4.2s both">
+  </div>
 </div>
-<svg aria-hidden="true" viewBox="0 0 90 176" style="position:absolute;left:212px;top:137px;width:90px;height:176px;z-index:6;opacity:0;animation:pawn 1.8s 2.5s both" fill="#fff"><circle cx="45" cy="34" r="29"/><rect x="16" y="62" width="58" height="14" rx="7"/><path d="M29 76H61Q61 122 78 148H12Q29 122 29 76Z"/><rect x="4" y="148" width="82" height="28" rx="10"/></svg>
-<div aria-hidden="true" style="position:absolute;left:95px;top:125px;width:200px;height:200px;border-radius:50%;background:radial-gradient(#fff,#facc15 35%,transparent 70%);z-index:8;opacity:0;animation:flash .7s 4s both"></div>
-<div aria-hidden="true" style="position:absolute;left:136px;top:137px;width:118px;height:176px;box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;z-index:5;opacity:0;animation:uno 2s 2.4s both">UNO</div>
-<div aria-hidden="true" style="position:absolute;left:115px;top:145px;width:160px;height:160px;background:radial-gradient(#fef08a,#f97316 55%,transparent 75%);z-index:7;opacity:0;animation:fire 1.2s 3.4s both"></div>
-<img src="/logo.png" alt="UNO.CHESS" style="position:absolute;left:85px;top:115px;width:220px;height:220px;object-fit:contain;z-index:9;opacity:0;animation:logo .8s 4.2s both">
-</div></div>
 <script>
 const s = document.getElementById('s');
+function fit() {
+  const stage = document.getElementById('stage');
+  if (!stage) return;
+  const w = window.innerWidth || 390;
+  const h = window.innerHeight || 844;
+  stage.style.transform = 'scale(' + Math.max(0.25, Math.min(w / 390, h / 844)) + ')';
+}
+fit();
+window.addEventListener('resize', fit);
 const replay = () => {
   const html = s.innerHTML;
   s.innerHTML = '';
   void s.offsetWidth;
   s.innerHTML = html;
+  fit();
 };
 s.addEventListener('click', replay);
 s.addEventListener('keydown', (e) => {
@@ -47,4 +113,5 @@ s.addEventListener('keydown', (e) => {
   }
 });
 </script>
-</body></html>
+</body>
+</html>
