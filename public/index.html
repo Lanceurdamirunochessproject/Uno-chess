@@ -1734,31 +1734,75 @@ html, body {
 
 
  <body>
-  <iframe
-    id="app-splash"
-    src="./uno-chess-intro.html?v=101"
-    title="U.N.O. CHESS"
-    allow="autoplay"
-    style="position:fixed;inset:0;width:100%;height:100dvh;border:0;display:block;z-index:99999;background:#000;opacity:1;visibility:visible;transition:opacity 0.4s ease;"
-  ></iframe>
+ <div id="app-splash" style="position:fixed;inset:0;width:100%;height:100dvh;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity 0.4s ease;">
+  <div style="position:relative;width:320px;height:320px;font-family:system-ui,-apple-system,sans-serif;color:#fff;">
+    <div id="sp-c1" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9820;&#xFE0E;</span><span style="font-size:13px">TOUR</span></div>
+    <div id="sp-c2" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#1d4ed8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9822;&#xFE0E;</span><span style="font-size:13px">CAVALIER</span></div>
+    <div id="sp-c3" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#15803d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9821;&#xFE0E;</span><span style="font-size:13px">FOU</span></div>
+    <div id="sp-c4" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#facc15;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;opacity:0;"><span style="font-size:72px;line-height:1">&#9823;&#xFE0E;</span><span style="font-size:13px">PION</span></div>
+    <div id="sp-uno" style="position:absolute;left:101px;top:72px;width:118px;height:176px;border:5px solid #fff;border-radius:16px;background:#b91c1c;color:#facc15;font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:0;">UNO</div>
+    <svg id="sp-pawn" viewBox="0 0 90 176" fill="#fff" style="position:absolute;left:115px;top:72px;width:90px;height:176px;opacity:0;">
+      <circle cx="45" cy="34" r="29"/>
+      <rect x="16" y="62" width="58" height="14" rx="7"/>
+      <path d="M29 76H61Q61 122 78 148H12Q29 122 29 76Z"/>
+      <rect x="4" y="148" width="82" height="28" rx="10"/>
+    </svg>
+    <div id="sp-flash" style="position:absolute;left:50px;top:50px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#fff,#facc15 35%,#f97316 65%,transparent 78%);opacity:0;"></div>
+    <img id="sp-logo" src="/logo.png" alt="UNO.CHESS" style="position:absolute;left:50px;top:50px;width:220px;height:220px;object-fit:contain;opacity:0;">
+  </div>
+</div>
+<script>
+(function () {
+  const splash = document.getElementById('app-splash');
+  if (!splash) return;
+  const cards = [
+    { el: document.getElementById('sp-c1'), sx: -150, sy: -20, sr: -26, ex: -28, er: -6, d: 0 },
+    { el: document.getElementById('sp-c2'), sx: -65,  sy: -50, sr: -12, ex: -9,  er: -2, d: 0.25 },
+    { el: document.getElementById('sp-c3'), sx: 65,   sy: -50, sr: 12,  ex: 9,   er: 2,  d: 0.5 },
+    { el: document.getElementById('sp-c4'), sx: 150,  sy: -20, sr: 26,  ex: 28,  er: 6,  d: 0.75 }
+  ];
+  const uno = document.getElementById('sp-uno');
+  const pawn = document.getElementById('sp-pawn');
+  const flash = document.getElementById('sp-flash');
+  const logo = document.getElementById('sp-logo');
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const start = performance.now();
 
-  <script>
-    (function () {
-      const splash = document.getElementById('app-splash');
-      if (!splash) return;
-
-      document.documentElement.classList.add('is-app');
-
-      setTimeout(function () {
-        document.documentElement.classList.remove('is-app');
-        splash.style.opacity = '0';
-        splash.style.pointerEvents = 'none';
-        setTimeout(function () {
-          splash.remove();
-        }, 450);
-      }, 5600);
-    })();
-  </script>
+  function tick(now) {
+    const t = (now - start) / 1000;
+    for (const c of cards) {
+      const p = clamp((t - c.d) / 0.65);
+      const out = clamp((t - 2.0) / 0.45);
+      const x = c.sx + (c.ex - c.sx) * p - c.ex * out;
+      const y = c.sy * (1 - p);
+      const r = c.sr + (c.er - c.sr) * p;
+      c.el.style.opacity = t < c.d ? 0 : 1 - out;
+      c.el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${1 - 0.7 * out})`;
+    }
+    const uIn = clamp((t - 2.3) / 0.45);
+    const uMerge = clamp((t - 3.1) / 0.45);
+    uno.style.opacity = t < 2.3 ? 0 : 1 - uMerge;
+    uno.style.transform = `translateX(${-120 + 75 * uIn + 45 * uMerge}px) scale(${0.7 + 0.3 * uIn - 0.7 * uMerge})`;
+    pawn.style.opacity = t < 2.3 ? 0 : 1 - uMerge;
+    pawn.style.transform = `translateX(${120 - 75 * uIn - 45 * uMerge}px) scale(${0.7 + 0.3 * uIn - 0.7 * uMerge})`;
+    const f = clamp((t - 3.45) / 0.6);
+    flash.style.opacity = f > 0 && f < 1 ? Math.sin(f * Math.PI) : 0;
+    flash.style.transform = `scale(${0.2 + 1.8 * f})`;
+    const l = clamp((t - 3.7) / 0.65);
+    const pop = l < 0.7 ? (l / 0.7) * 1.08 : 1.08 - ((l - 0.7) / 0.3) * 0.08;
+    logo.style.opacity = l;
+    logo.style.transform = `scale(${0.3 + 0.7 * pop})`;
+    if (t < 4.7) {
+      requestAnimationFrame(tick);
+    } else {
+      splash.style.opacity = '0';
+      splash.style.pointerEvents = 'none';
+      setTimeout(() => splash.remove(), 450);
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 
 
 
