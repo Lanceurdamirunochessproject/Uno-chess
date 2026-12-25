@@ -1692,6 +1692,18 @@ html, body {
 <style>
   #app-splash {
     display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    z-index: 999999;
+    background: #121212;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+    touch-action: none;
   }
 
   @media (display-mode: standalone) {
@@ -1704,44 +1716,24 @@ html, body {
     display: block;
   }
 
-  #app-splash {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    background-color: #121212;
-    background-image:
-      url('/splash.png'),
-      repeating-conic-gradient(#1a1a1a 0% 25%, #121212 0% 50%);
-    background-position: center, center;
-    background-size: contain, 160px 160px;
-    background-repeat: no-repeat, repeat;
-    opacity: 1;
-    transition: opacity 0.4s ease;
-  }
-
   #app-splash.hide {
     opacity: 0;
     pointer-events: none;
   }
-    html.is-app,
+
+  html.is-app,
   html.is-app body {
     overflow: hidden !important;
     height: 100% !important;
     overscroll-behavior: none !important;
   }
-
-  #app-splash {
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
 </style>
+
 
 </head>
 
 <body>
-  <div id="app-splash" aria-hidden="true"></div>
+ <iframe id="app-splash" src="/splash.html" title="U.N.O. CHESS" aria-hidden="true"></iframe>
 <script>
   (function () {
     const isApp =
