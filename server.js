@@ -35,39 +35,32 @@ console.log(
 
 
 
+const rawDbUrl = process.env.DATABASE_URL || "";
+const pooledDbUrl = rawDbUrl.includes("pooler")
+  ? rawDbUrl.replace(":5432", ":6543")
+  : rawDbUrl;
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  connectionString: pooledDbUrl,
+  ssl: { rejectUnauthorized: false },
+  max: 5,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
+  allowExitOnIdle: true
 });
-const tokenTableReady = pool.query(`
-  CREATE TABLE IF NOT EXISTS auth_tokens (
-    token_hash TEXT PRIMARY KEY,
-    user_id INTEGER NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL
-  )
-`);
-  const resetTableReady = pool.query(`
-  CREATE TABLE IF NOT EXISTS password_resets (
-    user_id INTEGER PRIMARY KEY,
-    code_hash TEXT NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL
-  )
-`);
-const googleClient = new OAuth2Client(
-  process.env.GOOGLE_CLIENT_ID,
-  process.env.GOOGLE_CLIENT_SECRET,
-  "https://onrender.com"
-);
 
+pool.on("error", (err) => {
+  console.error("Erreur pool PostgreSQL :", err.message);
+});
 
+process.on("SIGTERM", async () => {
+  try {
+    await pool.end();
+  } finally {
+    process.exit(0);
+  }
+});
 
-const phoneTableReady = pool.query(`
-  CREATE TABLE IF NOT EXISTS phone_verifications (
-    phone TEXT PRIMARY KEY,
-    code_hash TEXT NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL
-  )
-`);
 
 async function createAuthTokenForUser(userId) {
   await tokenTableReady;
