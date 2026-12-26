@@ -344,6 +344,12 @@ body.gaming-theme #board::before {
     0 0 12px #2563eb,
     0 0 16px #ffffff;
 }
+  #board .square.light{background:#ebecd0 !important}
+#board .square.dark{background:#739552 !important}
+#board .square.light.selected-square{background:#f5f682 !important}
+#board .square.dark.selected-square{background:#b9ca43 !important}
+#board .square img{width:92%;height:92%;pointer-events:none}
+  
 .square{
  display:flex;align-items:center;justify-content:center;
  font-size:min(7vw,40px);cursor:pointer;user-select:none
@@ -4260,7 +4266,11 @@ if (theme === "ancien" && piece.color === "w") {
 }
     }
 
-    square.textContent = pieceSymbol;
+        const img = document.createElement("img");
+    img.src = "https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/"
+      + piece.color + piece.type.toUpperCase() + ".svg";
+    img.alt = pieceSymbol;
+    square.appendChild(img);
    }
 
    if(selectedSquare===name){
