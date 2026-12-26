@@ -61,7 +61,7 @@ process.on("SIGTERM", async () => {
   }
 });
 
-
+const tokenTableReady = Promise.resolve();
 async function createAuthTokenForUser(userId) {
   await tokenTableReady;
   const rawToken = crypto.randomBytes(32).toString("hex");
@@ -1297,6 +1297,13 @@ WHERE username = 'OWNER_LANCEURDAMIR'
       mode TEXT NOT NULL CHECK (mode IN ('classical', 'fatality')),
       kilo INTEGER NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+   await pool.query(`
+    CREATE TABLE IF NOT EXISTS auth_tokens (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL
     )
   `);
 }
